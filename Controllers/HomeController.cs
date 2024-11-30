@@ -33,6 +33,35 @@ public class HomeController : Controller
         return View(m);
     }
 
+    // GET: Home/Detail
+    public IActionResult movies()
+    {
+        var m = db.Students;
+
+
+
+        return View(m);
+    }
+
+    // GET: Home/Detail
+    public IActionResult about()
+    {
+
+
+        var m = db.Students;
+
+        return View(m);
+    }
+
+    // GET: Home/Detail
+    public IActionResult contactus()
+    {
+
+
+        var m = db.Students;
+
+        return View(m);
+    }
     // GET: Home/Demo1
     public IActionResult Demo1(string? programId)
     {
