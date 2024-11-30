@@ -9,12 +9,13 @@
 @Html.Hidden("sort", "", new { form = "f" })
 @Html.Hidden("dir" , "", new { form = "f" })
 
+<div class="content">
 <p>
     @Model.Count() of @Model.TotalItemCount record(s) |
     Page @Model.PageNumber of @Model.PageCount
 </p>
 
-<table class="table">
+<table>
     <tr>
         @foreach (var f in fields)
         {
@@ -51,6 +52,7 @@
     }
 </table>
 
+
 @{
     var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
     options.LinkToFirstPageFormat    = "First";
@@ -71,3 +73,4 @@
     p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
     PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
 )
+</div>

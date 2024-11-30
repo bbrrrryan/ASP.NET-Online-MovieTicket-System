@@ -1,8 +1,8 @@
 ﻿@model IEnumerable<Student>
 
+<div class="content">
 <p>@Model.Count() record(s)</p>
-
-<table class="table">
+<table>
     <tr>
         <th>Id</th>
         <th>Name</th>
@@ -14,13 +14,14 @@
     @foreach (var s in Model)
     {
         <tr>
-            <td>@s.Id</td>
-            <td>@s.Name</td>
-            <td>@s.Gender</td>
-            <td>@s.ProgramId</td>
-            <td>
+            <td data-label="Id">@s.Id</td>
+            <td data-label="Name">@s.Name</td>
+            <td data-label="Gender">@s.Gender</td>
+            <td data-label="Program">@s.ProgramId</td>
+            <td data-label="Actions">
                 <button data-get="/Home/Detail/@s.Id">Detail</button>
             </td>
         </tr>
     }
 </table>
+</div>

@@ -4,12 +4,13 @@
     string[] fields = ["Id", "Name", "Gender", "Program"];
 }
 
+<div class="content">
 <p>
     @Model.Count() record(s)
     <img src="/images/loader.gif" id="loader" style="display: none">
 </p>
 
-<table class="table">
+<table>
     <tr>
         @foreach (var f in fields)
         {
@@ -46,3 +47,4 @@
         </tr>
     }
 </table>
+</div>

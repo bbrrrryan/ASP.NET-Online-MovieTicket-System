@@ -2,13 +2,14 @@
 @using X.PagedList.Mvc.Core
 @model IPagedList<Student>
 
+<div class="content">
 <p>
     @Model.Count() of @Model.TotalItemCount record(s) |
     Page @Model.PageNumber of @Model.PageCount
     <img src="/images/loader.gif" id="loader" style="display: none">
 </p>
 
-<table class="table">
+<table>
     <tr>
         <th>Id</th>
         <th>Name</th>
@@ -53,3 +54,4 @@
     // TODO
     PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options,ajaxOptions)
 )
+</div>
