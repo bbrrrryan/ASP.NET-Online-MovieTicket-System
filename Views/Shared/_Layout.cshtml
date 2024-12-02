@@ -1,27 +1,30 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title</title>
-    <link rel="shortcut icon" href="/images/favicon.png">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
-    <link rel="stylesheet" href="/css/style-starter.css">
-	
-   
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>@ViewBag.Title</title>
+	@RenderSection("Styles", required: false)
+	<link rel="shortcut icon" href="/images/favicon.png">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+	<link rel="stylesheet" href="/css/style-starter.css">
+
+
+
 </head>
 <body>
-	<!-- header -->
-	<header id="site-header" class="w3l-header fixed-top">
-		<!--/nav-->
+	@if (ViewBag.HideLayout != true) {
+		<!-- header -->
+		<header id="site-header" class="w3l-header fixed-top">
+			<!--/nav-->
 		<nav class="navbar navbar-expand-lg navbar-light fill px-lg-0 py-0 px-3">
 			<div class="container">
 				<h1>
-					<a class="navbar-brand" href="index.html">
-						<span class="fa fa-play icon-log"
-							  aria-hidden="true"></span>
-						MyShowz
-					</a>
+						<a class="navbar-brand" href="@Url.Action("Index", "Home")">
+							<span class="fa fa-play icon-log"
+								  aria-hidden="true"></span>
+							MyShowz
+						</a>
 				</h1>
 
 				<button class="navbar-toggler collapsed" type="button" data-toggle="collapse"
@@ -97,7 +100,8 @@
 					<div class="Login_SignUp" id="login"
 						 style="font-size: 2rem ; display: inline-block; position: relative;">
 						<!-- <li class="nav-item"> -->
-						<a class="nav-link" href="sign_in.html"><i class="fa fa-user-circle-o"></i></a>
+						
+						<a class="nav-link" href="@Url.Action("sign_in", "Home")"><i class="fa fa-user-circle-o"></i></a>
 						<!-- </li> -->
 					</div>
 				</div>
@@ -118,13 +122,15 @@
 			</div>
 		</nav>
 	</header>
+	}
 
     <main>
         <h1>@ViewBag.Title</h1>
         @RenderBody()
     </main>
 
-    
+    @if (ViewBag.HideLayout != true) {
+        
 		<!-- footer-66 -->
 		<footer class="w3l-footer">
 			<section class="footer-inner-main">
@@ -246,12 +252,14 @@
         Developed by <b>BAE SUZY</b> &middot;
         Copyrighted &copy; @DateTime.Today.Year
     </footer>
-
+	}
 	<!-- responsive tabs -->
-	<script src="js/jquery-1.9.1.min.js"></script>
-	<script src="@Url.Content("~/js/jquery-3.3.1.min.js.js")"></script>
 	
-	<script src="js/easyResponsiveTabs.js"></script>
+	<script src="@Url.Content("~/js/jquery-1.9.1.min.js")"></script>
+	<script src="@Url.Content("~/js/jquery-3.3.1.min.js")"></script>
+	
+
+	<script src="@Url.Content("~/js/easyResponsiveTabs.js")"></script>
 	<script type="text/javascript">
 		$(document).ready(function () {
 			//Horizontal Tab
@@ -375,7 +383,8 @@
 		})
 	</script>
 	<!-- script for owlcarousel -->
-	<script src="js/jquery.magnific-popup.min.js"></script>
+	
+	<script src="@Url.Content("~/js/jquery.magnific-popup.min.js")"></script>
 	<script>
 		$(document).ready(function () {
 			$('.popup-with-zoom-anim').magnificPopup({
@@ -481,8 +490,10 @@
 		})
 	</script>
 
-	<script src="js/bootstrap.min.js"></script>
-
+	
+	<script src="@Url.Content("~/js/bootstrap.min.js")"></script>
+	<script src="@Url.Content("~/js/sign-in.js")"></script>
+	
     <script src="/js/app.js" asp-append-version="true"></script>
     @RenderSection("foot", false)
 </body>

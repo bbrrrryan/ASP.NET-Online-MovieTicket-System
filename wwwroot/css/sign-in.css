@@ -72,7 +72,6 @@ button.ghost {
 
 form {
 	background-color: var(--theme-bg);
-	/* #FFFFFF; */
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -266,6 +265,3 @@ footer a {
 	color: var(--theme-nav);
 }
 
-/* .fa-user-circle-o:hover{
-	color: var(--theme-rose);
-} */
