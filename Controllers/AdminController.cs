@@ -2,9 +2,9 @@
 
 namespace Demo.Controllers
 {
-    public class UserController : Controller
+    public class AdminController : Controller
     {
-        public IActionResult UIndex()
+        public IActionResult Index()
         {
             return View();
         }
