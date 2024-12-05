@@ -1,0 +1,27 @@
+﻿@model IEnumerable<Student>
+
+<div class="content">
+<p>@Model.Count() record(s)</p>
+<table>
+    <tr>
+        <th>Id</th>
+        <th>Name</th>
+        <th>Gender</th>
+        <th>Program</th>
+        <th></th>
+    </tr>
+
+    @foreach (var s in Model)
+    {
+        <tr>
+            <td data-label="Id">@s.Id</td>
+            <td data-label="Name">@s.Name</td>
+            <td data-label="Gender">@s.Gender</td>
+            <td data-label="Program">@s.ProgramId</td>
+            <td data-label="Actions">
+                <button data-get="/Home/Detail/@s.Id">Detail</button>
+            </td>
+        </tr>
+    }
+</table>
+</div>

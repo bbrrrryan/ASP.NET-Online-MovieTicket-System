@@ -9,3 +9,8 @@ $(document).on('click', '[data-get]', e => {
 $('[data-trim]').on('change', e => {
     e.target.value = e.target.value.trim();
 });
+
+console.log("Live");
+$('#myModal').on('shown.bs.modal', function () {
+    $('#myInput').trigger('focus')
+})

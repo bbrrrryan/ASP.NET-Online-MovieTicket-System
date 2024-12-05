@@ -1,0 +1,28 @@
+﻿@{
+    ViewBag.Title = "Home | Demo 1 - AJAX Filtering";
+    Layout = "_AdminLayout";
+}
+
+<p>
+    @* TODO *@
+    <a data-ajax="true"
+        data-ajax-update="#target"
+        data-ajax-loading="#loader"
+        href="?">All</a>
+
+    @foreach (var p in ViewBag.Programs)
+    {
+        <text>|</text>
+        @* TODO *@
+        <a data-ajax="true"
+        data-ajax-update="#target"
+        data-ajax-loading="#loader"
+        href="?programId=@p.Id">@p.Id</a>
+    }
+
+    <img src="/images/loader.gif" id="loader" style="display: none">
+</p>
+
+<div id="target">
+    <partial name="_A" />
+</div>
