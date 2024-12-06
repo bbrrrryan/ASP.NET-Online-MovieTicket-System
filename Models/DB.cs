@@ -15,7 +15,7 @@ public class DB : DbContext
     // DbSet
     public DbSet<Program> Programs { get; set; }
     public DbSet<Student> Students { get; set; }
-    public DbSet<Perso> Perso { get; set; }
+    public DbSet<Person> Person { get; set; }
     public DbSet<Member> Member { get; set; }
     public DbSet<Admin> Admin { get; set; }
     public DbSet<Movie> Movie { get; set; }
@@ -60,7 +60,7 @@ public class Student
     public Program Program { get; set; }
 }
 
-public class Perso
+public class Person
 {
     [Key]
     public int PersonId { get; set; }
@@ -96,7 +96,7 @@ public class Member
     [ForeignKey("Person")]
     public int PersonId { get; set; }
 
-    public Perso Person { get; set; }
+    public Person Person { get; set; }
 }
 
 public class Admin
@@ -113,7 +113,7 @@ public class Admin
     [ForeignKey("Person")]
     public int PersonId { get; set; }
 
-    public Perso Person { get; set; }
+    public Person Person { get; set; }
 }
 
 public class Movie
@@ -177,7 +177,7 @@ public class Ticket
 
     public ShowTime ShowTime { get; set; }
 
-    public Perso Person { get; set; }
+    public Person Person { get; set; }
 
     public ICollection<SnackOrder> SnackOrders { get; set; } // Navigation property
 }
