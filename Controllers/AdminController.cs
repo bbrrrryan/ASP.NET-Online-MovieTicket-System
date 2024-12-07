@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Demo.Models;
+using Microsoft.AspNetCore.Mvc;
 using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
@@ -52,6 +53,7 @@ public class AdminController : Controller
         return View(m);
     }
 
+
     // GET: Home/Demo2
     public IActionResult Demo2(string? name)
     {
@@ -98,28 +100,58 @@ public class AdminController : Controller
     }
 
     // GET: Home/Demo4
-    public IActionResult Demo4(int page = 1)
+    public IActionResult Demo4()
     {
-        if (page < 1)
-        {
-            return RedirectToAction(null, new { page = 1 });
-        }
+        var c = db.SnackCategory;
 
-        var m = db.Students.ToPagedList(page, 10);
-
-        if (page > m.PageCount && m.PageCount > 0)
-        {
-            return RedirectToAction(null, new { page = m.PageCount });
-        }
-
-        // TODO
-        if (Request.IsAjax())
-        {
-            return PartialView("_C", m);
-        }
-
-        return View(m);
+        return View(c);
     }
+
+
+    // GET: Snack/Insert
+    public IActionResult CategoryInsert()
+    {
+        var vm = new SnackCategoryInsertVM
+        {
+            // Generate the ID if necessary, but usually we let DB auto-generate this
+            Name = "", // You can initialize it with an empty string or a default value if needed
+        };
+
+        return View(vm);
+    }
+
+
+
+    [HttpPost]
+    public IActionResult CategoryInsert(SnackCategoryInsertVM vm)
+    {
+        // Model validation is already handled by data annotations
+        if (ModelState.IsValid)
+        {
+            // Add new SnackCategory, letting the database handle the ID generation
+            db.SnackCategory.Add(new SnackCategory()
+            {
+                SnackCategoryName = vm.Name, // Only set Name, let ID be generated automatically
+            });
+
+            // Save changes to the database
+            db.SaveChanges();
+
+            // Set TempData to show a success message
+            TempData["Info"] = "Category inserted.";
+
+            // Redirect to the Index action
+            return RedirectToAction("Index");
+        }
+
+        // If the model is invalid, return the same view with the validation errors
+        return View(vm);
+    }
+
+
+
+
+
 
     // GET: Home/Demo5
     public IActionResult Demo5(string? name, string? sort, string? dir, int page = 1)
@@ -166,4 +198,5 @@ public class AdminController : Controller
 
         return View(m);
     }
+
 }

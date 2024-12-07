@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Demo.Migrations
 {
     /// <inheritdoc />
-    public partial class createNewDB : Migration
+    public partial class UpdateDB : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -39,7 +39,7 @@ namespace Demo.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Perso",
+                name: "Person",
                 columns: table => new
                 {
                     PersonId = table.Column<int>(type: "int", nullable: false)
@@ -53,7 +53,7 @@ namespace Demo.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Perso", x => x.PersonId);
+                    table.PrimaryKey("PK_Person", x => x.PersonId);
                 });
 
             migrationBuilder.CreateTable(
@@ -74,7 +74,7 @@ namespace Demo.Migrations
                 {
                     SnackCategoryId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    SnackCategoryName = table.Column<int>(type: "int", nullable: false)
+                    SnackCategoryName = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -118,9 +118,9 @@ namespace Demo.Migrations
                 {
                     table.PrimaryKey("PK_Admin", x => x.AdminId);
                     table.ForeignKey(
-                        name: "FK_Admin_Perso_PersonId",
+                        name: "FK_Admin_Person_PersonId",
                         column: x => x.PersonId,
-                        principalTable: "Perso",
+                        principalTable: "Person",
                         principalColumn: "PersonId",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -139,9 +139,9 @@ namespace Demo.Migrations
                 {
                     table.PrimaryKey("PK_Member", x => x.MemberId);
                     table.ForeignKey(
-                        name: "FK_Member_Perso_PersonId",
+                        name: "FK_Member_Person_PersonId",
                         column: x => x.PersonId,
-                        principalTable: "Perso",
+                        principalTable: "Person",
                         principalColumn: "PersonId",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -231,9 +231,9 @@ namespace Demo.Migrations
                 {
                     table.PrimaryKey("PK_Ticket", x => x.TicketId);
                     table.ForeignKey(
-                        name: "FK_Ticket_Perso_PersonId",
+                        name: "FK_Ticket_Person_PersonId",
                         column: x => x.PersonId,
-                        principalTable: "Perso",
+                        principalTable: "Person",
                         principalColumn: "PersonId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -383,7 +383,7 @@ namespace Demo.Migrations
                 name: "SnackCategory");
 
             migrationBuilder.DropTable(
-                name: "Perso");
+                name: "Person");
 
             migrationBuilder.DropTable(
                 name: "ShowTime");

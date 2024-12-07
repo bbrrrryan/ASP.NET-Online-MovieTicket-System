@@ -243,7 +243,7 @@ public class SnackCategory
     [Key]
     public int SnackCategoryId { get; set; }
 
-    public int SnackCategoryName { get; set; }
+    public string SnackCategoryName { get; set; }
 }
 
 public class Payment

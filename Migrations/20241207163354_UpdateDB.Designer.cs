@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
-    [Migration("20241205181648_createNewDB")]
-    partial class createNewDB
+    [Migration("20241207163354_UpdateDB")]
+    partial class UpdateDB
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -181,7 +181,7 @@ namespace Demo.Migrations
                     b.ToTable("Payment");
                 });
 
-            modelBuilder.Entity("Demo.Models.Perso", b =>
+            modelBuilder.Entity("Demo.Models.Person", b =>
                 {
                     b.Property<int>("PersonId")
                         .ValueGeneratedOnAdd()
@@ -220,7 +220,7 @@ namespace Demo.Migrations
 
                     b.HasKey("PersonId");
 
-                    b.ToTable("Perso");
+                    b.ToTable("Person");
                 });
 
             modelBuilder.Entity("Demo.Models.Program", b =>
@@ -307,8 +307,9 @@ namespace Demo.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SnackCategoryId"));
 
-                    b.Property<int>("SnackCategoryName")
-                        .HasColumnType("int");
+                    b.Property<string>("SnackCategoryName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("SnackCategoryId");
 
@@ -398,7 +399,7 @@ namespace Demo.Migrations
 
             modelBuilder.Entity("Demo.Models.Admin", b =>
                 {
-                    b.HasOne("Demo.Models.Perso", "Person")
+                    b.HasOne("Demo.Models.Person", "Person")
                         .WithMany()
                         .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -409,7 +410,7 @@ namespace Demo.Migrations
 
             modelBuilder.Entity("Demo.Models.Member", b =>
                 {
-                    b.HasOne("Demo.Models.Perso", "Person")
+                    b.HasOne("Demo.Models.Person", "Person")
                         .WithMany()
                         .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -502,7 +503,7 @@ namespace Demo.Migrations
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
                 {
-                    b.HasOne("Demo.Models.Perso", "Person")
+                    b.HasOne("Demo.Models.Person", "Person")
                         .WithMany()
                         .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.Cascade)
