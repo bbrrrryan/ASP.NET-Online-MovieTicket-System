@@ -11,8 +11,8 @@
 	<nav class="navbar navbar-expand-lg navbar-light fill px-lg-0 py-0 px-3">
 		<div class="container">
 			<h1>
-				
-					<a class="navbar-brand" href="@Url.Action("Index", "Home")">
+
+				<a class="navbar-brand" href="@Url.Action("Index", "Home")">
 					<span class="fa fa-play icon-log"
 						  aria-hidden="true"></span>
 					MyShowz
@@ -43,11 +43,11 @@
 		</div>
 	</nav>
 </header>
-	<div class="container_signup_signin right-panel-active" id="container_signup_signin">
-		<div class="form-container sign-up-container">
+<div class="container_signup_signin right-panel-active" id="container_signup_signin">
+	<div class="form-container sign-up-container">
 		<form class="form" method="post" enctype="multipart/form-data">
 			<h1>Create Account</h1>
-				
+
 
 
 			<input asp-for="Email" autofocus name="Email" placeholder="Email">
@@ -70,88 +70,88 @@
 				<button>Sign Up</button>
 				<button type="reset">Reset</button>
 			</section>
-			</form>
-		</div>
-		<div class="form-container sign-in-container">
-			<form name="sign-in-form" style="color: var(--theme-title);" action="#"
-				  onsubmit="return signInValidateForm()">
-				<h1>Sign in</h1>
-				<div class="social-container">
-					<a href="#" class="social" style="color: var(--theme-title);"><i class="fab fa-facebook-f"></i></a>
-					<a href="#" class="social" style="color: var(--theme-title);">
-						<i class="fab fa-google-plus-g"></i>
-					</a>
-					<a href="#" class="social" style="color: var(--theme-title);"><i class="fab fa-linkedin-in"></i></a>
-				</div>
-				<span>or use your account</span>
-				<input name="sign-in-email" type="email" placeholder="Email" />
-				<input name="sign-in-passwd" type="password" placeholder="Password" />
-				<a href="#">Forgot your password?</a>
-				<button>Sign In</button>
-			</form>
-		</div>
-		<div class="overlay-container">
-			<div class="overlay">
-				<div class="overlay-panel overlay-left">
-					<h1>Welcome Back!</h1>
-					<p>To keep connected with us please login with your login details</p>
-					<button class="ghost" id="signIn">Sign In</button>
-				</div>
-				<div class="overlay-panel overlay-right">
-					<h1>Hello, Friend!</h1>
-					<p>Register and book your tickets now!!!</p>
-					<button class="ghost" id="signUp">Sign Up</button>
-				</div>
+		</form>
+	</div>
+	<div class="form-container sign-in-container">
+		<form name="sign-in-form" style="color: var(--theme-title);" action="#"
+			  onsubmit="return signInValidateForm()">
+			<h1>Sign in</h1>
+			<div class="social-container">
+				<a href="#" class="social" style="color: var(--theme-title);"><i class="fab fa-facebook-f"></i></a>
+				<a href="#" class="social" style="color: var(--theme-title);">
+					<i class="fab fa-google-plus-g"></i>
+				</a>
+				<a href="#" class="social" style="color: var(--theme-title);"><i class="fab fa-linkedin-in"></i></a>
+			</div>
+			<span>or use your account</span>
+			<input name="sign-in-email" type="email" placeholder="Email" />
+			<input name="sign-in-passwd" type="password" placeholder="Password" />
+			<a href="#">Forgot your password?</a>
+			<button>Sign In</button>
+		</form>
+	</div>
+	<div class="overlay-container">
+		<div class="overlay">
+			<div class="overlay-panel overlay-left">
+				<h1>Welcome Back!</h1>
+				<p>To keep connected with us please login with your login details</p>
+				<button class="ghost" id="signIn">Sign In</button>
+			</div>
+			<div class="overlay-panel overlay-right">
+				<h1>Hello, Friend!</h1>
+				<p>Register and book your tickets now!!!</p>
+				<button class="ghost" id="signUp">Sign Up</button>
 			</div>
 		</div>
 	</div>
+</div>
 
 @section foot {
 	<script>
 		$.validator.setDefaults({ ignore: '' });
 	</script>
 }
-	<script type="text/javascript" src="js/as-alert-message.min.js"></script>
-	<script src="js/jquery-3.3.1.min.js"></script>
-	<!--/theme-change-->
-	<script src="js/theme-change.js"></script>
-	<!-- disable body scroll which navbar is in active -->
-	<script>
-		$(function () {
-			$('.navbar-toggler').click(function () {
-				$('body').toggleClass('noscroll');
-			})
-		});
-	</script>
-	<!-- disable body scroll which navbar is in active -->
-	<!--/MENU-JS-->
-	<script>
-		$(window).on("scroll", function () {
-			var scroll = $(window).scrollTop();
+<script type="text/javascript" src="js/as-alert-message.min.js"></script>
+<script src="js/jquery-3.3.1.min.js"></script>
+<!--/theme-change-->
+<script src="js/theme-change.js"></script>
+<!-- disable body scroll which navbar is in active -->
+<script>
+	$(function () {
+		$('.navbar-toggler').click(function () {
+			$('body').toggleClass('noscroll');
+		})
+	});
+</script>
+<!-- disable body scroll which navbar is in active -->
+<!--/MENU-JS-->
+<script>
+	$(window).on("scroll", function () {
+		var scroll = $(window).scrollTop();
 
-			if (scroll >= 80) {
-				$("#site-header").addClass("nav-fixed");
-			} else {
-				$("#site-header").removeClass("nav-fixed");
-			}
-		});
+		if (scroll >= 80) {
+			$("#site-header").addClass("nav-fixed");
+		} else {
+			$("#site-header").removeClass("nav-fixed");
+		}
+	});
 
-		//Main navigation Active Class Add Remove
-		$(".navbar-toggler").on("click", function () {
-			$("header").toggleClass("active");
-		});
-		$(document).on("ready", function () {
+	//Main navigation Active Class Add Remove
+	$(".navbar-toggler").on("click", function () {
+		$("header").toggleClass("active");
+	});
+	$(document).on("ready", function () {
+		if ($(window).width() > 991) {
+			$("header").removeClass("active");
+		}
+		$(window).on("resize", function () {
 			if ($(window).width() > 991) {
 				$("header").removeClass("active");
 			}
-			$(window).on("resize", function () {
-				if ($(window).width() > 991) {
-					$("header").removeClass("active");
-				}
-			});
 		});
-	</script>
-	<script src="js/bootstrap.min.js"></script>
+	});
+</script>
+<script src="js/bootstrap.min.js"></script>
 
-	<script type="text/javascript" src="js/sign-in.js"></script>
+<script type="text/javascript" src="js/sign-in.js"></script>
 <script src="@Url.Content("~/js/jquery-3.3.1.min.js")"></script>
