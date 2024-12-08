@@ -358,3 +358,4 @@ MigrationBackup/
 FodyWeavers.xsd
 /DB.mdf
 /DB.mdf
+/DB_log.ldf
