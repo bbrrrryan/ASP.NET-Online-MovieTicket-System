@@ -69,6 +69,10 @@ namespace Demo.Migrations
                     b.Property<int>("MovieCategoryId")
                         .HasColumnType("int");
 
+                    b.Property<string>("MovieName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(6, 2)
                         .HasColumnType("decimal(6,2)");

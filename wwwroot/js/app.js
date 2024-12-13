@@ -30,3 +30,41 @@ $(document).ready(function () {
         }
     });
 });
+
+//Hidden form
+// JavaScript to toggle the Add Category form
+document.getElementById("addCategoryButton").addEventListener("click", function () {
+    document.getElementById("addCategoryForm").style.display = "block";
+    this.style.display = "none";
+});
+
+document.getElementById("cancelCategoryFormButton").addEventListener("click", function () {
+    document.getElementById("addCategoryForm").style.display = "none";
+    document.getElementById("addCategoryButton").style.display = "inline-block";
+});
+
+// JavaScript to toggle the Add Movie form
+document.getElementById("addMovieButton").addEventListener("click", function () {
+    document.getElementById("addMovieForm").style.display = "block";
+    this.style.display = "none";
+});
+
+document.getElementById("cancelMovieFormButton").addEventListener("click", function () {
+    document.getElementById("addMovieForm").style.display = "none";
+    document.getElementById("addMovieButton").style.display = "inline-block";
+});
+
+// Preview image logic
+document.getElementById("Image").addEventListener("change", function (event) {
+    const input = event.target;
+    const file = input.files[0];
+    const preview = document.getElementById("previewImage");
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+});

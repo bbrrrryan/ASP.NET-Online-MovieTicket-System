@@ -115,6 +115,8 @@ public class Movie
     [Key]
     public int MovieId { get; set; }
 
+    public string MovieName { get; set; }
+
     [Required, MaxLength(50)]
     public string Duration { get; set; }
 

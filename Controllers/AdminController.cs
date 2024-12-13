@@ -7,10 +7,14 @@ namespace Demo.Controllers;
 public class AdminController : Controller
 {
     private readonly DB db;
+    private readonly IWebHostEnvironment en;
+    private readonly Helper hp;
 
-    public AdminController(DB db)
+    public AdminController(DB db, IWebHostEnvironment en, Helper hp)
     {
         this.db = db;
+        this.en = en;
+        this.hp = hp;
     }
 
     // GET: Home/Index
@@ -34,24 +38,53 @@ public class AdminController : Controller
         return View(m);
     }
 
-    // GET: Home/Demo1
-    public IActionResult Demo1(string? programId)
+
+    // GET: MovieManagement
+    public IActionResult MovieManagement()
     {
-        ViewBag.Programs = db.Programs;
+        var model = new MovieInsertVM();  // Create a new instance of MovieInsertVM
+        return View("Movie/MovieManagement", model);  // Pass the correct model to the view
+    }
 
-        var m = db.Students
-                  .Where(s => s.ProgramId == programId ||
-                              programId == null);
-
-        // TODO
-        if (Request.IsAjax())
+    // POST: MovieManagement
+    [HttpPost]
+    public IActionResult MovieManagement(MovieInsertVM vm)
+    {
+        // Check if the model is valid for the "Image" property
+        if (vm.Image != null)
         {
-            return PartialView("_A", m);
+            var errorMessage = hp.ValidatePhoto(vm.Image);
+            if (errorMessage != "")
+            {
+                // Add a model error for the "Image" property if there's an issue with the photo
+                ModelState.AddModelError("Image", errorMessage);
+            }
         }
 
+        // Now check if the whole model state is valid (including the "Image" validation)
+        if (ModelState.IsValid)
+        {
+            // Add movie to the database
+            db.Movies.Add(new Movie()
+            {
+                MovieName = vm.MovieName,
+                Duration = vm.Duration,
+                Description = vm.Description,
+                Price = vm.Price,
+                Trailer = vm.Trailer,
+                MovieCategoryId = vm.Category,
+                Image = hp.SavePhoto(vm.Image, "movies"),
+            });
+            db.SaveChanges();
 
-        return View(m);
+            TempData["Info"] = "Movie inserted.";
+            return RedirectToAction("Index");
+        }
+
+        return View(vm);
     }
+
+
 
 
     // GET: Home/Demo2
@@ -100,30 +133,30 @@ public class AdminController : Controller
     }
 
     // GET: Home/Demo4
-    public IActionResult Demo4()
+    public IActionResult SnackManagement()
     {
         var c = db.SnackCategories;
-
-        return View(c);
+        return View("Snack/SnackManagement", c);  // 指定 Snack 文件夹中的 SnackManagement.cshtml
     }
+
 
 
     // GET: Snack/Insert
-    public IActionResult CategoryInsert()
+    public IActionResult SnackCategoryInsert()
     {
         var vm = new SnackCategoryInsertVM
         {
-            // Generate the ID if necessary, but usually we let DB auto-generate this
-            Name = "", // You can initialize it with an empty string or a default value if needed
+            Name = "",
         };
 
-        return View(vm);
+        return View("Snack/CategoryInsert", vm);  // 指定 Snack 文件夹中的 CategoryInsert.cshtml
     }
+
 
 
 
     [HttpPost]
-    public IActionResult CategoryInsert(SnackCategoryInsertVM vm)
+    public IActionResult SnackCategoryInsert(SnackCategoryInsertVM vm)
     {
         // Model validation is already handled by data annotations
         if (ModelState.IsValid)
