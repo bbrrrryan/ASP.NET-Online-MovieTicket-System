@@ -20,42 +20,46 @@ public class AccountController : Controller
     // GET: Account/Login
     public IActionResult Login()
     {
+        ViewBag.HideLayout = true;
         return View();
     }
 
     // POST: Account/Login
-    [HttpPost]
-    public IActionResult Login(LoginVM vm, string? returnURL)
+[HttpPost]
+public IActionResult Login(LoginVM vm, string? returnURL)
+{
+        ViewBag.HideLayout = true;
+        // (1) Get user (admin or member) record based on email
+        var u = db.Persons.FirstOrDefault(p => p.Email == vm.Email);
+
+    // (2) Custom validation -> verify password
+    if (u == null || !hp.VerifyPassword(u.Password, vm.Password))
     {
-        // (1) Get user (admin or member) record based on email (PK)
-        // TODO
-        var u = db.Persons.Find(vm.Email);
-
-        // (2) Custom validation -> verify password
-        // TODO
-        if (u == null || !hp.VerifyPassword(u.Password, vm.Password))
-        {
-            ModelState.AddModelError("", "Login credentials not matched.");
-        }
-
-        if (ModelState.IsValid)
-        {
-            TempData["Info"] = "Login successfully.";
-
-            // (3) Sign in
-            // TODO
-            hp.SignIn(u!.Email, u.Role, vm.RememberMe);
-
-            // (4) Handle return URL
-            // TODO
-            if (String.IsNullOrEmpty(returnURL))
-            {
-                return RedirectToAction("Index", "Home");
-            }
-        }
-
-        return View(vm);
+        ModelState.AddModelError("", "Login credentials not matched.");
     }
+
+    if (ModelState.IsValid)
+    {
+        TempData["Info"] = "Login successfully.";
+
+        // (3) Sign in
+        hp.SignIn(u!.Email, u.Role, vm.RememberMe);
+
+        // (4) Handle return URL
+        if (String.IsNullOrEmpty(returnURL))
+        {
+            return RedirectToAction("Index", "Home");
+        }
+        else
+        {
+            return Redirect(returnURL); // Redirect to the given return URL.
+        }
+    }
+
+    return View(vm);
+}
+
+
 
     // GET: Account/Logout
     public IActionResult Logout(string? returnURL)
@@ -139,7 +143,6 @@ public class AccountController : Controller
 
 
     // GET: Account/UpdatePassword
-    // TODO
     [Authorize]
     public IActionResult UpdatePassword()
     {
@@ -274,4 +277,31 @@ public class AccountController : Controller
 
         return View();
     }
+
+    [Authorize]
+    public IActionResult user_profile()
+    {
+        // Retrieve user record based on their email from the Identity
+        var user = db.Persons.FirstOrDefault(p => p.Email == User.Identity!.Name);
+        if (user == null) return RedirectToAction("Index", "Home"); // Handle invalid user
+
+        // Prepare the ViewModel
+        var vm = new UpdateProfileVM
+        {
+            Email = user.Email,
+            Name = user.Name,
+            PhotoURL = user is Member member ? member.MemberPhotoURL : null,
+        };
+
+        // Debug view resolution (optional, can remove in production)
+        if (!System.IO.File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "Views", "Account", "user_profile.cshtml")))
+        {
+            throw new InvalidOperationException("View file 'user_profile.cshtml' is missing in /Views/Account.");
+        }
+
+        // Pass the ViewModel to the view
+        return View(vm);
+    }
+
+
 }

@@ -20,7 +20,7 @@
 		<nav class="navbar navbar-expand-lg navbar-light fill px-lg-0 py-0 px-3">
 			<div class="container">
 				<h1>
-						<a class="navbar-brand" href="@Url.Action("Index", "Checkout")">
+						<a class="navbar-brand" href="/Account/Logout">
 							<span class="fa fa-play icon-log"
 								  aria-hidden="true"></span>
 							MyShowz
@@ -103,8 +103,20 @@
 					<div class="Login_SignUp" id="login"
 						 style="font-size: 2rem ; display: inline-block; position: relative;">
 						<!-- <li class="nav-item"> -->
-						
-						<a class="nav-link" href="@Url.Action("sign_in", "Account")"><i class="fa fa-user-circle-o"></i></a>
+							@if (User.Identity != null && User.Identity.IsAuthenticated)
+							{
+								<!-- Redirect to user_profile if logged in -->
+								<a class="nav-link" href="@Url.Action("user_profile", "Account")">
+									<i class="fa fa-user-circle-o"></i>
+								</a>
+							}
+							else
+							{
+								<!-- Redirect to sign_in if not logged in -->
+								<a class="nav-link" href="@Url.Action("sign_in", "Account")">
+									<i class="fa fa-user-circle-o"></i>
+								</a>
+							}
 						<!-- </li> -->
 					</div>
 				</div>

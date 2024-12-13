@@ -366,7 +366,6 @@ namespace Demo.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("AdminPhotoURL")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("AdminRole")
@@ -390,7 +389,6 @@ namespace Demo.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("MemberPhotoURL")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("MemberRegistrationDate")

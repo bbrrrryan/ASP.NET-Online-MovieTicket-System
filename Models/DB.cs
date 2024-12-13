@@ -92,7 +92,7 @@ public class Member : Person
     [MaxLength(50)]
     public string MembershipType { get; set; }
 
-    public string MemberPhotoURL { get; set; }
+    public string? MemberPhotoURL { get; set; }
 }
 
 public class Admin : Person
@@ -105,7 +105,7 @@ public class Admin : Person
     [MaxLength(200)]
     public string RoleDescription { get; set; }
 
-    public string AdminPhotoURL { get; set; }
+    public string? AdminPhotoURL { get; set; }
 
 
 }

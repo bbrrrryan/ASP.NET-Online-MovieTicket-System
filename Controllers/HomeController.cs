@@ -66,7 +66,7 @@ public class HomeController : Controller
     // GET: Home/Detail
    
 
-    public ActionResult sign_in()
+    public ActionResult Login()
     {
         ViewBag.HideLayout = true;
         return View();

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Demo.Migrations
 {
     /// <inheritdoc />
-    public partial class UserDBTest : Migration
+    public partial class CreateDB : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -47,9 +47,9 @@ namespace Demo.Migrations
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Password = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Role = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                    Address = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Role = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    Address = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     MemberId = table.Column<int>(type: "int", nullable: true),
                     MemberRegistrationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     MembershipType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
@@ -58,11 +58,24 @@ namespace Demo.Migrations
                     AdminId = table.Column<int>(type: "int", nullable: true),
                     AdminRole = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     RoleDescription = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    AdminPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    AdminPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Persons", x => x.PersonId);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Programs",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Programs", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -99,6 +112,26 @@ namespace Demo.Migrations
                         column: x => x.MovieCategoryId,
                         principalTable: "MovieCategories",
                         principalColumn: "MovieCategoryId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Students",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Gender = table.Column<string>(type: "nvarchar(1)", maxLength: 1, nullable: false),
+                    ProgramId = table.Column<string>(type: "nvarchar(3)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Students", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Students_Programs_ProgramId",
+                        column: x => x.ProgramId,
+                        principalTable: "Programs",
+                        principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -264,6 +297,11 @@ namespace Demo.Migrations
                 column: "SnackCategoryId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Students_ProgramId",
+                table: "Students",
+                column: "ProgramId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Tickets_PersonId",
                 table: "Tickets",
                 column: "PersonId");
@@ -284,10 +322,16 @@ namespace Demo.Migrations
                 name: "SnackOrders");
 
             migrationBuilder.DropTable(
+                name: "Students");
+
+            migrationBuilder.DropTable(
                 name: "Snacks");
 
             migrationBuilder.DropTable(
                 name: "Tickets");
+
+            migrationBuilder.DropTable(
+                name: "Programs");
 
             migrationBuilder.DropTable(
                 name: "SnackCategories");

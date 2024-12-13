@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
-    [Migration("20241207083400_UserDBTest")]
-    partial class UserDBTest
+    [Migration("20241212145637_CreateDB")]
+    partial class CreateDB
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -369,7 +369,6 @@ namespace Demo.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("AdminPhotoURL")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("AdminRole")
@@ -393,7 +392,6 @@ namespace Demo.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("MemberPhotoURL")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("MemberRegistrationDate")
