@@ -22,34 +22,6 @@ namespace Demo.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Demo.Models.Admin", b =>
-                {
-                    b.Property<int>("AdminId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AdminId"));
-
-                    b.Property<string>("AdminRole")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<int>("PersonId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("RoleDescription")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.HasKey("AdminId");
-
-                    b.HasIndex("PersonId");
-
-                    b.ToTable("Admin");
-                });
-
             modelBuilder.Entity("Demo.Models.Hall", b =>
                 {
                     b.Property<int>("HallId")
@@ -58,7 +30,7 @@ namespace Demo.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HallId"));
 
-                    b.Property<string>("HallName")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
@@ -68,33 +40,7 @@ namespace Demo.Migrations
 
                     b.HasKey("HallId");
 
-                    b.ToTable("Hall");
-                });
-
-            modelBuilder.Entity("Demo.Models.Member", b =>
-                {
-                    b.Property<int>("MemberId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MemberId"));
-
-                    b.Property<DateTime>("MemberRegistrationDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("MembershipType")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<int>("PersonId")
-                        .HasColumnType("int");
-
-                    b.HasKey("MemberId");
-
-                    b.HasIndex("PersonId");
-
-                    b.ToTable("Member");
+                    b.ToTable("Halls");
                 });
 
             modelBuilder.Entity("Demo.Models.Movie", b =>
@@ -104,6 +50,11 @@ namespace Demo.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MovieId"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Duration")
                         .IsRequired()
@@ -118,12 +69,11 @@ namespace Demo.Migrations
                     b.Property<int>("MovieCategoryId")
                         .HasColumnType("int");
 
-                    b.Property<string>("MovieDescription")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                    b.Property<decimal>("Price")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
 
-                    b.Property<string>("MovieTrailer")
+                    b.Property<string>("Trailer")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -132,7 +82,7 @@ namespace Demo.Migrations
 
                     b.HasIndex("MovieCategoryId");
 
-                    b.ToTable("Movie");
+                    b.ToTable("Movies");
                 });
 
             modelBuilder.Entity("Demo.Models.MovieCategory", b =>
@@ -143,14 +93,14 @@ namespace Demo.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MovieCategoryId"));
 
-                    b.Property<string>("MovieCategoryName")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("MovieCategoryId");
 
-                    b.ToTable("MovieCategory");
+                    b.ToTable("MovieCategories");
                 });
 
             modelBuilder.Entity("Demo.Models.Payment", b =>
@@ -175,7 +125,7 @@ namespace Demo.Migrations
 
                     b.HasIndex("TicketId");
 
-                    b.ToTable("Payment");
+                    b.ToTable("Payments");
                 });
 
             modelBuilder.Entity("Demo.Models.Person", b =>
@@ -191,6 +141,11 @@ namespace Demo.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -203,8 +158,8 @@ namespace Demo.Migrations
 
                     b.Property<string>("Password")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("Phone")
                         .IsRequired()
@@ -217,7 +172,11 @@ namespace Demo.Migrations
 
                     b.HasKey("PersonId");
 
-                    b.ToTable("Person");
+                    b.ToTable("Persons");
+
+                    b.HasDiscriminator().HasValue("Person");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("Demo.Models.Program", b =>
@@ -253,10 +212,10 @@ namespace Demo.Migrations
                     b.Property<int>("SeatsAvailable")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("Showdate")
+                    b.Property<DateTime>("ShowDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<TimeSpan>("Showtime")
+                    b.Property<TimeSpan>("ShowTimeSpan")
                         .HasColumnType("time");
 
                     b.HasKey("ShowTimeId");
@@ -265,7 +224,7 @@ namespace Demo.Migrations
 
                     b.HasIndex("MovieId");
 
-                    b.ToTable("ShowTime");
+                    b.ToTable("ShowTimes");
                 });
 
             modelBuilder.Entity("Demo.Models.Snack", b =>
@@ -276,6 +235,9 @@ namespace Demo.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SnackId"));
 
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("bit");
+
                     b.Property<int>("SnackCategoryId")
                         .HasColumnType("int");
 
@@ -283,17 +245,18 @@ namespace Demo.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SnackPhotoURL")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<double>("SnackPrice")
                         .HasColumnType("float");
-
-                    b.Property<bool>("isAvailable")
-                        .HasColumnType("bit");
 
                     b.HasKey("SnackId");
 
                     b.HasIndex("SnackCategoryId");
 
-                    b.ToTable("Snack");
+                    b.ToTable("Snacks");
                 });
 
             modelBuilder.Entity("Demo.Models.SnackCategory", b =>
@@ -306,11 +269,12 @@ namespace Demo.Migrations
 
                     b.Property<string>("SnackCategoryName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("SnackCategoryId");
 
-                    b.ToTable("SnackCategory");
+                    b.ToTable("SnackCategories");
                 });
 
             modelBuilder.Entity("Demo.Models.SnackOrder", b =>
@@ -337,7 +301,7 @@ namespace Demo.Migrations
 
                     b.HasIndex("TicketId");
 
-                    b.ToTable("SnackOrder");
+                    b.ToTable("SnackOrders");
                 });
 
             modelBuilder.Entity("Demo.Models.Student", b =>
@@ -391,29 +355,51 @@ namespace Demo.Migrations
 
                     b.HasIndex("ShowTimeId");
 
-                    b.ToTable("Ticket");
+                    b.ToTable("Tickets");
                 });
 
             modelBuilder.Entity("Demo.Models.Admin", b =>
                 {
-                    b.HasOne("Demo.Models.Person", "Person")
-                        .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasBaseType("Demo.Models.Person");
 
-                    b.Navigation("Person");
+                    b.Property<int>("AdminId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AdminPhotoURL")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AdminRole")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("RoleDescription")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasDiscriminator().HasValue("Admin");
                 });
 
             modelBuilder.Entity("Demo.Models.Member", b =>
                 {
-                    b.HasOne("Demo.Models.Person", "Person")
-                        .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasBaseType("Demo.Models.Person");
 
-                    b.Navigation("Person");
+                    b.Property<int>("MemberId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MemberPhotoURL")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("MemberRegistrationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MembershipType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasDiscriminator().HasValue("Member");
                 });
 
             modelBuilder.Entity("Demo.Models.Movie", b =>
