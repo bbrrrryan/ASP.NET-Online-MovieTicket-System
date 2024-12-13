@@ -118,6 +118,9 @@ public class Movie
     [Required, MaxLength(50)]
     public string Duration { get; set; }
 
+    [MaxLength(100)]
+    public string MovieName { get; set; }
+
     [MaxLength(200)]
     public string Image { get; set; }
 
