@@ -15,22 +15,21 @@ public class DB : DbContext
     // DbSet
     public DbSet<Program> Programs { get; set; }
     public DbSet<Student> Students { get; set; }
-    public DbSet<Person> Person { get; set; }
-    public DbSet<Member> Member { get; set; }
-    public DbSet<Admin> Admin { get; set; }
-    public DbSet<Movie> Movie { get; set; }
-    public DbSet<MovieCategory> MovieCategory { get; set; }
-    public DbSet<ShowTime> ShowTime { get; set; }
-    public DbSet<Hall> Hall { get; set; }
-    public DbSet<Ticket> Ticket { get; set; }
-    public DbSet<SnackOrder> SnackOrder { get; set; }
-    public DbSet<Snack> Snack { get; set; }
-    public DbSet<SnackCategory> SnackCategory { get; set; }
-    public DbSet<Payment> Payment { get; set; }
+    public DbSet<Person> Persons { get; set; }
+    public DbSet<Member> Members { get; set; }
+    public DbSet<Admin> Admins { get; set; }
+    public DbSet<Movie> Movies { get; set; }
+    public DbSet<MovieCategory> MovieCategories { get; set; }
+    public DbSet<ShowTime> ShowTimes { get; set; }
+    public DbSet<Hall> Halls { get; set; }
+    public DbSet<Ticket> Tickets { get; set; }
+    public DbSet<SnackOrder> SnackOrders { get; set; }
+    public DbSet<Snack> Snacks { get; set; }
+    public DbSet<SnackCategory> SnackCategories { get; set; }
+    public DbSet<Payment> Payments { get; set; }
 }
 
 // Entity Classes -------------------------------------------------------------
-
 public class Program
 {
     // Column
@@ -60,6 +59,7 @@ public class Student
     public Program Program { get; set; }
 }
 
+
 public class Person
 {
     [Key]
@@ -71,7 +71,7 @@ public class Person
     [MaxLength(100)]
     public string Email { get; set; }
 
-    [MaxLength(50)]
+    [MaxLength(256)]
     public string Password { get; set; }
 
     public string Phone { get; set; }
@@ -83,9 +83,8 @@ public class Person
     public string Address { get; set; }
 }
 
-public class Member
+public class Member : Person
 {
-    [Key]
     public int MemberId { get; set; }
 
     public DateTime MemberRegistrationDate { get; set; }
@@ -93,15 +92,11 @@ public class Member
     [MaxLength(50)]
     public string MembershipType { get; set; }
 
-    [ForeignKey("Person")]
-    public int PersonId { get; set; }
-
-    public Person Person { get; set; }
+    public string? MemberPhotoURL { get; set; }
 }
 
-public class Admin
+public class Admin : Person
 {
-    [Key]
     public int AdminId { get; set; }
 
     [MaxLength(50)]
@@ -110,10 +105,9 @@ public class Admin
     [MaxLength(200)]
     public string RoleDescription { get; set; }
 
-    [ForeignKey("Person")]
-    public int PersonId { get; set; }
+    public string? AdminPhotoURL { get; set; }
 
-    public Person Person { get; set; }
+
 }
 
 public class Movie
@@ -121,23 +115,29 @@ public class Movie
     [Key]
     public int MovieId { get; set; }
 
-    [MaxLength(50)]
+    [Required, MaxLength(50)]
     public string Duration { get; set; }
 
     [MaxLength(200)]
     public string Image { get; set; }
 
     [MaxLength(200)]
-    public string MovieDescription { get; set; }
+    public string Description { get; set; }
+
+    [Precision(6, 2)]
+    public decimal Price { get; set; }
 
     [MaxLength(500)]
-    public string MovieTrailer { get; set; }
+    public string Trailer { get; set; }
 
+    [ForeignKey("MovieCategory")]
     public int MovieCategoryId { get; set; }
 
     public MovieCategory MovieCategory { get; set; }
 
     public ICollection<ShowTime> ShowTimes { get; set; }
+
+
 }
 
 public class MovieCategory
@@ -145,8 +145,8 @@ public class MovieCategory
     [Key]
     public int MovieCategoryId { get; set; }
 
-    [MaxLength(50)]
-    public string MovieCategoryName { get; set; }
+    [Required, MaxLength(50)]
+    public string Name { get; set; }
 }
 
 public class Hall
@@ -156,8 +156,8 @@ public class Hall
 
     public int NumberOfSeats { get; set; }
 
-    [MaxLength(10)]
-    public string HallName { get; set; }
+    [Required, MaxLength(10)]
+    public string Name { get; set; }
 
     public ICollection<ShowTime> ShowTimes { get; set; }
 }
@@ -167,19 +167,23 @@ public class Ticket
     [Key, MaxLength(10)]
     public string TicketId { get; set; }
 
+    [ForeignKey("ShowTime")]
     public int ShowTimeId { get; set; }
 
+    [ForeignKey("Person")]
     public int PersonId { get; set; }
 
+    [Required]
     public double TicketPrice { get; set; }
 
+    [Required]
     public double TotalPrice { get; set; }
 
     public ShowTime ShowTime { get; set; }
 
     public Person Person { get; set; }
 
-    public ICollection<SnackOrder> SnackOrders { get; set; } // Navigation property
+    public ICollection<SnackOrder> SnackOrders { get; set; }
 }
 
 public class ShowTime
@@ -187,15 +191,17 @@ public class ShowTime
     [Key]
     public int ShowTimeId { get; set; }
 
+    [ForeignKey("Movie")]
     public int MovieId { get; set; }
 
+    [ForeignKey("Hall")]
     public int HallId { get; set; }
 
     [DataType(DataType.Date)]
-    public DateTime Showdate { get; set; }
+    public DateTime ShowDate { get; set; }
 
     [DataType(DataType.Time)]
-    public TimeSpan Showtime { get; set; }
+    public TimeSpan ShowTimeSpan { get; set; }
 
     public int SeatsAvailable { get; set; }
 
@@ -231,11 +237,14 @@ public class Snack
 
     public double SnackPrice { get; set; }
 
-    public bool isAvailable { get; set; }
+    public bool IsAvailable { get; set; }
 
     public SnackCategory SnackCategory { get; set; }
 
-    public ICollection<SnackOrder> SnackOrders { get; set; } // Navigation property
+    public ICollection<SnackOrder> SnackOrders { get; set; }
+
+    public string SnackPhotoURL { get; set; }
+
 }
 
 public class SnackCategory
@@ -243,6 +252,7 @@ public class SnackCategory
     [Key]
     public int SnackCategoryId { get; set; }
 
+    [Required, MaxLength(50)]
     public string SnackCategoryName { get; set; }
 }
 
@@ -260,4 +270,5 @@ public class Payment
 
     public Ticket Ticket { get; set; }
 }
+
 
