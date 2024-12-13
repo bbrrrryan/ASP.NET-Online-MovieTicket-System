@@ -102,7 +102,7 @@ public class AdminController : Controller
     // GET: Home/Demo4
     public IActionResult Demo4()
     {
-        var c = db.SnackCategory;
+        var c = db.SnackCategories;
 
         return View(c);
     }
@@ -129,7 +129,7 @@ public class AdminController : Controller
         if (ModelState.IsValid)
         {
             // Add new SnackCategory, letting the database handle the ID generation
-            db.SnackCategory.Add(new SnackCategory()
+            db.SnackCategories.Add(new SnackCategory()
             {
                 SnackCategoryName = vm.Name, // Only set Name, let ID be generated automatically
             });
