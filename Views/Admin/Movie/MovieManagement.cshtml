@@ -105,8 +105,18 @@
                             }
                         </td>
                         <td>
-                            <a asp-action="MovieUpdate" asp-route-id="@movie.MovieId" class="btn btn-warning">Edit</a>
-                            <a asp-action="MovieDelete" asp-route-id="@movie.MovieId" class="btn btn-danger">Delete</a>
+                            <!-- Edit Button using POST -->
+                            <form asp-action="MovieUpdate" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to edit this movie?');">
+                                <input type="hidden" name="id" value="@movie.MovieId" />
+                                <button type="submit" class="btn btn-warning">Edit</button>
+                            </form>
+
+                            <!-- Delete Button using POST -->
+                            <form asp-action="MovieDelete" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this movie?');">
+                                <input type="hidden" name="id" value="@movie.MovieId" />
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+
                         </td>
                     </tr>
                 }

@@ -159,7 +159,24 @@ public class AdminController : Controller
         return View(vm);
     }
 
+    // POST: Product/Delete
+    [HttpPost]
+    public IActionResult MovieDelete(int? id)
+    {
+        var movie = db.Movies.Find(id);
 
+        if (movie != null)
+        {
+            // TODO
+            hp.DeletePhoto(movie.Image, "movies");
+            db.Movies.Remove(movie);
+            db.SaveChanges();
+
+            TempData["Info"] = "Movies deleted.";
+        }
+
+        return RedirectToAction("Index");
+    }
 
 
     public IActionResult Demo2(string? name)
