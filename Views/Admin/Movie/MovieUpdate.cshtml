@@ -36,19 +36,12 @@
         <input asp-for="Category" class="form-control" />
         <span asp-validation-for="Category" class="text-danger"></span>
 
-        <label asp-for="Image">Upload New Image</label>
+        <label asp-for="ImageURL">Upload New Image</label>
         <label class="upload">
-            <input asp-for="Image" accept="image/jpeg,image/png" hidden />
-            @if (!string.IsNullOrEmpty(Model.Images))
-            {
-                <img src="/movies/@Model.Images" alt="Current Image" />
-            }
-            else
-            {
-                <img src="/images/photo.jpg" alt="Default Image" />
-            }
+            <input asp-for="ImageURL" accept="image/jpeg,image/png" hidden />
+                <img src="/movies/@Model.Image" alt="Current Image" />
         </label>
-        <span asp-validation-for="Image" class="text-danger"></span>
+        <span asp-validation-for="ImageURL" class="text-danger"></span>
 
 
         <button type="submit" class="btn btn-success">Update</button>
