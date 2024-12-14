@@ -126,8 +126,8 @@ public class Movie
     [MaxLength(200)]
     public string Description { get; set; }
 
-    [Precision(6,2)]
-    public decimal Price {  get; set; }
+    [Precision(6, 2)]
+    public decimal Price { get; set; }
 
     [MaxLength(500)]
     public string Trailer { get; set; }

@@ -196,7 +196,7 @@ namespace Demo.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Programs", (string)null);
+                    b.ToTable("Programs");
                 });
 
             modelBuilder.Entity("Demo.Models.ShowTime", b =>
@@ -332,7 +332,7 @@ namespace Demo.Migrations
 
                     b.HasIndex("ProgramId");
 
-                    b.ToTable("Students", (string)null);
+                    b.ToTable("Students");
                 });
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
