@@ -15,6 +15,22 @@ $('#myModal').on('shown.bs.modal', function () {
     $('#myInput').trigger('focus')
 })
 
+
+$(document).on('click', '[data-post]', function (e) {
+    e.preventDefault(); // 阻止默认行为（即跳转）
+
+    const url = e.target.dataset.post;  // 获取URL
+    const f = $('<form>').appendTo(document.body)[0];  // 创建表单元素
+    f.method = 'post';  // 设置表单方法为 POST
+    f.action = url || location;  // 设置表单的 action 为指定的 URL 或当前位置
+
+    // 如果需要，您可以在这里动态添加其他隐藏字段（如 ID）
+    const input = $('<input>').attr('type', 'hidden').attr('name', 'id').val($(e.target).data('id'));
+    $(f).append(input);
+
+    f.submit();  // 提交表单
+});
+
 // ============================================================================
 // Nav Bar / Slide Bar Function
 // ============================================================================

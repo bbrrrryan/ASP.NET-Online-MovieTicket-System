@@ -45,9 +45,9 @@ namespace Demo.Models
         [RegularExpression(@"^\d{1,3}:[0-5]\d$", ErrorMessage = "Duration must be in the format HH:MM")]
         public string? Duration { get; set; }
 
-        public IFormFile? Image { get; set; } // 用于上传新图片
 
-        public string? Images { get; set; } // 当前图片路径
+
+        public string? ExistingImagePath { get; set; } // 当前图片路径
 
         [MaxLength(200, ErrorMessage = "Description cannot exceed 200 characters")]
         public string? Description { get; set; }
@@ -62,6 +62,10 @@ namespace Demo.Models
 
         [Required(ErrorMessage = "Category is required")]
         public int Category { get; set; }
+
+        public string? Image { get; set; }
+
+        public IFormFile? ImageURL { get; set; } // 用于上传新图片
 
         public List<Movie> Movies { get; set; } = new List<Movie>();
     }

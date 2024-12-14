@@ -106,11 +106,78 @@ public class AdminController : Controller
             Price = movie.Price,
             Trailer = movie.Trailer,
             Category = movie.MovieCategoryId,
-            Images = movie.Image
+            ExistingImagePath = movie.Image
         };
 
         return View("Movie/MovieUpdate",movieVM);
     }
+
+    // POST: Movie/UpdateMovie
+    [HttpPost]
+    public IActionResult UpdateMovie(MovieUpdateVM vm)
+    {
+        var movie = db.Movies.Find(vm.MovieId);
+
+        if (movie == null)
+        {
+            return RedirectToAction("Index");
+        }
+
+        if (vm.ImageURL != null)
+        {
+            // TODO
+            hp.DeletePhoto(movie.Image, "movies");
+            movie.Image = hp.SavePhoto(vm.ImageURL, "movies");
+        }
+
+        if (ModelState.IsValid)
+        {
+            // 更新电影信息
+            movie.MovieName = vm.MovieName;
+            movie.Duration = vm.Duration;
+            movie.Description = vm.Description;
+            movie.Price = vm.Price;
+            movie.Trailer = vm.Trailer;
+            movie.MovieCategoryId = vm.Category;
+
+            // 处理图片上传
+            if (vm.ImageURL != null)
+            {
+                hp.DeletePhoto(movie.Image, "movies");
+                movie.Image = hp.SavePhoto(vm.ImageURL, "movies");
+            }
+
+            // 保存到数据库
+            db.SaveChanges();
+
+            TempData["Info"] = "Movie updated successfully.";
+            return RedirectToAction("Index");
+        }
+
+        // 如果有验证错误，重新返回编辑页面
+        vm.Image = movie.Image;  // 保持当前图片
+        return View(vm);
+    }
+
+    // POST: Product/Delete
+    [HttpPost]
+    public IActionResult MovieDelete(int? id)
+    {
+        var movie = db.Movies.Find(id);
+
+        if (movie != null)
+        {
+            // TODO
+            hp.DeletePhoto(movie.Image, "movies");
+            db.Movies.Remove(movie);
+            db.SaveChanges();
+
+            TempData["Info"] = "Movies deleted.";
+        }
+
+        return RedirectToAction("Index");
+    }
+
 
     public IActionResult Demo2(string? name)
     {
