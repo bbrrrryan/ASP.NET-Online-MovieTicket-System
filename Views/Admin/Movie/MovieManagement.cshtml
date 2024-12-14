@@ -1,0 +1,105 @@
+﻿@model MovieInsertVM
+
+@{
+    ViewBag.Title = "Admin | Movie Management";
+    Layout = "_AdminLayout";
+}
+
+<div class="content">
+
+    <h1>Movies Management</h1>
+
+    <!-- Add Category Button -->
+    <button id="addCategoryButton" class="btn btn-primary">Add Category</button>
+
+    <!-- Hidden Form for Adding Category -->
+    <div id="addCategoryForm" style="display: none; margin-top: 20px;">
+        <form asp-action="MovieCategoryInsert" method="post">
+            <div class="form-group">
+                <label for="Name">Category Name</label>
+                <input type="text" id="Name" name="Name" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-success">Save</button>
+            <button type="button" id="cancelCategoryFormButton" class="btn btn-secondary">Cancel</button>
+        </form>
+    </div>
+
+    <!-- Add Movie Button -->
+    <button id="addMovieButton" class="btn btn-primary" style="margin-top: 20px;">Add Movie</button>
+
+    <!-- Hidden Form for Adding Movie -->
+    <div id="addMovieForm" style="display: none; margin-top: 20px;">
+        <form class="form" method="post" enctype="multipart/form-data">
+
+            <label asp-for="MovieName">Movie Name</label>
+            <input asp-for="MovieName" autofocus data-upper>
+            <span asp-validation-for="MovieName"></span>
+
+            <label asp-for="Duration">Duration</label>
+            <input asp-for="Duration" type="time">
+            <span asp-validation-for="Duration"></span>
+
+            <label asp-for="Description">Description</label>
+            <input asp-for="Description">
+            <span asp-validation-for="Description"></span>
+
+            <label asp-for="Price">Price</label>
+            <input asp-for="Price" type="number">
+            <span asp-validation-for="Price"></span>
+
+            <label asp-for="Trailer">Trailer</label>
+            <input asp-for="Trailer">
+            <span asp-validation-for="Trailer"></span>
+
+            <label asp-for="Category">Category</label>
+            <input asp-for="Category">
+            <span asp-validation-for="Category"></span>
+
+            <label asp-for="Image"></label>
+            <label class="upload">
+                <input asp-for="Image" accept="image/jpeg,image/png" hidden>
+                <img src="/images/photo.jpg">
+            </label>
+            <span asp-validation-for="Image"></span>
+
+            <button type="submit" class="btn btn-success">Save</button>
+            <button type="button" id="cancelMovieFormButton" class="btn btn-secondary">Cancel</button>
+        </form>
+    </div>
+
+    <!-- Movie Table (this could be populated dynamically) -->
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Category</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>IsAvailable</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model.Movies != null && Model.Movies.Any())
+            {
+            @foreach (var movie in Model.Movies)
+            {
+                <tr>
+                    <td>@movie.MovieId</td>
+                    <td>@movie.MovieCategory.Name</td>  <!-- Assuming Category is an object with Name -->
+                    <td>@movie.MovieName</td>
+                    <td>@movie.Price</td>
+                    <td>
+                        <!-- Add actions here like Edit/Delete -->
+                    </td>
+                </tr>
+            }
+            }
+            else
+            {
+                <p>No movies available.</p>
+            }
+        </tbody>
+    </table>
+
+</div>

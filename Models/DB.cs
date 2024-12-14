@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Net.Sockets;
 
 namespace Demo.Models;
 
@@ -28,7 +30,6 @@ public class DB : DbContext
 }
 
 // Entity Classes -------------------------------------------------------------
-
 public class Program
 {
     // Column
@@ -58,22 +59,21 @@ public class Student
     public Program Program { get; set; }
 }
 
-// Entity Classes -------------------------------------------------------------
+
 public class Person
 {
     [Key]
     public int PersonId { get; set; }
 
-    [Required, MaxLength(100)]
+    [MaxLength(100)]
     public string Name { get; set; }
 
-    [Required, MaxLength(100), EmailAddress]
+    [MaxLength(100)]
     public string Email { get; set; }
 
-    [Required, MaxLength(50)]
+    [MaxLength(256)]
     public string Password { get; set; }
 
-    [Required, Phone]
     public string Phone { get; set; }
 
     [MaxLength(10)]
@@ -81,25 +81,22 @@ public class Person
 
     [MaxLength(100)]
     public string Address { get; set; }
-
-    // Common properties for Admin and Member
 }
 
 public class Member : Person
 {
-    [Key]
     public int MemberId { get; set; }
 
-    [Required]
     public DateTime MemberRegistrationDate { get; set; }
 
     [MaxLength(50)]
     public string MembershipType { get; set; }
+
+    public string? MemberPhotoURL { get; set; }
 }
 
 public class Admin : Person
 {
-    [Key]
     public int AdminId { get; set; }
 
     [MaxLength(50)]
@@ -107,12 +104,18 @@ public class Admin : Person
 
     [MaxLength(200)]
     public string RoleDescription { get; set; }
+
+    public string? AdminPhotoURL { get; set; }
+
+
 }
 
 public class Movie
 {
     [Key]
     public int MovieId { get; set; }
+
+    public string MovieName { get; set; }
 
     [Required, MaxLength(50)]
     public string Duration { get; set; }
@@ -123,6 +126,9 @@ public class Movie
     [MaxLength(200)]
     public string Description { get; set; }
 
+    [Precision(6,2)]
+    public decimal Price {  get; set; }
+
     [MaxLength(500)]
     public string Trailer { get; set; }
 
@@ -132,6 +138,8 @@ public class Movie
     public MovieCategory MovieCategory { get; set; }
 
     public ICollection<ShowTime> ShowTimes { get; set; }
+
+
 }
 
 public class MovieCategory
@@ -236,6 +244,9 @@ public class Snack
     public SnackCategory SnackCategory { get; set; }
 
     public ICollection<SnackOrder> SnackOrders { get; set; }
+
+    public string SnackPhotoURL { get; set; }
+
 }
 
 public class SnackCategory
