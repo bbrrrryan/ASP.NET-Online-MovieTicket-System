@@ -67,39 +67,58 @@
         </form>
     </div>
 
-    <!-- Movie Table (this could be populated dynamically) -->
-    <table class="table table-striped">
+    <table class="table table-striped" style="margin-top: 20px;">
         <thead>
             <tr>
-                <th>Id</th>
-                <th>Category</th>
+                <th>ID</th>
                 <th>Name</th>
+                <th>Duration</th>
                 <th>Price</th>
-                <th>IsAvailable</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Trailer</th>
+                <th>Image</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-        @if (Model.Movies != null && Model.Movies.Any())
+            @if (Model.Movies != null && Model.Movies.Any())
             {
-            @foreach (var movie in Model.Movies)
-            {
-                <tr>
-                    <td>@movie.MovieId</td>
-                    <td>@movie.MovieCategory.Name</td>  <!-- Assuming Category is an object with Name -->
-                    <td>@movie.MovieName</td>
-                    <td>@movie.Price</td>
-                    <td>
-                        <!-- Add actions here like Edit/Delete -->
-                    </td>
-                </tr>
-            }
+                @foreach (var movie in Model.Movies)
+                {
+                    <tr>
+                        <td>@movie.MovieId</td>
+                        <td>@movie.MovieName</td>
+                        <td>@movie.Duration</td>
+                        <td>@movie.Price.ToString("C")</td>
+                        <td>@movie.MovieCategory?.Name </td>
+                        <td>@movie.Description</td>
+                        <td>@(string.IsNullOrWhiteSpace(movie.Trailer) ? "N/A" : $"<a href='{movie.Trailer}' target='_blank'>View Trailer</a>")</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(movie.Image))
+                            {
+                                <img src="/movies/@movie.Image">
+                            }
+                            else
+                            {
+                                <span>No Image</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="MovieUpdate" asp-route-id="@movie.MovieId" class="btn btn-warning">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@movie.MovieId" class="btn btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
             }
             else
             {
-                <p>No movies available.</p>
+                <tr>
+                    <td colspan="10">No movies available.</td>
+                </tr>
             }
         </tbody>
     </table>
+
 
 </div>

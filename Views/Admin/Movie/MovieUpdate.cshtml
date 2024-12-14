@@ -1,0 +1,57 @@
+﻿@model MovieUpdateVM
+
+@{
+    ViewBag.Title = "Update Movie";
+    Layout = "_AdminLayout";
+}
+
+<div class="content">
+    <h1>Update Movie</h1>
+
+    <form asp-action="UpdateMovie" method="post" enctype="multipart/form-data">
+        <!-- 隐藏字段存储MovieId -->
+        <input type="hidden" asp-for="MovieId" />
+
+        <label asp-for="MovieName">Movie Name</label>
+        <input asp-for="MovieName" class="form-control" autofocus />
+        <span asp-validation-for="MovieName" class="text-danger"></span>
+
+        <label asp-for="Duration">Duration</label>
+        <input asp-for="Duration" type="time" class="form-control" />
+        <span asp-validation-for="Duration" class="text-danger"></span>
+
+        <label asp-for="Description">Description</label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+
+        <label asp-for="Price">Price</label>
+        <input asp-for="Price" type="number" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+
+        <label asp-for="Trailer">Trailer</label>
+        <input asp-for="Trailer" class="form-control" />
+        <span asp-validation-for="Trailer" class="text-danger"></span>
+
+        <label asp-for="Category">Category</label>
+        <input asp-for="Category" class="form-control" />
+        <span asp-validation-for="Category" class="text-danger"></span>
+
+        <label asp-for="Image">Upload New Image</label>
+        <label class="upload">
+            <input asp-for="Image" accept="image/jpeg,image/png" hidden />
+            @if (!string.IsNullOrEmpty(Model.Images))
+            {
+                <img src="/movies/@Model.Images" alt="Current Image" />
+            }
+            else
+            {
+                <img src="/images/photo.jpg" alt="Default Image" />
+            }
+        </label>
+        <span asp-validation-for="Image" class="text-danger"></span>
+
+
+        <button type="submit" class="btn btn-success">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
