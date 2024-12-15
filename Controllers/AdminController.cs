@@ -1,5 +1,6 @@
 ﻿using Demo.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using X.PagedList.Extensions;
 
@@ -275,7 +276,6 @@ public class AdminController : Controller
 
         return RedirectToAction("Index");
     }
-
 
     public IActionResult Demo2(string? name)
     {
