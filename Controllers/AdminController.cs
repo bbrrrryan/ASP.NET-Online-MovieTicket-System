@@ -42,19 +42,63 @@ public class AdminController : Controller
         return View(student);
     }
 
-    public IActionResult MovieManagement()
-    {
-        var movies = db.Movies.Include(m => m.MovieCategory).ToList();
-        var categories = db.MovieCategories.ToList();
 
-        var model = new MovieInsertVM
+
+
+
+    public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
+    {
+        ViewBag.Name = name = name?.Trim() ?? ""; // Sanitize the name input
+
+        var searched = db.Movies.Include(m => m.MovieCategory)
+                                .Where(m => m.MovieName.Contains(name));
+
+        // Sorting
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
+
+        Func<Movie, object> fn = sort switch
         {
-            Movies = movies,
-            MovieCategories = categories
+            "Name" => m => m.MovieName,
+            "Duration" => m => m.Duration,
+            "Price" => m => m.Price,
+            "Category" => m => m.MovieCategory.Name,
+            "Description" => m => m.Description,
+            "Trailer" => m => m.Trailer,
+            _ => m => m.MovieName, // Default sort by MovieName
         };
 
-        return View("Movie/MovieManagement", model);
+        var sorted = dir == "des"
+            ? searched.OrderByDescending(fn)
+            : searched.OrderBy(fn);
+
+        if (page < 1)
+        {
+            return RedirectToAction(null, new { name, sort, dir, page = 1 });
+        }
+
+        var m = sorted.ToPagedList(page, 10);
+        var movieCategories = db.MovieCategories.ToList();
+
+        var viewModel = new MovieInsertVM
+        {
+            Movies = m,
+            MovieCategories = movieCategories
+        };
+
+        if (Request.IsAjax())
+        {
+            // Return partial view for AJAX requests
+            return PartialView("Movie/_MoviesTablePartial", viewModel);
+        }
+
+        // Return full view for normal requests
+        return View("Movie/MovieManagement", viewModel);
     }
+
+
+
+
 
 
     [HttpPost]
@@ -89,9 +133,21 @@ public class AdminController : Controller
             return RedirectToAction("Index");
         }
 
-        vm.Movies = db.Movies.Include(m => m.MovieCategory).ToList(); // Reload movies for the view
+        // Instead of ToList(), use ToPagedList to get IPagedList<Movie>
+        var pageNumber = vm.Page ?? 1;  // Use the current page or default to 1
+        var pageSize = 10; // Define the page size
+
+        // Get the movies as IPagedList (pagination)
+        var pagedMovies = db.Movies.Include(m => m.MovieCategory)
+                                   .OrderBy(m => m.MovieName) // You can apply your sorting logic here
+                                   .ToPagedList(pageNumber, pageSize);
+
+        // Set the Movies property to the paged list of movies
+        vm.Movies = pagedMovies;
+
         return View("Movie/MovieManagement", vm);
     }
+
 
     public IActionResult MovieUpdate(int id)
     {

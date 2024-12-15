@@ -325,4 +325,13 @@ table img {
         font-weight: bold;
         text-transform: uppercase;
     }
+
+    .table th a.asc::after {
+        content: ' ▴'; 
+    }
+
+    .table th a.des::after {
+        content: ' ▾'; 
+    }
+
 }

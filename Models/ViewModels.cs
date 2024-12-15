@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using X.PagedList;
 
 namespace Demo.Models
 {
@@ -30,8 +31,11 @@ namespace Demo.Models
         [Required(ErrorMessage = "Category is required")]
         public int Category { get; set; }  // Nullable property
 
-        public List<Movie> Movies { get; set; } = new List<Movie>();
+        public IPagedList<Movie>? Movies { get; set; }
         public List<MovieCategory> MovieCategories { get; set; } = new List<MovieCategory>();
+
+        public int? Page { get; set; }  // Add this property to handle pagination
+
 
     }
 
