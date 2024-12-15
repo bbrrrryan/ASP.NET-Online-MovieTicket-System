@@ -12,41 +12,42 @@
         <!-- 隐藏字段存储MovieId -->
         <input type="hidden" asp-for="MovieId" />
 
-            <label asp-for="MovieName">Movie Name</label>
-            <input asp-for="MovieName" autofocus data-upper>
-            <span asp-validation-for="MovieName"></span>
+        <label asp-for="MovieName">Movie Name</label>
+        <input asp-for="MovieName" autofocus data-upper>
+        <span asp-validation-for="MovieName"></span>
 
-            <label asp-for="Duration">Duration</label>
-            <input asp-for="Duration" type="time">
-            <span asp-validation-for="Duration"></span>
+        <label asp-for="Duration">Duration</label>
+        <input asp-for="Duration" type="time">
+        <span asp-validation-for="Duration"></span>
 
-            <label asp-for="Description">Description</label>
-            <input asp-for="Description">
-            <span asp-validation-for="Description"></span>
+        <label asp-for="Description">Description</label>
+        <input asp-for="Description">
+        <span asp-validation-for="Description"></span>
 
-            <label asp-for="Price">Price</label>
-            <input asp-for="Price" type="number">
-            <span asp-validation-for="Price"></span>
+        <label asp-for="Price">Price</label>
+        <input asp-for="Price" type="number">
+        <span asp-validation-for="Price"></span>
 
-            <label asp-for="Trailer">Trailer</label>
-            <input asp-for="Trailer">
-            <span asp-validation-for="Trailer"></span>
+        <label asp-for="Trailer">Trailer</label>
+        <input asp-for="Trailer">
+        <span asp-validation-for="Trailer"></span>
 
-            <label asp-for="Category">Category</label>
-            <select asp-for="Category" class="upload">
-                @foreach (var category in Model.MovieCategories)
-                {
-                    <option value="@category.MovieCategoryId">@category.Name</option>
-                }
-            </select>
-            <span asp-validation-for="Category"></span>
+        <label asp-for="Category">Category</label>
+        <select asp-for="Category" class="upload">
+            @foreach (var category in Model.MovieCategories)
+            {
+                <option value="@category.MovieCategoryId">@category.Name</option>
+            }
+        </select>
+        <span asp-validation-for="Category"></span>
 
-            <label asp-for="Image"></label>
-            <label class="upload">
-                <input asp-for="Image" accept="image/jpeg,image/png" hidden>
-                <img src="/images/photo.jpg">
-            </label>
-            <span asp-validation-for="Image"></span>
+        <label asp-for="ImageURL">Upload New Image</label>
+        <label class="upload">
+            <input asp-for="ImageURL" accept="image/jpeg,image/png" hidden />
+            <img src="/movies/@(string.IsNullOrEmpty(Model.ExistingImagePath) ? "default-image.jpg" : Model.ExistingImagePath)" alt="Current Image" />
+
+        </label>
+        <span asp-validation-for="ImageURL" class="text-danger"></span>
 
 
         <button type="submit" class="btn btn-success">Update</button>

@@ -95,13 +95,15 @@ public class AdminController : Controller
 
     public IActionResult MovieUpdate(int id)
     {
-        var movie = db.Movies.Find(id);
+        var movie = db.Movies.Include(m => m.MovieCategory).FirstOrDefault(m => m.MovieId == id);
+        var categories = db.MovieCategories.ToList();
+
         if (movie == null)
         {
-            return NotFound();
+            return RedirectToAction("Index");
         }
 
-        var movieVM = new MovieUpdateVM
+        var model = new MovieUpdateVM
         {
             MovieId = movie.MovieId,
             MovieName = movie.MovieName,
@@ -110,11 +112,13 @@ public class AdminController : Controller
             Price = movie.Price,
             Trailer = movie.Trailer,
             Category = movie.MovieCategoryId,
-            ExistingImagePath = movie.Image
+            ExistingImagePath = movie.Image,
+            MovieCategories = categories
         };
 
-        return View("Movie/MovieUpdate",movieVM);
+        return View("Movie/MovieUpdate", model);
     }
+
 
     // POST: Movie/UpdateMovie
     [HttpPost]
