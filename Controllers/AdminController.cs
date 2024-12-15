@@ -140,6 +140,101 @@ public class AdminController : Controller
         return RedirectToAction("HallManagement");
     }
 
+    public IActionResult ShowTimeManagement()
+    {
+        var showtimes = db.ShowTimes
+                          .Include(s => s.Movie)  // Include related entities if needed
+                          .Include(s => s.Hall)
+                          .ToList();
+
+        var model = new ShowTimeManagementVM
+        {
+            ShowTimes = showtimes
+        };
+
+        return View("ShowTime/ShowTimeManagement", model);
+    }
+
+    public IActionResult ShowTimeAdd()
+    {
+        // Fetch data from the database
+        var movies = db.Movies.ToList();
+        var halls = db.Halls.ToList();
+
+        // Map entities to SelectList
+        var movieSelectList = movies.Select(m => new SelectListItem
+        {
+            Value = m.MovieId.ToString(),
+            Text = m.MovieName
+        }).ToList();
+
+        var hallSelectList = halls.Select(h => new SelectListItem
+        {
+            Value = h.HallId.ToString(),
+            Text = h.Name
+        }).ToList();
+
+        // Create and populate ViewModel
+        var viewModel = new ShowTimeInsertVM
+        {
+            Movies = movieSelectList,
+            Halls = hallSelectList
+        };
+
+        return View("ShowTime/ShowTimeAdd", viewModel);
+    }
+
+    [HttpPost]
+    public IActionResult ShowTimeAdd(ShowTimeInsertVM vm)
+    {
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                var newShowTime = new ShowTime
+                {
+                    MovieId = vm.MovieId,
+                    HallId = vm.HallId,
+                    ShowDate = vm.ShowDate,
+                    ShowTimeSpan = vm.ShowTimeSpan,
+                    SeatsAvailable = vm.SeatsAvailable
+                };
+
+                db.ShowTimes.Add(newShowTime);
+                db.SaveChanges();
+
+                TempData["Info"] = "Showtime added successfully.";
+                return RedirectToAction("ShowTimeManagement");
+            }
+            catch (Exception ex)
+            {
+                // Log the exception if necessary and inform the user.
+                TempData["Error"] = "An error occurred while adding the showtime. Please try again.";
+                return RedirectToAction("ShowTimeAdd");
+            }
+        }
+
+        // Re-populate dropdown lists if model state is invalid
+        var movieSelectList = db.Movies.Select(m => new SelectListItem
+        {
+            Value = m.MovieId.ToString(),
+            Text = m.MovieName
+        }).ToList();
+
+        var hallSelectList = db.Halls.Select(h => new SelectListItem
+        {
+            Value = h.HallId.ToString(),
+            Text = h.Name
+        }).ToList();
+
+        vm.Movies = movieSelectList;
+        vm.Halls = hallSelectList;
+
+        return View("ShowTimeAdd", vm);
+    }
+
+
+
 
     public IActionResult MovieManagement()
     {

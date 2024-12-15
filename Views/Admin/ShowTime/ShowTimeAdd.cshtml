@@ -1,0 +1,54 @@
+﻿@model ShowTimeInsertVM
+@{
+    ViewBag.Title = "Admin | Showtime Management";
+    Layout = "_AdminLayout";
+}
+<h2>Add New Showtime</h2>
+
+<form asp-action="ShowTimeAdd" method="post">
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Info"]
+        </div>
+    }
+
+    <div class="form-group">
+        <label for="MovieId">Movie</label>
+        <select asp-for="MovieId" class="form-control" asp-items="Model.Movies">
+            <option value="">Select a Movie</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="HallId">Hall</label>
+        <select asp-for="HallId" class="form-control" asp-items="Model.Halls">
+            <option value="">Select a Hall</option>
+        </select>
+        <span asp-validation-for="HallId" class="text-danger"></span>
+    </div>
+
+
+    <div class="form-group">
+        <label for="ShowDate">Show Date</label>
+        <input asp-for="ShowDate" class="form-control" type="date" />
+        <span asp-validation-for="ShowDate" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="ShowTimeSpan">Show Time</label>
+        <input asp-for="ShowTimeSpan" class="form-control" type="time" />
+        <span asp-validation-for="ShowTimeSpan" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="SeatsAvailable">Seats Available</label>
+        <input asp-for="SeatsAvailable" class="form-control" type="number" min="1" />
+        <span asp-validation-for="SeatsAvailable" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Add Showtime</button>
+</form>
+
+<a href="@Url.Action("ShowTimeManagement")" class="btn btn-secondary mt-3">Back to Showtime Management</a>
+

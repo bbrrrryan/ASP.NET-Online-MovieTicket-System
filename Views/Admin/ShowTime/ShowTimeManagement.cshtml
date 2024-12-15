@@ -1,1 +1,41 @@
-﻿
+﻿@model ShowTimeManagementVM
+
+@{
+    ViewBag.Title = "Admin | Showtime Management";
+    Layout = "_AdminLayout";
+}
+
+<h2>Showtimes Management</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Movie</th>
+            <th>Hall</th>
+            <th>Show Date</th>
+            <th>Show Time</th>
+            <th>Seats Available</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var showtime in Model.ShowTimes)
+        {
+            <tr>
+                <td>@showtime.Movie.MovieName</td>
+                <td>@showtime.Hall.Name</td>
+                <td>@showtime.ShowDate.ToString("yyyy-MM-dd")</td>
+                <td>@showtime.ShowTimeSpan</td>
+                <td>@showtime.SeatsAvailable</td>
+                <td>
+                    <a href="@Url.Action("ShowTimeUpdate", new { id = showtime.ShowTimeId })">Edit</a> |
+                    <form method="post" action="@Url.Action("ShowTimeDelete", new { id = showtime.ShowTimeId })">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="@Url.Action("ShowTimeAdd")">Add New Showtime</a>

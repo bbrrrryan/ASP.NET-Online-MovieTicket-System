@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Demo.Models
@@ -98,11 +99,46 @@ namespace Demo.Models
 
     }
 
-    public class HallDeleteVM
+    public class ShowTimeManagementVM
     {
+        public List<ShowTime> ShowTimes { get; set; }
+    }
+
+    public class ShowTimeInsertVM
+    {
+        public int MovieId { get; set; }
+        public int HallId { get; set; }
+        public DateTime ShowDate { get; set; }
+        public TimeSpan ShowTimeSpan { get; set; }
+        public int SeatsAvailable { get; set; }
+
+        public List<SelectListItem> Movies { get; set; } = new List<SelectListItem>();
+        public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
+    }
+
+    public class ShowTimeUpdate
+    {
+        [Required]
+        public int ShowTimeId { get; set; }
+
+        [Required]
+        [ForeignKey("Movie")]
+        public int MovieId { get; set; }
+
+        [Required]
+        [ForeignKey("Hall")]
         public int HallId { get; set; }
 
-        public string? HallName { get; set; }  // Optional: Display the hall name for confirmation
+        [Required]
+        [DataType(DataType.Date)]
+        public DateTime ShowDate { get; set; }
+
+        [Required]
+        [DataType(DataType.Time)]
+        public TimeSpan ShowTimeSpan { get; set; }
+
+        [Required]
+        public int SeatsAvailable { get; set; }
     }
 
     public class SnackCategoryInsertVM
