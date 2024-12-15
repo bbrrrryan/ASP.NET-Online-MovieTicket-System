@@ -70,7 +70,39 @@ namespace Demo.Models
         public List<Movie> Movies { get; set; } = new List<Movie>();
     }
 
+    public class HallInsertVM
+    {
+        [Required(ErrorMessage = "Hall Name is required")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Movie Name must be between 2 and 100 characters")]
+        public string HallName { get; set; }  // Nullable property
 
+        [Required(ErrorMessage = "Number of seats is required")]
+        public int NumberOfSeats { get; set; }  // Nullable property
+
+        public List<Hall> Halls { get; set; } = new List<Hall>();
+    }
+
+    public class HallUpdateVM
+    {
+        public int HallId { get; set; }
+
+        [Required(ErrorMessage = "Hall Name is required")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Hall Name must be between 2 and 100 characters")]
+        public string HallName { get; set; }  // Hall Name
+
+        [Required(ErrorMessage = "Number of seats is required")]
+        [Range(1, int.MaxValue, ErrorMessage = "Number of seats must be at least 1")]
+        public int NumberOfSeats { get; set; }  // Number of seats
+        public List<Hall> Halls { get; set; } = new List<Hall>();
+
+    }
+
+    public class HallDeleteVM
+    {
+        public int HallId { get; set; }
+
+        public string? HallName { get; set; }  // Optional: Display the hall name for confirmation
+    }
 
     public class SnackCategoryInsertVM
         {

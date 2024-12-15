@@ -42,6 +42,104 @@ public class AdminController : Controller
         return View(student);
     }
 
+    public IActionResult HallManagement()
+    {
+        var halls = db.Halls.ToList();
+        var model = new HallInsertVM
+        {
+            Halls = halls
+        };
+
+        return View("Hall/HallManagement", model);
+    }
+
+    [HttpPost]
+    public IActionResult HallAdd(HallInsertVM vm)
+    {
+        if (ModelState.IsValid)
+        {
+            // Create a new Hall entity based on the ViewModel
+            var newHall = new Hall
+            {
+                Name = vm.HallName,
+                NumberOfSeats = vm.NumberOfSeats
+            };
+
+            // Add the new Hall to the database
+            db.Halls.Add(newHall);
+            db.SaveChanges();
+
+            // Provide feedback to the user
+            TempData["Info"] = "Hall added successfully.";
+            return RedirectToAction("HallManagement");
+        }
+
+        // If ModelState is invalid, reload the halls for the view
+        vm.Halls = db.Halls.ToList();
+        return View("Hall/HallManagement", vm);
+    }
+
+    public IActionResult HallUpdate(int id)
+    {
+        var hall = db.Halls.Find(id);
+        if (hall == null)
+        {
+            return NotFound();
+        }
+
+        var hallVM = new HallUpdateVM
+        {
+            HallId = hall.HallId,
+            HallName = hall.Name,
+            NumberOfSeats = hall.NumberOfSeats
+        };
+
+        return View("Hall/HallUpdate", hallVM);
+    }
+
+    [HttpPost]
+    public IActionResult HallUpdate(HallUpdateVM vm)
+    {
+        var hall = db.Halls.Find(vm.HallId);
+
+        if (hall == null)
+        {
+            return RedirectToAction("HallManagement");
+        }
+
+        if (ModelState.IsValid)
+        {
+            // Update hall details
+            hall.Name = vm.HallName;
+            hall.NumberOfSeats = vm.NumberOfSeats;
+
+            db.SaveChanges();
+
+            TempData["Info"] = "Hall updated successfully.";
+            return RedirectToAction("HallManagement");
+        }
+
+        // If validation fails, return to the update view
+        return View("Hall/HallUpdate", vm);
+    }
+
+    [HttpPost]
+    public IActionResult HallDelete(int? id)
+    {
+        var hall = db.Halls.Find(id);
+
+        if (hall != null)
+        {
+            db.Halls.Remove(hall);
+            db.SaveChanges();
+
+            TempData["Info"] = "Hall deleted successfully.";
+        }
+
+        return RedirectToAction("HallManagement");
+    }
+
+
     public IActionResult MovieManagement()
     {
         var movies = db.Movies.Include(m => m.MovieCategory).ToList();
@@ -229,7 +327,7 @@ public class AdminController : Controller
             Name = ""
         };
 
-        return View("Snack/CategoryInsert", vm);
+        return View("Snack/SnackCategoryInsert", vm);
     }
 
     [HttpPost]
@@ -244,7 +342,7 @@ public class AdminController : Controller
             return RedirectToAction("Index");
         }
 
-        return View("Snack/CategoryInsert", vm);
+        return View("Snack/SnackCategoryInsert", vm);
     }
 
     public IActionResult Demo5(string? name, string? sort, string? dir, int page = 1)
