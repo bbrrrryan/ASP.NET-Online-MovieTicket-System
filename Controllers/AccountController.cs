@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Numerics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Demo.Controllers;
@@ -121,12 +122,10 @@ public IActionResult Login(LoginVM vm, string? returnURL)
                 MemberId = newMemberId,                 // Incremented MemberId
                 Name = vm.Name,
                 Email = vm.Email,
-                Password = hashedPassword,             // Store hashed password
-                MemberRegistrationDate = DateTime.Now, // Registration date
-                Address = "Not Provided",             // Default address
-                Phone = "Not Provided",               // Default phone
-                MembershipType = "Bronze",             // Default membership type
-                Role = "Member"                        // Default role
+                Password = hashedPassword,             
+                MemberRegistrationDate = DateTime.Now, 
+                MembershipType = "Bronze",             
+                Role = "Member"
             };
 
             // Add the member to the database
@@ -182,20 +181,21 @@ public IActionResult Login(LoginVM vm, string? returnURL)
     }
 
     // GET: Account/UpdateProfile
-    // TODO
     [Authorize(Roles = "Member")]
     public IActionResult UpdateProfile()
     {
         // Get member record based on email (PK)
-        // TODO
-        var m = db.Members.Find(User.Identity!.Name);
+        var m = db.Members.FirstOrDefault(member => member.Email == User.Identity!.Name);
         if (m == null) return RedirectToAction("Index", "Home");
 
         var vm = new UpdateProfileVM
         {
-            // TODO
             Email = m.Email,
             Name = m.Name,
+            Phone = m.Phone,
+            Gender = m.Gender,
+            Race = m.Race,
+            DateOfBirth = m.DateOfBirth,
             PhotoURL = m.MemberPhotoURL,
         };
 
@@ -203,44 +203,67 @@ public IActionResult Login(LoginVM vm, string? returnURL)
     }
 
     // POST: Account/UpdateProfile
-    // TODO
     [Authorize(Roles = "Member")]
     [HttpPost]
     public IActionResult UpdateProfile(UpdateProfileVM vm)
     {
         // Get member record based on email (PK)
-        // TODO
-        var m = db.Members.Find(User.Identity!.Name);
+        var m = db.Members.FirstOrDefault(member => member.Email == User.Identity!.Name);
         if (m == null) return RedirectToAction("Index", "Home");
 
+        // Check if the phone number is already taken by another member
+        if (db.Members.Any(member => member.Phone == vm.Phone && member.Email != m.Email))
+        {
+            ModelState.AddModelError("Phone", "The phone number is already in use.");
+        }
+
+        // Validate the uploaded photo, if present
         if (vm.Photo != null)
         {
             var err = hp.ValidatePhoto(vm.Photo);
             if (err != "") ModelState.AddModelError("Photo", err);
         }
 
-        if (ModelState.IsValid)
+        // Check for validation errors
+        if (!ModelState.IsValid)
         {
-            // TODO
-            m.Name = vm.Name;
-
-            if (vm.Photo != null)
-            {
-                hp.DeletePhoto(m.MemberPhotoURL, "photos");
-                m.MemberPhotoURL = hp.SavePhoto(vm.Photo, "photos");
-            }
-
-            db.SaveChanges();
-
-            TempData["Info"] = "Profile updated.";
-            return RedirectToAction();
+            // If the model is not valid, pass the existing member data back to the view
+            vm.Email = m.Email;
+            vm.PhotoURL = m.MemberPhotoURL;
+            m.Gender = vm.Gender;
+            m.Race = vm.Race;
+            m.DateOfBirth = vm.DateOfBirth;
+            return View(vm);
         }
 
-        // TODO
-        vm.Email = m.Email;
+        // Update member details (name and phone)
+        m.Name = vm.Name;
+        m.Phone = vm.Phone;
+        m.Gender = vm.Gender;
+        m.Race = vm.Race;
+        m.DateOfBirth = vm.DateOfBirth;
+
+        // If a new photo is uploaded, delete the old one and save the new one
+        if (vm.Photo != null)
+        {
+            // Delete the old photo if it exists
+            if (!string.IsNullOrEmpty(m.MemberPhotoURL))
+            {
+                hp.DeletePhoto(m.MemberPhotoURL, "User_photos");
+            }
+
+            // Save the new photo and update the member record
+            m.MemberPhotoURL = hp.SavePhoto(vm.Photo, "User_photos");
+        }
+
+        db.SaveChanges();
         vm.PhotoURL = m.MemberPhotoURL;
-        return View(vm);
+        TempData["Info"] = "Profile updated.";
+
+        return RedirectToAction("user_profile", "Account");
     }
+
+
 
     // GET: Account/ResetPassword
     public IActionResult ResetPassword()

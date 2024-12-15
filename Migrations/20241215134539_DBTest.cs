@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Demo.Migrations
 {
     /// <inheritdoc />
-    public partial class CreateDB : Migration
+    public partial class DBTest : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -48,9 +48,11 @@ namespace Demo.Migrations
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Password = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
                     Phone = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Role = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
-                    Address = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Role = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    Gender = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Race = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     MemberId = table.Column<int>(type: "int", nullable: true),
+                    DateOfBirth = table.Column<DateTime>(type: "datetime2", nullable: true),
                     MemberRegistrationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     MembershipType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     MemberPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -58,8 +60,7 @@ namespace Demo.Migrations
                     AdminId = table.Column<int>(type: "int", nullable: true),
                     AdminRole = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     RoleDescription = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    AdminPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    
+                    AdminPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {

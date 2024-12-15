@@ -74,19 +74,23 @@ public class Person
     [MaxLength(256)]
     public string Password { get; set; }
 
-    public string Phone { get; set; }
+    public string? Phone { get; set; }
 
     [MaxLength(10)]
     public string Role { get; set; }
 
-    [MaxLength(100)]
-    public string Address { get; set; }
+    public string? Gender { get; set; }
+
+    public string? Race { get; set; }
+
+
 }
 
 public class Member : Person
 {
     public int MemberId { get; set; }
 
+    public DateTime DateOfBirth { get; set; }
     public DateTime MemberRegistrationDate { get; set; }
 
     [MaxLength(50)]
