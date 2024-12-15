@@ -45,13 +45,17 @@ public class AdminController : Controller
     public IActionResult MovieManagement()
     {
         var movies = db.Movies.Include(m => m.MovieCategory).ToList();
+        var categories = db.MovieCategories.ToList();
+
         var model = new MovieInsertVM
         {
-            Movies = movies
+            Movies = movies,
+            MovieCategories = categories
         };
 
         return View("Movie/MovieManagement", model);
     }
+
 
     [HttpPost]
     public IActionResult MovieManagement(MovieInsertVM vm)
@@ -176,6 +180,28 @@ public class AdminController : Controller
         }
 
         return RedirectToAction("Index");
+    }
+
+
+    [HttpPost]
+    public IActionResult MovieCategoryInsert(string Name)
+    {
+        if (string.IsNullOrWhiteSpace(Name))
+        {
+            TempData["Error"] = "Category name is required.";
+            return RedirectToAction("MovieManagement");
+        }
+
+        var category = new MovieCategory
+        {
+            Name = Name
+        };
+
+        db.MovieCategories.Add(category);
+        db.SaveChanges();
+
+        TempData["Info"] = "Category added successfully.";
+        return RedirectToAction("MovieManagement");
     }
 
 

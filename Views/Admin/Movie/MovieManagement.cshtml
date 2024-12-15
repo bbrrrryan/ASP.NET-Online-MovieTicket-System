@@ -52,7 +52,12 @@
             <span asp-validation-for="Trailer"></span>
 
             <label asp-for="Category">Category</label>
-            <input asp-for="Category">
+            <select asp-for="Category" class="upload">
+                @foreach (var category in Model.MovieCategories)
+                {
+                    <option value="@category.MovieCategoryId">@category.Name</option>
+                }
+            </select>
             <span asp-validation-for="Category"></span>
 
             <label asp-for="Image"></label>

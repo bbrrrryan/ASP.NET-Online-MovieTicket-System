@@ -31,6 +31,8 @@ namespace Demo.Models
         public int Category { get; set; }  // Nullable property
 
         public List<Movie> Movies { get; set; } = new List<Movie>();
+        public List<MovieCategory> MovieCategories { get; set; } = new List<MovieCategory>();
+
     }
 
     public class MovieUpdateVM
@@ -68,6 +70,8 @@ namespace Demo.Models
         public IFormFile? ImageURL { get; set; } // 用于上传新图片
 
         public List<Movie> Movies { get; set; } = new List<Movie>();
+
+        public List<MovieCategory> MovieCategories { get; set; } = new List<MovieCategory>();
     }
 
 
