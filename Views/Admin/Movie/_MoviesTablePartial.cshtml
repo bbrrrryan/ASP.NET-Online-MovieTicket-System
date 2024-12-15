@@ -27,9 +27,12 @@
                     <a data-ajax="true"
                        data-ajax-update="#movieTableBody"
                        data-ajax-loading="#loader"
-                       href="?name=@ViewBag.Name&sort=@f&dir=@d" class="@c">@f</a>
+                       href="?name=@ViewBag.Name&sort=@f&dir=@d" class="sort-link @c" data-field="@f">@f</a>
+
                 </th>
             }
+
+
             <th>Image</th>
             <th>Action</th>
         </tr>

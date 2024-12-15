@@ -272,6 +272,14 @@ table tbody tr:hover {
     background-color: #f1f1f1;
 }
 
+table th a.asc::after {
+    content: ' ▴';
+}
+
+table th a.des::after {
+    content: ' ▾';
+}
+
 /* Button styling */
 .action-btn {
     display: inline-block;
@@ -326,12 +334,6 @@ table img {
         text-transform: uppercase;
     }
 
-    .table th a.asc::after {
-        content: ' ▴'; 
-    }
 
-    .table th a.des::after {
-        content: ' ▾'; 
-    }
 
 }
