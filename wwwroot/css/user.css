@@ -82,17 +82,26 @@ nav ul {
 
 .carousel {
     position: relative;
-    width: 100%;
     overflow: hidden;
+    width: 100%; /* Adjust the width as needed */
+    height: 300px; /* Adjust the height as needed */
 }
 
 .carousel-item {
-    display: none; /* Hide all items by default */
-    position: relative;
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
-    text-align: center;
-    height: 400px;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s ease-in-out;
 }
+
+    .carousel-item.active {
+        opacity: 1;
+        visibility: visible;
+    }
 
     .carousel-item img {
         width: 100%;
