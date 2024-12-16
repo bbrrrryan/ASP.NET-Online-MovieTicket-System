@@ -1,134 +1,105 @@
-﻿@model MovieInsertVM
+﻿
+@model MovieInsertVM
+
+
 
 @{
-    ViewBag.Title = "Admin | Movie Management";
-    Layout = "_AdminLayout";
+	ViewBag.Title = "Admin | Movie Management";
+	Layout = "_AdminLayout";
 }
 
 <div class="content">
 
-    <h1>Movies Management</h1>
+	<h1>Movies Management</h1>
 
-    <!-- Add Category Button -->
-    <button id="addCategoryButton" class="btn btn-primary">Add Category</button>
+	<form data-ajax="true"
+		  data-ajax-update="#movieTableBody"
+		  data-ajax-loading="#loader"
+		  id="f">
+		@Html.TextBox("name", "",
+					new { type = "search", autofocus = "", data_trim = "" })
+		<button>Search</button>
+		<img src="/images/loader.gif" id="loader" style="display: none">
+	</form>
 
-    <!-- Hidden Form for Adding Category -->
-    <div id="addCategoryForm" style="display: none; margin-top: 20px;">
-        <form asp-action="MovieCategoryInsert" method="post">
-            <div class="form-group">
-                <label for="Name">Category Name</label>
-                <input type="text" id="Name" name="Name" class="form-control" required />
-            </div>
-            <button type="submit" class="btn btn-success">Save</button>
-            <button type="button" id="cancelCategoryFormButton" class="btn btn-secondary">Cancel</button>
-        </form>
-    </div>
+	<!-- Add Category Button -->
+	<button id="addCategoryButton" class="btn btn-primary">Add Category</button>
 
-    <!-- Add Movie Button -->
-    <button id="addMovieButton" class="btn btn-primary" style="margin-top: 20px;">Add Movie</button>
+	<!-- Hidden Form for Adding Category -->
+	<div id="addCategoryForm" style="display: none; margin-top: 20px;">
+		<form asp-action="MovieCategoryInsert" method="post">
+			<div class="form-group">
+				<label for="Name">Category Name</label>
+				<input type="text" id="Name" name="Name" class="form-control" required />
+			</div>
+			<button type="submit" class="btn btn-success">Save</button>
+			<button type="button" id="cancelCategoryFormButton" class="btn btn-secondary">Cancel</button>
+		</form>
+	</div>
 
-    <!-- Hidden Form for Adding Movie -->
-    <div id="addMovieForm" style="display: none; margin-top: 20px;">
-        <form class="form" method="post" enctype="multipart/form-data">
+	<!-- Add Movie Button -->
+	<button id="addMovieButton" class="btn btn-primary" style="margin-top: 20px;">Add Movie</button>
 
-            <label asp-for="MovieName">Movie Name</label>
-            <input asp-for="MovieName" autofocus data-upper>
-            <span asp-validation-for="MovieName"></span>
+	<!-- Hidden Form for Adding Movie -->
+	<div id="addMovieForm" style="display: none; margin-top: 20px;">
+		<form class="form" method="post" enctype="multipart/form-data">
 
-            <label asp-for="Duration">Duration</label>
-            <input asp-for="Duration" type="time">
-            <span asp-validation-for="Duration"></span>
+			<label asp-for="MovieName">Movie Name</label>
+			<input asp-for="MovieName" autofocus data-upper>
+			<span asp-validation-for="MovieName"></span>
 
-            <label asp-for="Description">Description</label>
-            <input asp-for="Description">
-            <span asp-validation-for="Description"></span>
+			<label asp-for="Duration">Duration</label>
+			<input asp-for="Duration" type="time">
+			<span asp-validation-for="Duration"></span>
 
-            <label asp-for="Price">Price</label>
-            <input asp-for="Price" type="number">
-            <span asp-validation-for="Price"></span>
+			<label asp-for="Description">Description</label>
+			<input asp-for="Description">
+			<span asp-validation-for="Description"></span>
 
-            <label asp-for="Trailer">Trailer</label>
-            <input asp-for="Trailer">
-            <span asp-validation-for="Trailer"></span>
+			<label asp-for="Price">Price</label>
+			<input asp-for="Price" type="number">
+			<span asp-validation-for="Price"></span>
 
-            <label asp-for="Category">Category</label>
-            <input asp-for="Category">
-            <span asp-validation-for="Category"></span>
+			<label asp-for="Trailer">Trailer</label>
+			<input asp-for="Trailer">
+			<span asp-validation-for="Trailer"></span>
 
-            <label asp-for="Image"></label>
-            <label class="upload">
-                <input asp-for="Image" accept="image/jpeg,image/png" hidden>
-                <img src="/images/photo.jpg">
-            </label>
-            <span asp-validation-for="Image"></span>
+			<label asp-for="Category">Category</label>
+			<select asp-for="Category" class="upload">
+				@foreach (var category in Model.MovieCategories)
+				{
+					<option value="@category.MovieCategoryId">@category.Name</option>
+				}
+			</select>
+			<span asp-validation-for="Category"></span>
 
-            <button type="submit" class="btn btn-success">Save</button>
-            <button type="button" id="cancelMovieFormButton" class="btn btn-secondary">Cancel</button>
-        </form>
-    </div>
+			<label asp-for="Image"></label>
+			<label class="upload">
+				<input asp-for="Image" accept="image/jpeg,image/png" hidden>
+				<img src="/images/photo.jpg">
+			</label>
+			<span asp-validation-for="Image"></span>
 
-    <table class="table table-striped" style="margin-top: 20px;">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Duration</th>
-                <th>Price</th>
-                <th>Category</th>
-                <th>Description</th>
-                <th>Trailer</th>
-                <th>Image</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model.Movies != null && Model.Movies.Any())
-            {
-                @foreach (var movie in Model.Movies)
-                {
-                    <tr>
-                        <td>@movie.MovieId</td>
-                        <td>@movie.MovieName</td>
-                        <td>@movie.Duration</td>
-                        <td>@movie.Price.ToString("C")</td>
-                        <td>@movie.MovieCategory?.Name </td>
-                        <td>@movie.Description</td>
-                        <td>@(string.IsNullOrWhiteSpace(movie.Trailer) ? "N/A" : $"<a href='{movie.Trailer}' target='_blank'>View Trailer</a>")</td>
-                        <td>
-                            @if (!string.IsNullOrWhiteSpace(movie.Image))
-                            {
-                                <img src="/movies/@movie.Image">
-                            }
-                            else
-                            {
-                                <span>No Image</span>
-                            }
-                        </td>
-                        <td>
-                            <!-- Edit Button using POST -->
-                            <form asp-action="MovieUpdate" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to edit this movie?');">
-                                <input type="hidden" name="id" value="@movie.MovieId" />
-                                <button type="submit" class="btn btn-warning">Edit</button>
-                            </form>
+			<button type="submit" class="btn btn-success">Save</button>
+			<button type="button" id="cancelMovieFormButton" class="btn btn-secondary">Cancel</button>
+		</form>
+	</div>
 
-                            <!-- Delete Button using POST -->
-                            <form asp-action="MovieDelete" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this movie?');">
-                                <input type="hidden" name="id" value="@movie.MovieId" />
-                                <button type="submit" class="btn btn-danger">Delete</button>
-                            </form>
-
-                        </td>
-                    </tr>
-                }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="10">No movies available.</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+		<div id="movieTableBody">
+				<partial name="Movie/_MoviesTablePartial">
+		</div>
 
 
 </div>
+
+
+@section foot {
+	<script>
+		let timer = null;
+
+		$('#name').on('input', e => {
+			clearTimeout(timer);
+			timer = setTimeout(() => $(e.target.form).submit(), 500);
+		});
+	</script>
+}

@@ -43,6 +43,7 @@ public class AdminController : Controller
         return View(student);
     }
 
+<<<<<<< HEAD
     public IActionResult HallManagement()
     {
         var halls = db.Halls.ToList();
@@ -232,20 +233,70 @@ public class AdminController : Controller
 
         return View("ShowTimeAdd", vm);
     }
+=======
+>>>>>>> azhabackup
 
 
 
 
+<<<<<<< HEAD
     public IActionResult MovieManagement()
+=======
+    public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
+>>>>>>> azhabackup
     {
-        var movies = db.Movies.Include(m => m.MovieCategory).ToList();
-        var model = new MovieInsertVM
+        ViewBag.Name = name = name?.Trim() ?? ""; // Sanitize the name input
+
+        var searched = db.Movies.Include(m => m.MovieCategory)
+                                .Where(m => m.MovieName.Contains(name));
+
+        // Sorting
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
+
+        Func<Movie, object> fn = sort switch
         {
-            Movies = movies
+            "Name" => m => m.MovieName,
+            "Duration" => m => m.Duration,
+            "Price" => m => m.Price,
+            "Category" => m => m.MovieCategory.Name,
+            "Description" => m => m.Description,
+            "Trailer" => m => m.Trailer,
+            _ => m => m.MovieName, // Default sort by MovieName
         };
 
-        return View("Movie/MovieManagement", model);
+        var sorted = dir == "des"
+            ? searched.OrderByDescending(fn)
+            : searched.OrderBy(fn);
+
+        if (page < 1)
+        {
+            return RedirectToAction(null, new { name, sort, dir, page = 1 });
+        }
+
+        var m = sorted.ToPagedList(page, 10);
+        var movieCategories = db.MovieCategories.ToList();
+
+        var viewModel = new MovieInsertVM
+        {
+            Movies = m,
+            MovieCategories = movieCategories
+        };
+
+        if (Request.IsAjax())
+        {
+            // Return partial view for AJAX requests
+            return PartialView("Movie/_MoviesTablePartial", viewModel);
+        }
+
+        // Return full view for normal requests
+        return View("Movie/MovieManagement", viewModel);
     }
+
+
+
+
+
 
     [HttpPost]
     public IActionResult MovieManagement(MovieInsertVM vm)
@@ -279,19 +330,33 @@ public class AdminController : Controller
             return RedirectToAction("Index");
         }
 
-        vm.Movies = db.Movies.Include(m => m.MovieCategory).ToList(); // Reload movies for the view
+        // Instead of ToList(), use ToPagedList to get IPagedList<Movie>
+        var pageNumber = vm.Page ?? 1;  // Use the current page or default to 1
+        var pageSize = 10; // Define the page size
+
+        // Get the movies as IPagedList (pagination)
+        var pagedMovies = db.Movies.Include(m => m.MovieCategory)
+                                   .OrderBy(m => m.MovieName) // You can apply your sorting logic here
+                                   .ToPagedList(pageNumber, pageSize);
+
+        // Set the Movies property to the paged list of movies
+        vm.Movies = pagedMovies;
+
         return View("Movie/MovieManagement", vm);
     }
 
+
     public IActionResult MovieUpdate(int id)
     {
-        var movie = db.Movies.Find(id);
+        var movie = db.Movies.Include(m => m.MovieCategory).FirstOrDefault(m => m.MovieId == id);
+        var categories = db.MovieCategories.ToList();
+
         if (movie == null)
         {
-            return NotFound();
+            return RedirectToAction("Index");
         }
 
-        var movieVM = new MovieUpdateVM
+        var model = new MovieUpdateVM
         {
             MovieId = movie.MovieId,
             MovieName = movie.MovieName,
@@ -300,11 +365,13 @@ public class AdminController : Controller
             Price = movie.Price,
             Trailer = movie.Trailer,
             Category = movie.MovieCategoryId,
-            ExistingImagePath = movie.Image
+            ExistingImagePath = movie.Image,
+            MovieCategories = categories
         };
 
-        return View("Movie/MovieUpdate",movieVM);
+        return View("Movie/MovieUpdate", model);
     }
+
 
     // POST: Movie/UpdateMovie
     [HttpPost]
@@ -372,6 +439,32 @@ public class AdminController : Controller
         return RedirectToAction("Index");
     }
 
+<<<<<<< HEAD
+=======
+
+    [HttpPost]
+    public IActionResult MovieCategoryInsert(string Name)
+    {
+        if (string.IsNullOrWhiteSpace(Name))
+        {
+            TempData["Error"] = "Category name is required.";
+            return RedirectToAction("MovieManagement");
+        }
+
+        var category = new MovieCategory
+        {
+            Name = Name
+        };
+
+        db.MovieCategories.Add(category);
+        db.SaveChanges();
+
+        TempData["Info"] = "Category added successfully.";
+        return RedirectToAction("MovieManagement");
+    }
+
+
+>>>>>>> azhabackup
     public IActionResult Demo2(string? name)
     {
         name = name?.Trim() ?? "";
