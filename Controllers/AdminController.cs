@@ -43,7 +43,6 @@ public class AdminController : Controller
         return View(student);
     }
 
-<<<<<<< HEAD
     public IActionResult HallManagement()
     {
         var halls = db.Halls.ToList();
@@ -430,9 +429,6 @@ public class AdminController : Controller
         return RedirectToAction("Index");
     }
 
-<<<<<<< HEAD
-=======
-
     [HttpPost]
     public IActionResult MovieCategoryInsert(string Name)
     {
@@ -455,7 +451,6 @@ public class AdminController : Controller
     }
 
 
->>>>>>> azhabackup
     public IActionResult Demo2(string? name)
     {
         name = name?.Trim() ?? "";

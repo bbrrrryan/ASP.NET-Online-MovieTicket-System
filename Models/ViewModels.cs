@@ -1,10 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
-<<<<<<< HEAD
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Mvc.Rendering;
-=======
 using X.PagedList;
->>>>>>> azhabackup
 
 namespace Demo.Models
 {
