@@ -5,8 +5,13 @@
     Layout = "_AdminLayout";
 }
 
-<h2>Showtimes Management</h2>
-
+<h2>Showtimes Management</h2>    
+@if (TempData["Info"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Info"]
+    </div>
+}
 <table>
     <thead>
         <tr>

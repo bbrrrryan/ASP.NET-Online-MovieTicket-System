@@ -184,12 +184,13 @@ public class AdminController : Controller
         return View("ShowTime/ShowTimeAdd", viewModel);
     }
 
+
     [HttpPost]
     public IActionResult ShowTimeAdd(ShowTimeInsertVM vm)
     {
         if (ModelState.IsValid)
         {
-            // Validate the ShowDate in the controller as well (redundant but ensures safety)
+            // Validate ShowDate
             if (vm.ShowDate < DateTime.Today || vm.ShowDate > DateTime.Today.AddDays(7))
             {
                 ModelState.AddModelError("ShowDate", "Show date must be within 7 days from today.");
@@ -197,47 +198,72 @@ public class AdminController : Controller
 
             if (ModelState.IsValid)
             {
-                try
+                // Fetch the selected hall from the database to get the number of seats
+                var selectedHall = db.Halls.FirstOrDefault(h => h.HallId == vm.HallId);
+
+                if (selectedHall != null)
                 {
-                    var newShowTime = new ShowTime
+                    // Ensure SeatsAvailable does not exceed the hall's number of seats
+                    if (vm.SeatsAvailable > selectedHall.NumberOfSeats)
                     {
-                        MovieId = vm.MovieId,
-                        HallId = vm.HallId,
-                        ShowDate = vm.ShowDate,
-                        ShowTimeSpan = vm.ShowTimeSpan,
-                        SeatsAvailable = vm.SeatsAvailable
-                    };
-
-                    db.ShowTimes.Add(newShowTime);
-                    db.SaveChanges();
-
-                    TempData["Info"] = "Showtime added successfully.";
-                    return RedirectToAction("ShowTimeManagement");
+                        ModelState.AddModelError("SeatsAvailable", $"Seats available cannot exceed the number of seats ({selectedHall.NumberOfSeats}) in the selected hall.");
+                        vm.SeatsAvailable = selectedHall.NumberOfSeats; // Default to the hall's number of seats
+                    }
                 }
-                catch (Exception ex)
+                else
                 {
-                    TempData["Error"] = "An error occurred while adding the showtime. Please try again.";
+                    ModelState.AddModelError("HallId", "The selected hall is invalid.");
+                }
+
+                if (ModelState.IsValid)
+                {
+                    try
+                    {
+                        var newShowTime = new ShowTime
+                        {
+                            MovieId = vm.MovieId,
+                            HallId = vm.HallId,
+                            ShowDate = vm.ShowDate,
+                            ShowTimeSpan = vm.ShowTimeSpan,
+                            SeatsAvailable = vm.SeatsAvailable
+                        };
+
+                        db.ShowTimes.Add(newShowTime);
+                        db.SaveChanges();
+
+                        TempData["Info"] = "Showtime added successfully.";
+                        return RedirectToAction("ShowTimeManagement");
+                    }
+                    catch (Exception ex)
+                    {
+                        TempData["Error"] = "An error occurred while adding the showtime. Please try again.";
+                    }
                 }
             }
         }
 
-        // Re-populate dropdown lists if model state is invalid
-        var movieSelectList = db.Movies.Select(m => new SelectListItem
+        // If we got here, there was a validation failure, so we need to re-populate the SelectLists
+        var movies = db.Movies.ToList();
+        var halls = db.Halls.ToList();
+
+        var movieSelectList = movies.Select(m => new SelectListItem
         {
             Value = m.MovieId.ToString(),
-            Text = m.MovieName
+            Text = m.MovieName,
+            Selected = m.MovieId == vm.MovieId // Ensure selected movie stays selected
         }).ToList();
 
-        var hallSelectList = db.Halls.Select(h => new SelectListItem
+        var hallSelectList = halls.Select(h => new SelectListItem
         {
             Value = h.HallId.ToString(),
-            Text = h.Name
+            Text = h.Name,
+            Selected = h.HallId == vm.HallId // Ensure selected hall stays selected
         }).ToList();
 
         vm.Movies = movieSelectList;
         vm.Halls = hallSelectList;
 
-        return View("ShowTime/ShowTimeAdd", vm);
+        return View("ShowTime/ShowTimeAdd", vm); // Return the ViewModel with the selected values
     }
 
     public IActionResult ShowTimeUpdate(int id)
@@ -284,6 +310,22 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult ShowTimeUpdate(ShowTimeInsertVM vm)
     {
+        var selectedHall = db.Halls.FirstOrDefault(h => h.HallId == vm.HallId);
+
+        if (selectedHall != null)
+        {
+            // Ensure SeatsAvailable does not exceed the hall's number of seats
+            if (vm.SeatsAvailable > selectedHall.NumberOfSeats)
+            {
+                ModelState.AddModelError("SeatsAvailable", $"Seats available cannot exceed the number of seats ({selectedHall.NumberOfSeats}) in the selected hall.");
+                vm.SeatsAvailable = selectedHall.NumberOfSeats; // Default to the hall's number of seats
+            }
+        }
+        else
+        {
+            ModelState.AddModelError("HallId", "The selected hall is invalid.");
+        }
+
         if (ModelState.IsValid)
         {
             try
@@ -332,7 +374,7 @@ public class AdminController : Controller
             Text = h.Name
         }).ToList();
 
-        return View("ShowTimeUpdate", vm);
+        return View("ShowTime/ShowTimeUpdate", vm);
     }
 
     [HttpPost]
@@ -414,11 +456,6 @@ public class AdminController : Controller
         // Return full view for normal requests
         return View("Movie/MovieManagement", viewModel);
     }
-
-
-
-
-
 
     [HttpPost]
     public IActionResult MovieManagement(MovieInsertVM vm)

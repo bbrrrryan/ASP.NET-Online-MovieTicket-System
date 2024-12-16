@@ -20,6 +20,7 @@
         <select asp-for="MovieId" class="form-control" asp-items="Model.Movies">
             <option value="">Select a Movie</option>
         </select>
+        <span asp-validation-for="MovieId" class="text-danger">The Movie field is required.</span>
     </div>
 
     <div class="form-group">
@@ -27,7 +28,7 @@
         <select asp-for="HallId" class="form-control" asp-items="Model.Halls">
             <option value="">Select a Hall</option>
         </select>
-        <span asp-validation-for="HallId" class="text-danger"></span>
+        <span asp-validation-for="HallId" class="text-danger">The Hall field is required.</span>
     </div>
 
 
@@ -56,4 +57,5 @@
 </form>
 
 <a href="@Url.Action("ShowTimeManagement")" class="btn btn-secondary mt-3">Back to Showtime Management</a>
+
 

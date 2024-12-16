@@ -148,6 +148,9 @@ namespace Demo.Models
 
         [Required]
         public int SeatsAvailable { get; set; }
+
+        public List<SelectListItem> Movies { get; set; } = new List<SelectListItem>();
+        public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
     }
 
     public class SnackCategoryInsertVM
