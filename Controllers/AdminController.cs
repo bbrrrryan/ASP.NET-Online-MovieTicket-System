@@ -196,6 +196,12 @@ public class AdminController : Controller
                 ModelState.AddModelError("ShowDate", "Show date must be within 7 days from today.");
             }
 
+            // Validate ShowTimeSpan (1 AM to 10 AM should not be allowed)
+            if (vm.ShowTimeSpan.Hours >= 1 && vm.ShowTimeSpan.Hours < 10)
+            {
+                ModelState.AddModelError("ShowTimeSpan", "Showtime cannot be between 1 AM and 10 AM.");
+            }
+
             if (ModelState.IsValid)
             {
                 // Fetch the selected hall from the database to get the number of seats
@@ -266,6 +272,7 @@ public class AdminController : Controller
         return View("ShowTime/ShowTimeAdd", vm); // Return the ViewModel with the selected values
     }
 
+
     public IActionResult ShowTimeUpdate(int id)
     {
         // Fetch the showtime by ID
@@ -310,6 +317,12 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult ShowTimeUpdate(ShowTimeInsertVM vm)
     {
+        // Validate ShowTimeSpan (1 AM to 10 AM should not be allowed)
+        if (vm.ShowTimeSpan.Hours >= 1 && vm.ShowTimeSpan.Hours < 10)
+        {
+            ModelState.AddModelError("ShowTimeSpan", "Showtime cannot be between 1 AM and 10 AM.");
+        }
+
         var selectedHall = db.Halls.FirstOrDefault(h => h.HallId == vm.HallId);
 
         if (selectedHall != null)
@@ -376,6 +389,7 @@ public class AdminController : Controller
 
         return View("ShowTime/ShowTimeUpdate", vm);
     }
+
 
     [HttpPost]
     public IActionResult ShowTimeDelete(int id)
