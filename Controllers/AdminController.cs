@@ -45,17 +45,23 @@ public class AdminController : Controller
 
 
 
-
     public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
     {
-        ViewBag.Name = name = name?.Trim() ?? ""; // Sanitize the name input
+        ViewBag.Name = name = name?.Trim() ?? "";
 
         var searched = db.Movies.Include(m => m.MovieCategory)
                                 .Where(m => m.MovieName.Contains(name));
 
-        // Sorting
-        ViewBag.Sort = sort;
-        ViewBag.Dir = dir;
+        // Add chart data: Get NumOfPurchase for the movies
+        var purchasesData = searched.Select(m => m.NumOfPurchase).ToList();
+        ViewBag.PurchasesData = purchasesData;
+
+        var latestMovie = db.Movies
+                            .Where(m => m.ReleaseDate >= DateOnly.FromDateTime(DateTime.Now))
+                            .OrderBy(m => m.ReleaseDate)
+                            .FirstOrDefault();
+
+        ViewBag.LatestMovie = latestMovie;
 
         Func<Movie, object> fn = sort switch
         {
@@ -65,7 +71,9 @@ public class AdminController : Controller
             "Category" => m => m.MovieCategory.Name,
             "Description" => m => m.Description,
             "Trailer" => m => m.Trailer,
-            _ => m => m.MovieName, // Default sort by MovieName
+            "Num Of Purchase" => m => m.NumOfPurchase,
+            "ReleaseDate" => m => m.ReleaseDate,
+            _ => m => m.MovieName,
         };
 
         var sorted = dir == "des"
@@ -88,13 +96,12 @@ public class AdminController : Controller
 
         if (Request.IsAjax())
         {
-            // Return partial view for AJAX requests
             return PartialView("Movie/_MoviesTablePartial", viewModel);
         }
 
-        // Return full view for normal requests
         return View("Movie/MovieManagement", viewModel);
     }
+
 
 
 
@@ -104,12 +111,21 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult MovieManagement(MovieInsertVM vm)
     {
-        if (vm.Image != null)
+        if (vm.Banner != null)
         {
-            var errorMessage = hp.ValidatePhoto(vm.Image);
+            var errorMessage = hp.ValidatePhoto(vm.Banner);
             if (!string.IsNullOrEmpty(errorMessage))
             {
-                ModelState.AddModelError("Image", errorMessage);
+                ModelState.AddModelError("banner", errorMessage);
+            }
+        }
+
+        if (vm.Poster != null)
+        {
+            var errorMessage = hp.ValidatePhoto(vm.Poster);
+            if (!string.IsNullOrEmpty(errorMessage))
+            {
+                ModelState.AddModelError("poster", errorMessage);
             }
         }
 
@@ -123,7 +139,10 @@ public class AdminController : Controller
                 Price = vm.Price,
                 Trailer = vm.Trailer,
                 MovieCategoryId = vm.Category,
-                Image = hp.SavePhoto(vm.Image, "movies")
+                NumOfPurchase = vm.NumOfPurchase,
+                ReleaseDate = vm.ReleaseDate,
+                MovieBanner = hp.SavePhoto(vm.Banner, "banner"),
+                MoviePoster = hp.SavePhoto(vm.Poster, "poster"),
             };
 
             db.Movies.Add(newMovie);
@@ -168,7 +187,10 @@ public class AdminController : Controller
             Price = movie.Price,
             Trailer = movie.Trailer,
             Category = movie.MovieCategoryId,
-            ExistingImagePath = movie.Image,
+            ReleaseDate = movie.ReleaseDate,
+            Banner = movie.MovieBanner,
+            Poster = movie.MoviePoster,
+
             MovieCategories = categories
         };
 
@@ -187,11 +209,18 @@ public class AdminController : Controller
             return RedirectToAction("Index");
         }
 
-        if (vm.ImageURL != null)
+        if (vm.BannerURL != null)
         {
             // TODO
-            hp.DeletePhoto(movie.Image, "movies");
-            movie.Image = hp.SavePhoto(vm.ImageURL, "movies");
+            hp.DeletePhoto(movie.MovieBanner, "banner");
+            movie.MovieBanner = hp.SavePhoto(vm.BannerURL, "banner");
+        }
+
+        if (vm.PosterURL != null)
+        {
+            // TODO
+            hp.DeletePhoto(movie.MovieBanner, "poster");
+            movie.MovieBanner = hp.SavePhoto(vm.PosterURL, "poster");
         }
 
         if (ModelState.IsValid)
@@ -203,12 +232,20 @@ public class AdminController : Controller
             movie.Price = vm.Price;
             movie.Trailer = vm.Trailer;
             movie.MovieCategoryId = vm.Category;
+            movie.NumOfPurchase = vm.NumOfPurchase;
+            movie.ReleaseDate = vm.ReleaseDate;
 
             // 处理图片上传
-            if (vm.ImageURL != null)
+            if (vm.BannerURL != null)
             {
-                hp.DeletePhoto(movie.Image, "movies");
-                movie.Image = hp.SavePhoto(vm.ImageURL, "movies");
+                hp.DeletePhoto(movie.MovieBanner, "banner");
+                movie.MovieBanner = hp.SavePhoto(vm.BannerURL, "banner");
+            }
+
+            if (vm.PosterURL != null)
+            {
+                hp.DeletePhoto(movie.MoviePoster, "poster");
+                movie.MoviePoster = hp.SavePhoto(vm.PosterURL, "poster");
             }
 
             // 保存到数据库
@@ -219,7 +256,8 @@ public class AdminController : Controller
         }
 
         // 如果有验证错误，重新返回编辑页面
-        vm.Image = movie.Image;  // 保持当前图片
+        vm.Banner = movie.MovieBanner;  // 保持当前图片
+        vm.Poster = movie.MoviePoster;  // 保持当前图片
         return View(vm);
     }
 
@@ -231,8 +269,11 @@ public class AdminController : Controller
 
         if (movie != null)
         {
-            // TODO
-            hp.DeletePhoto(movie.Image, "movies");
+            // Delete associated photos
+            hp.DeletePhoto(movie.MovieBanner, "banner");
+            hp.DeletePhoto(movie.MoviePoster, "poster");
+
+            // Remove the movie from the database
             db.Movies.Remove(movie);
             db.SaveChanges();
 
@@ -241,6 +282,7 @@ public class AdminController : Controller
 
         return RedirectToAction("Index");
     }
+
 
 
     [HttpPost]
