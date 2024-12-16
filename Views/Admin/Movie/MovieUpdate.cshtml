@@ -5,7 +5,6 @@
     Layout = "_AdminLayout";
 }
 
-<div class="content">
     <h1>Update Movie</h1>
 
     <form asp-action="UpdateMovie" method="post" enctype="multipart/form-data">
@@ -41,16 +40,23 @@
         </select>
         <span asp-validation-for="Category"></span>
 
-        <label asp-for="ImageURL">Upload New Image</label>
+        <label asp-for="BannerURL">Upload New Image</label>
         <label class="upload">
-            <input asp-for="ImageURL" accept="image/jpeg,image/png" hidden />
-            <img src="/movies/@(string.IsNullOrEmpty(Model.ExistingImagePath) ? "default-image.jpg" : Model.ExistingImagePath)" alt="Current Image" />
+            <input asp-for="BannerURL" accept="image/jpeg,image/png" hidden />
+            <img src="/banner/@(string.IsNullOrEmpty(Model.ExistingBannerPath) ? "default-image.jpg" : Model.ExistingBannerPath)" alt="Current Image" />
 
         </label>
-        <span asp-validation-for="ImageURL" class="text-danger"></span>
+        <span asp-validation-for="ExistingBannerPath" class="text-danger"></span>
+
+        <label asp-for="PosterURL">Upload New Image</label>
+        <label class="upload">
+            <input asp-for="PosterURL" accept="image/jpeg,image/png" hidden />
+            <img src="/poster/@(string.IsNullOrEmpty(Model.ExistingPosterPath) ? "default-image.jpg" : Model.ExistingPosterPath)" alt="Current Image" />
+
+        </label>
+        <span asp-validation-for="ExistingPosterPath" class="text-danger"></span>
 
 
         <button type="submit" class="btn btn-success">Update</button>
         <a asp-action="Index" class="btn btn-secondary">Cancel</a>
     </form>
-</div>

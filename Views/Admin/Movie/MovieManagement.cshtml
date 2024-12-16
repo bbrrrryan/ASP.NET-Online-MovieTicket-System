@@ -8,19 +8,60 @@
 	Layout = "_AdminLayout";
 }
 
-<div class="content">
-
-	<h1>Movies Management</h1>
-
 	<form data-ajax="true"
 		  data-ajax-update="#movieTableBody"
 		  data-ajax-loading="#loader"
 		  id="f">
-		@Html.TextBox("name", "",
-					new { type = "search", autofocus = "", data_trim = "" })
-		<button>Search</button>
-		<img src="/images/loader.gif" id="loader" style="display: none">
+		<div class="search-container">
+			@Html.TextBox("name", "",
+						new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
+			<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
+		</div>
 	</form>
+
+	<br />
+
+<div class="stats-container">
+	<!-- Total Movies -->
+	<div class="stat-card">
+		<h3>Total Movies</h3>
+		<p>@Model.Movies?.Count() record(s)</p>
+	</div>
+
+	<!-- Total Purchases -->
+	<div class="stat-card">
+		<h3>Total Purchases</h3>
+		<p>RM @Model.Movies?.Sum(m => m.NumOfPurchase)</p>
+	</div>
+
+
+	<!-- Total Revenue -->
+	<div class="stat-card">
+		<h3>Total Revenue</h3>
+
+	</div>
+
+	<!-- Latest Movie -->
+	<div class="stat-card">
+		<h3>Latest Movie</h3>
+		@if (ViewBag.LatestMovie != null)
+		{
+			<p>@ViewBag.LatestMovie.MovieName</p>
+		}
+		else
+		{
+			<p>No upcoming movies.</p>
+		}
+	</div>
+
+</div>
+
+<!-- Wave Chart Container -->
+<div class="chart-container" style="margin-top: 20px;">
+	<canvas id="waveChart" width="400" height="200"></canvas>
+</div>
+
+
 
 	<!-- Add Category Button -->
 	<button id="addCategoryButton" class="btn btn-primary">Add Category</button>
@@ -73,12 +114,27 @@
 			</select>
 			<span asp-validation-for="Category"></span>
 
-			<label asp-for="Image"></label>
+			<label asp-for="NumOfPurchase">NumOfPurchase</label>
+			<input asp-for="NumOfPurchase" type="number" value="0" readonly>
+			<span asp-validation-for="NumOfPurchase"></span>
+
+			<label asp-for="Banner"></label>
 			<label class="upload">
-				<input asp-for="Image" accept="image/jpeg,image/png" hidden>
-				<img src="/images/photo.jpg">
+				<input asp-for="Banner" accept="image/jpeg,image/png" hidden>
+				<img src="/poster/photo.jpg">
 			</label>
-			<span asp-validation-for="Image"></span>
+			<span asp-validation-for="Banner"></span>
+
+			<label asp-for="Poster"></label>
+			<label class="upload">
+				<input asp-for="Poster" accept="image/jpeg,image/png" hidden>
+				<img src="/poster/photo.jpg">
+			</label>
+			<span asp-validation-for="Poster"></span>
+
+		<label asp-for="ReleaseDate">ReleaseDate</label>
+		<input asp-for="ReleaseDate" type="date">
+		<span asp-validation-for="ReleaseDate"></span>
 
 			<button type="submit" class="btn btn-success">Save</button>
 			<button type="button" id="cancelMovieFormButton" class="btn btn-secondary">Cancel</button>
@@ -90,16 +146,63 @@
 		</div>
 
 
-</div>
-
 
 @section foot {
 	<script>
+		// Search form input handling with debounce
 		let timer = null;
 
 		$('#name').on('input', e => {
 			clearTimeout(timer);
 			timer = setTimeout(() => $(e.target.form).submit(), 500);
+		});
+	</script>
+
+	<script>
+		// Wait for DOM to load and create chart
+		document.addEventListener('DOMContentLoaded', function () {
+			// Fetch chart data from ViewBag
+			const purchasesData = @Html.Raw(Json.Serialize(ViewBag.PurchasesData));
+
+			const ctx = document.getElementById('waveChart').getContext('2d');
+
+			// Create the wave chart
+			const waveChart = new Chart(ctx, {
+				type: 'line', // Choose line type to create a wave
+				data: {
+					labels: Array.from({ length: purchasesData.length }, (_, i) => 'Movie ' + (i + 1)), // Movie labels
+					datasets: [{
+						label: 'Number of Purchases',
+						data: purchasesData,
+						fill: true,
+						borderColor: 'rgba(75, 192, 192, 1)',
+						backgroundColor: 'rgba(75, 192, 192, 0.2)',
+						tension: 0.4, // This creates the wave effect
+						borderWidth: 2
+					}]
+				},
+				options: {
+					responsive: true,
+					scales: {
+						y: {
+							beginAtZero: true
+						}
+					},
+					plugins: {
+						tooltip: {
+							callbacks: {
+								// Customize tooltip label
+								label: function (tooltipItem) {
+									// Show the movie name (label) and the corresponding purchases
+									const movieLabel = tooltipItem.label; // Movie name (Movie 1, Movie 2, ...)
+									const numOfPurchases = tooltipItem.raw; // Number of purchases
+									return `${movieLabel}: ${numOfPurchases} Purchases`;
+								}
+							}
+						}
+					}
+				}
+			});
 		});
 	</script>
 }

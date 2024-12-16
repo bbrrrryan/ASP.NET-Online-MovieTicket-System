@@ -3,7 +3,7 @@
 @model MovieInsertVM
 
 @{
-    string[] fields = ["Id", "Name", "Duration", "Price", "Category", "Description", "Trailer"];
+    string[] fields = ["Id", "Name", "Duration", "Price", "Category", "Description", "Trailer","Num Of Purchase","Release Date"];
 }
 
 @Html.Hidden("sort", "", new { form = "f" })
@@ -33,7 +33,8 @@
             }
 
 
-            <th>Image</th>
+            <th>Banner</th>
+            <th>Poster</th>
             <th>Action</th>
         </tr>
     </thead>
@@ -52,10 +53,22 @@
                     <td>@movie.MovieCategory?.Name </td>
                     <td>@movie.Description</td>
                     <td>@(string.IsNullOrWhiteSpace(movie.Trailer) ? "N/A" : $"<a href='{movie.Trailer}' target='_blank'>View Trailer</a>")</td>
+                    <td>@movie.NumOfPurchase</td>
+                    <td>@movie.ReleaseDate</td>
                     <td>
-                        @if (!string.IsNullOrWhiteSpace(movie.Image))
+                        @if (!string.IsNullOrWhiteSpace(movie.MovieBanner))
                         {
-                            <img src="/movies/@movie.Image">
+                            <img src="/banner/@movie.MovieBanner">
+                        }
+                        else
+                        {
+                            <span>No Image</span>
+                        }
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(movie.MoviePoster))
+                        {
+                            <img src="/poster/@movie.MoviePoster">
                         }
                         else
                         {

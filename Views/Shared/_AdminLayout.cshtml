@@ -19,20 +19,23 @@
     <main>
         <div class="sidebar">
             <ul>
-                <li><a href="/Admin" class="active"><i class="fas fa-home"></i> Index</a></li>
-                <li><a href="/Admin/MovieManagement"><i class="fas fa-info-circle"></i> Movies Management</a></li>
-                <li><a href="/Admin/Demo2"><i class="fas fa-concierge-bell"></i> Demo 2</a></li>
-                <li><a href="/Admin/Demo3"><i class="fa-solid fa-list"></i> Demo 3</a></li>
-                <li><a href="/Admin/SnackManagement"><i class="	fa fa-gift"></i> Snacks Management</a></li>
-                <li><a href="/Admin/Demo5"><i class="fas fa-file-alt"></i> Demo 5</a></li>
+                <li><a href="/Admin" class="active"><i class="fas fa-home"></i><span>Index</span></a></li>
+                <li><a href="/Admin/MovieManagement"><i class="fas fa-info-circle"></i><span>Movies Management</span></a></li>
+                <li><a href="/Admin/Demo2"><i class="fas fa-concierge-bell"></i><span>Demo 2</span></a></li>
+                <li><a href="/Admin/Demo3"><i class="fa-solid fa-list"></i><span>Demo 3</span></a></li>
+                <li><a href="/Admin/SnackManagement"><i class="fa fa-gift"></i><span>Snacks Management</span></a></li>
+                <li><a href="/Admin/Demo5"><i class="fas fa-file-alt"></i><span>Demo 5</span></a></li>
             </ul>
+
         </div>
         <div class="content">
             <div class="navbar">
                 <button class="menu-toggle"><i class="fas fa-bars"></i></button>
             </div>
+            @RenderBody()
         </div>
-        @RenderBody()
+        
+        
     </main>
 
 
@@ -42,6 +45,7 @@
     <script src="/js/jquery.validate.min.js"></script>
     <script src="/js/jquery.validate.unobtrusive.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-ajax-unobtrusive/3.0.0/jquery.unobtrusive-ajax.min.js"></script>
     <script src="/js/app.js" asp-append-version="true"></script>
     @RenderSection("foot", false)
