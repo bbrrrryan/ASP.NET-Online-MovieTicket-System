@@ -121,9 +121,14 @@ public class Movie
     public string Duration { get; set; }
 
     [MaxLength(200)]
-    public string Image { get; set; }
+    public string MoviePoster { get; set; }
 
     [MaxLength(200)]
+    public string MovieBanner { get; set; }
+
+    public DateOnly ReleaseDate { get; set; }
+
+    [MaxLength(500)]
     public string Description { get; set; }
 
     [Precision(6,2)]
@@ -131,6 +136,7 @@ public class Movie
 
     [MaxLength(500)]
     public string Trailer { get; set; }
+    public int NumOfPurchase { get; set; }
 
     [ForeignKey("MovieCategory")]
     public int MovieCategoryId { get; set; }

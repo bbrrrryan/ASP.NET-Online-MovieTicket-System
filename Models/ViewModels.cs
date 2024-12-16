@@ -15,7 +15,13 @@ namespace Demo.Models
         [RegularExpression(@"^\d{1,3}:[0-5]\d$", ErrorMessage = "Duration must be in the format HH:MM")]
         public string? Duration { get; set; }  // Nullable property
 
-        public IFormFile? Image { get; set; }
+        public IFormFile? Banner { get; set; }
+
+        public IFormFile? Poster { get; set; }
+
+        public DateOnly ReleaseDate { get; set; }
+
+        public int NumOfPurchase { get; set; }
 
         [MaxLength(200, ErrorMessage = "Description cannot exceed 200 characters")]
         public string? Description { get; set; }  // Nullable property
@@ -51,12 +57,10 @@ namespace Demo.Models
         [RegularExpression(@"^\d{1,3}:[0-5]\d$", ErrorMessage = "Duration must be in the format HH:MM")]
         public string? Duration { get; set; }
 
-
-
-        public string? ExistingImagePath { get; set; } // 当前图片路径
-
         [MaxLength(200, ErrorMessage = "Description cannot exceed 200 characters")]
         public string? Description { get; set; }
+
+        public DateOnly ReleaseDate { get; set; }
 
         [Range(0.01, 9999.99)]
         [RegularExpression(@"\d+(\.\d{1,2})?", ErrorMessage = "Invalid {0} format.")]
@@ -69,9 +73,19 @@ namespace Demo.Models
         [Required(ErrorMessage = "Category is required")]
         public int Category { get; set; }
 
-        public string? Image { get; set; }
+        public string? ExistingBannerPath { get; set; } // 当前图片路径
 
-        public IFormFile? ImageURL { get; set; } // 用于上传新图片
+        public string? Banner { get; set; }
+
+        public IFormFile? BannerURL { get; set; } // 用于上传新图片
+
+        public string? ExistingPosterPath { get; set; } // 当前图片路径
+
+        public string? Poster { get; set; }
+
+        public IFormFile? PosterURL { get; set; } // 用于上传新图片
+
+        public int NumOfPurchase { get; set; }
 
         public List<Movie> Movies { get; set; } = new List<Movie>();
 
