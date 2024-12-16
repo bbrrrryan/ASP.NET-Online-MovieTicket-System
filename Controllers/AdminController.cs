@@ -43,15 +43,55 @@ public class AdminController : Controller
         return View(student);
     }
 
-    public IActionResult HallManagement()
+    public IActionResult HallManagement(string? name, string? sort, string? dir, int page = 1)
     {
-        var halls = db.Halls.ToList();
-        var model = new HallInsertVM
+        // (1) Searching ------------------------
+        ViewBag.Name = name = name?.Trim() ?? "";
+
+        var searched = db.Halls.Where(h => h.Name.Contains(name));
+
+        // (2) Sorting --------------------------
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
+
+        Func<Hall, object> sortFunction = sort switch
         {
-            Halls = halls
+            "Id" => h => h.HallId,
+            "Name" => h => h.Name,
+            "Seats" => h => h.NumberOfSeats,
+            _ => h => h.HallId // Default sorting by HallId
         };
 
-        return View("Hall/HallManagement", model);
+        var sortedHalls = dir == "des"
+            ? searched.OrderByDescending(sortFunction)
+            : searched.OrderBy(sortFunction);
+
+        // (3) Pagination -----------------------
+        if (page < 1)
+        {
+            return RedirectToAction(null, new { name, sort, dir, page = 1 });
+        }
+
+        var paginatedHalls = sortedHalls.ToPagedList(page, 10);
+
+        if (page > paginatedHalls.PageCount && paginatedHalls.PageCount > 0)
+        {
+            return RedirectToAction(null, new { name, sort, dir, page = paginatedHalls.PageCount });
+        }
+
+        // (4) Preparing the ViewModel ----------
+        var model = new HallInsertVM
+        {
+            Halls = paginatedHalls
+        };
+
+        // (5) AJAX Support ---------------------
+        if (Request.IsAjax())
+        {
+            return PartialView("Hall/_HallsTablePartial", model); // Only return the updated partial
+        }
+
+        return View("Hall/HallManagement", model); // Full page load for non-AJAX requests
     }
 
     [HttpPost]
@@ -76,7 +116,8 @@ public class AdminController : Controller
         }
 
         // If ModelState is invalid, reload the halls for the view
-        vm.Halls = db.Halls.ToList();
+        var halls = db.Halls.OrderBy(h => h.HallId).ToPagedList(1, 10); // Default to page 1
+        vm.Halls = halls;
         return View("Hall/HallManagement", vm);
     }
 
@@ -140,20 +181,65 @@ public class AdminController : Controller
         return RedirectToAction("HallManagement");
     }
 
-    public IActionResult ShowTimeManagement()
+    public IActionResult ShowTimeManagement(string? name, string? sort, string? dir, int page = 1)
     {
-        var showtimes = db.ShowTimes
-                          .Include(s => s.Movie)  // Include related entities if needed
-                          .Include(s => s.Hall)
-                          .ToList();
+        // (1) Searching ------------------------
+        ViewBag.Name = name = name?.Trim() ?? "";
 
-        var model = new ShowTimeManagementVM
+        var searchedShowTimes = db.ShowTimes
+                                  .Include(s => s.Movie)  // Include related entities if needed
+                                  .Include(s => s.Hall)
+                                  .Where(s => string.IsNullOrEmpty(name) 
+                                  || s.Movie.MovieName.Contains(name) 
+                                  || s.Hall.Name.Contains(name));
+
+        // (2) Sorting --------------------------
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
+
+        Func<ShowTime, object> sortFunction = sort switch
         {
-            ShowTimes = showtimes
+            "Id" => s => s.ShowTimeId,
+            "Movie" => s => s.Movie.MovieName,
+            "Hall" => s => s.Hall.Name,
+            "ShowDate" => s => s.ShowDate,
+            "ShowTime" => s => s.ShowTimeSpan,
+            "Seats" => s => s.SeatsAvailable,
+            _ => s => s.ShowTimeId // Default sorting by ShowTimeId
         };
 
-        return View("ShowTime/ShowTimeManagement", model);
+        var sortedShowTimes = dir == "des"
+            ? searchedShowTimes.OrderByDescending(sortFunction)
+            : searchedShowTimes.OrderBy(sortFunction);
+
+        // (3) Pagination -----------------------
+        if (page < 1)
+        {
+            return RedirectToAction(null, new { name, sort, dir, page = 1 });
+        }
+
+        var paginatedShowTimes = sortedShowTimes.ToPagedList(page, 10);
+
+        if (page > paginatedShowTimes.PageCount && paginatedShowTimes.PageCount > 0)
+        {
+            return RedirectToAction(null, new { name, sort, dir, page = paginatedShowTimes.PageCount });
+        }
+
+        // (4) Preparing the ViewModel ----------
+        var model = new ShowTimeManagementVM
+        {
+            ShowTimes = paginatedShowTimes
+        };
+
+        // (5) AJAX Support ---------------------
+        if (Request.IsAjax())
+        {
+            return PartialView("ShowTime/_ShowTimeTablePartial", model); // Only return the updated partial
+        }
+
+        return View("ShowTime/ShowTimeManagement", model); // Full page load for non-AJAX requests
     }
+
 
     public IActionResult ShowTimeAdd()
     {

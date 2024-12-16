@@ -12,6 +12,14 @@
     <!-- Add Hall Button -->
     <button id="addHallButton" class="btn btn-primary">Add Hall</button>
 
+    <form data-ajax="true"
+          data-ajax-update="#target"
+          data-ajax-loading="#loader"
+          id="f">
+        @Html.TextBox("name", "",
+                 new { type = "search", autofocus = "", data_trim = "" })
+        <button>Search</button>
+    </form>
     <!-- Hidden Form for Adding Hall -->
     <div id="addHallForm" style="display: none; margin-top: 20px;">
         <form asp-action="HallAdd" method="post">
@@ -29,60 +37,28 @@
             <button type="button" id="cancelHallFormButton" class="btn btn-secondary">Cancel</button>
         </form>
     </div>
-
-    <table class="table table-striped" style="margin-top: 20px;">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Number of Seats</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model.Halls != null && Model.Halls.Any())
-            {
-                @foreach (var hall in Model.Halls)
-                {
-                    <tr>
-                        <td>@hall.HallId</td>
-                        <td>@hall.Name</td>
-                        <td>@hall.NumberOfSeats</td>
-                        <td>
-                            <!-- Edit Button using POST -->
-                            <form asp-action="HallUpdate" method="get" class="d-inline");">
-                                <input type="hidden" name="id" value="@hall.HallId" />
-                                <button type="submit" class="btn btn-warning">Edit</button>
-                            </form>
-
-                            <!-- Delete Button using POST -->
-                            <form asp-action="HallDelete" method="post" class="d-inline" 
-                            onsubmit="return confirm('Are you sure you want to delete this hall?');">
-                                <input type="hidden" name="id" value="@hall.HallId" />
-                                <button type="submit" class="btn btn-danger">Delete</button>
-                            </form>
-
-                        </td>
-                    </tr>
-                }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="4">No halls available.</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-
+    <div id="target">
+        <partial name="Hall/_HallsTablePartial" />
+    </div>
 </div>
 
-<script>
-    document.getElementById('addHallButton').addEventListener('click', function () {
-        document.getElementById('addHallForm').style.display = 'block';
-    });
+@section foot{
+    <script>
+        let timer = null;
 
-    document.getElementById('cancelHallFormButton').addEventListener('click', function () {
-        document.getElementById('addHallForm').style.display = 'none';
-    });
-</script>
+        $('#name').on('input', e => {
+            clearTimeout(timer);
+            timer = setTimeout(() => $(e.target.form).submit(), 500);
+        });
+
+        document.getElementById('addHallButton').addEventListener('click', function () {
+            document.getElementById('addHallForm').style.display = 'block';
+        });
+
+        document.getElementById('cancelHallFormButton').addEventListener('click', function () {
+            document.getElementById('addHallForm').style.display = 'none';
+        });
+
+    </script>
+}
+

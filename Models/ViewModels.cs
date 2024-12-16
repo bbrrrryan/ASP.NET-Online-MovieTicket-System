@@ -89,7 +89,7 @@ namespace Demo.Models
         [Required(ErrorMessage = "Number of seats is required")]
         public int NumberOfSeats { get; set; }  // Nullable property
 
-        public List<Hall> Halls { get; set; } = new List<Hall>();
+        public IPagedList<Hall> Halls { get; set; } // Update to IPagedList
     }
 
     public class HallUpdateVM
@@ -109,7 +109,7 @@ namespace Demo.Models
 
     public class ShowTimeManagementVM
     {
-        public List<ShowTime> ShowTimes { get; set; }
+        public IPagedList<ShowTime> ShowTimes { get; set; } // Update to IPagedList
     }
 
     public class ShowTimeInsertVM
