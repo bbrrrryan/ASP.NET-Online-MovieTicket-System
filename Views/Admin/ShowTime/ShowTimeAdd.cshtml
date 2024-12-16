@@ -5,7 +5,9 @@
 }
 <h2>Add New Showtime</h2>
 
-<form asp-action="ShowTimeAdd" method="post">
+<form asp-action="ShowTimeAdd" asp-controller="Admin" method="post">
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
     @if (TempData["Info"] != null)
     {
         <div class="alert alert-success">
@@ -31,7 +33,10 @@
 
     <div class="form-group">
         <label for="ShowDate">Show Date</label>
-        <input asp-for="ShowDate" class="form-control" type="date" />
+        <input asp-for="ShowDate" class="form-control" type="date"
+               min="@DateTime.Now.ToString("yyyy-MM-dd")"
+               max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")"
+               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
         <span asp-validation-for="ShowDate" class="text-danger"></span>
     </div>
 
@@ -43,7 +48,7 @@
 
     <div class="form-group">
         <label for="SeatsAvailable">Seats Available</label>
-        <input asp-for="SeatsAvailable" class="form-control" type="number" min="1" />
+        <input asp-for="SeatsAvailable" class="form-control" type="number" min="1" value="10"/>
         <span asp-validation-for="SeatsAvailable" class="text-danger"></span>
     </div>
 

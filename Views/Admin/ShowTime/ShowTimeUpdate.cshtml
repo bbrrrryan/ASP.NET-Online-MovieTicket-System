@@ -1,0 +1,43 @@
+﻿@model ShowTimeInsertVM
+
+@{
+    ViewBag.Title = "Admin | Showtime Update";
+    Layout = "_AdminLayout";
+}
+
+<h2>Update Showtime</h2>
+
+<form asp-action="ShowTimeUpdate" method="post">
+
+    <div class="form-group">
+        <label>Movie</label>
+        <select asp-for="MovieId" asp-items="Model.Movies" class="form-control">
+            <option value="">Select a Movie</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Hall</label>
+        <select asp-for="HallId" asp-items="Model.Halls" class="form-control">
+            <option value="">Select a Hall</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Show Date</label>
+        <input asp-for="ShowDate" type="date" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Show Time</label>
+        <input asp-for="ShowTimeSpan" type="time" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Seats Available</label>
+        <input asp-for="SeatsAvailable" type="number" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update</button>
+    <a asp-action="ShowTimeManagement" class="btn btn-secondary">Cancel</a>
+</form>

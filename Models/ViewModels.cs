@@ -114,6 +114,7 @@ namespace Demo.Models
 
     public class ShowTimeInsertVM
     {
+        public int ShowTimeId { get; set; }
         public int MovieId { get; set; }
         public int HallId { get; set; }
         public DateTime ShowDate { get; set; }

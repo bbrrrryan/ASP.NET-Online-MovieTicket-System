@@ -189,28 +189,35 @@ public class AdminController : Controller
     {
         if (ModelState.IsValid)
         {
-            try
+            // Validate the ShowDate in the controller as well (redundant but ensures safety)
+            if (vm.ShowDate < DateTime.Today || vm.ShowDate > DateTime.Today.AddDays(7))
             {
-                var newShowTime = new ShowTime
-                {
-                    MovieId = vm.MovieId,
-                    HallId = vm.HallId,
-                    ShowDate = vm.ShowDate,
-                    ShowTimeSpan = vm.ShowTimeSpan,
-                    SeatsAvailable = vm.SeatsAvailable
-                };
-
-                db.ShowTimes.Add(newShowTime);
-                db.SaveChanges();
-
-                TempData["Info"] = "Showtime added successfully.";
-                return RedirectToAction("ShowTimeManagement");
+                ModelState.AddModelError("ShowDate", "Show date must be within 7 days from today.");
             }
-            catch (Exception ex)
+
+            if (ModelState.IsValid)
             {
-                // Log the exception if necessary and inform the user.
-                TempData["Error"] = "An error occurred while adding the showtime. Please try again.";
-                return RedirectToAction("ShowTimeAdd");
+                try
+                {
+                    var newShowTime = new ShowTime
+                    {
+                        MovieId = vm.MovieId,
+                        HallId = vm.HallId,
+                        ShowDate = vm.ShowDate,
+                        ShowTimeSpan = vm.ShowTimeSpan,
+                        SeatsAvailable = vm.SeatsAvailable
+                    };
+
+                    db.ShowTimes.Add(newShowTime);
+                    db.SaveChanges();
+
+                    TempData["Info"] = "Showtime added successfully.";
+                    return RedirectToAction("ShowTimeManagement");
+                }
+                catch (Exception ex)
+                {
+                    TempData["Error"] = "An error occurred while adding the showtime. Please try again.";
+                }
             }
         }
 
@@ -230,8 +237,133 @@ public class AdminController : Controller
         vm.Movies = movieSelectList;
         vm.Halls = hallSelectList;
 
-        return View("ShowTimeAdd", vm);
+        return View("ShowTime/ShowTimeAdd", vm);
     }
+
+    public IActionResult ShowTimeUpdate(int id)
+    {
+        // Fetch the showtime by ID
+        var showTime = db.ShowTimes.FirstOrDefault(s => s.ShowTimeId == id);
+
+        if (showTime == null)
+        {
+            TempData["Error"] = "Showtime not found.";
+            return RedirectToAction("ShowTimeManagement");
+        }
+
+        // Fetch data for dropdowns
+        var movies = db.Movies.ToList();
+        var halls = db.Halls.ToList();
+
+        // Create the ViewModel and populate dropdown lists
+        var viewModel = new ShowTimeInsertVM
+        {
+            ShowTimeId = showTime.ShowTimeId,
+            MovieId = showTime.MovieId,
+            HallId = showTime.HallId,
+            ShowDate = showTime.ShowDate,
+            ShowTimeSpan = showTime.ShowTimeSpan,
+            SeatsAvailable = showTime.SeatsAvailable,
+
+            Movies = movies.Select(m => new SelectListItem
+            {
+                Value = m.MovieId.ToString(),
+                Text = m.MovieName
+            }).ToList(),
+
+            Halls = halls.Select(h => new SelectListItem
+            {
+                Value = h.HallId.ToString(),
+                Text = h.Name
+            }).ToList()
+        };
+
+        return View("ShowTime/ShowTimeUpdate", viewModel);
+    }
+
+    [HttpPost]
+    public IActionResult ShowTimeUpdate(ShowTimeInsertVM vm)
+    {
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                // Fetch the existing showtime record
+                var showTime = db.ShowTimes.FirstOrDefault(s => s.ShowTimeId == vm.ShowTimeId);
+
+                if (showTime == null)
+                {
+                    TempData["Error"] = "Showtime not found.";
+                    return RedirectToAction("ShowTimeManagement");
+                }
+
+                // Update the showtime fields
+                showTime.MovieId = vm.MovieId;
+                showTime.HallId = vm.HallId;
+                showTime.ShowDate = vm.ShowDate;
+                showTime.ShowTimeSpan = vm.ShowTimeSpan;
+                showTime.SeatsAvailable = vm.SeatsAvailable;
+
+                db.SaveChanges();
+
+                TempData["Info"] = "Showtime updated successfully.";
+                return RedirectToAction("ShowTimeManagement");
+            }
+            catch (Exception ex)
+            {
+                // Log the exception and display an error
+                TempData["Error"] = "An error occurred while updating the showtime. Please try again.";
+            }
+        }
+
+        // Re-populate dropdown lists in case of validation failure
+        var movies = db.Movies.ToList();
+        var halls = db.Halls.ToList();
+
+        vm.Movies = movies.Select(m => new SelectListItem
+        {
+            Value = m.MovieId.ToString(),
+            Text = m.MovieName
+        }).ToList();
+
+        vm.Halls = halls.Select(h => new SelectListItem
+        {
+            Value = h.HallId.ToString(),
+            Text = h.Name
+        }).ToList();
+
+        return View("ShowTimeUpdate", vm);
+    }
+
+    [HttpPost]
+    public IActionResult ShowTimeDelete(int id)
+    {
+        try
+        {
+            // Find the showtime record by ID
+            var showTime = db.ShowTimes.Find(id);
+
+            if (showTime == null)
+            {
+                TempData["Error"] = "Showtime not found.";
+                return RedirectToAction("ShowTimeManagement");
+            }
+
+            // Remove the showtime record
+            db.ShowTimes.Remove(showTime);
+            db.SaveChanges();
+
+            TempData["Info"] = "Showtime deleted successfully.";
+        }
+        catch (Exception ex)
+        {
+            // Log the exception if necessary
+            TempData["Error"] = "An error occurred while deleting the showtime. Please try again.";
+        }
+
+        return RedirectToAction("ShowTimeManagement");
+    }
+
 
     public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
     {
