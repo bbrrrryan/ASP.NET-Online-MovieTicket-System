@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Demo.Migrations
 {
     /// <inheritdoc />
-    public partial class DBTest : Migration
+    public partial class DBCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -56,11 +56,13 @@ namespace Demo.Migrations
                     MemberRegistrationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     MembershipType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     MemberPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
                     Discriminator = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: false),
                     AdminId = table.Column<int>(type: "int", nullable: true),
                     AdminRole = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     RoleDescription = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     AdminPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: true)
+
                 },
                 constraints: table =>
                 {
@@ -113,6 +115,31 @@ namespace Demo.Migrations
                         column: x => x.MovieCategoryId,
                         principalTable: "MovieCategories",
                         principalColumn: "MovieCategoryId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "EmailActivation",
+                columns: table => new
+                {
+                    ActivationId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PersonId = table.Column<int>(type: "int", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    OTP = table.Column<string>(type: "nvarchar(6)", maxLength: 6, nullable: false),
+                    GeneratedTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ExpiryTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsActivated = table.Column<bool>(type: "bit", nullable: false),
+                    Purpose = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EmailActivation", x => x.ActivationId);
+                    table.ForeignKey(
+                        name: "FK_EmailActivation_Persons_PersonId",
+                        column: x => x.PersonId,
+                        principalTable: "Persons",
+                        principalColumn: "PersonId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -263,6 +290,11 @@ namespace Demo.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_EmailActivation_PersonId",
+                table: "EmailActivation",
+                column: "PersonId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Movies_MovieCategoryId",
                 table: "Movies",
                 column: "MovieCategoryId");
@@ -316,6 +348,9 @@ namespace Demo.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "EmailActivation");
+
             migrationBuilder.DropTable(
                 name: "Payments");
 

@@ -93,11 +93,9 @@ public IActionResult Login(LoginVM vm, string? returnURL)
         return View();
     }
 
-    // POST: Account/Register
     [HttpPost]
     public IActionResult sign_in(RegisterVM vm)
     {
-        // Ensure layout is hidden when returning the view
         ViewBag.HideLayout = true;
 
         // Check if the email is already registered
@@ -106,39 +104,48 @@ public IActionResult Login(LoginVM vm, string? returnURL)
             ModelState.AddModelError("Email", "Email is already registered.");
         }
 
-        // If model validation passes
         if (ModelState.IsValid)
         {
-            // Get the last MemberId or start from 1 if no members exist
-            int lastMemberId = db.Members.Any() ? db.Members.Max(m => m.MemberId) : 0;
-            int newMemberId = lastMemberId + 1;
-
             // Hash the password
             string hashedPassword = hp.HashPassword(vm.Password);
 
-            // Create a new Member instance
-            var member = new Member
+            // Create a new user record
+            var person = new Person
             {
-                MemberId = newMemberId,                 // Incremented MemberId
                 Name = vm.Name,
                 Email = vm.Email,
-                Password = hashedPassword,             
-                MemberRegistrationDate = DateTime.Now, 
-                MembershipType = "Bronze",             
+                Password = hashedPassword,
                 Role = "Member"
             };
 
-            // Add the member to the database
-            db.Members.Add(member);
+            db.Persons.Add(person);
             db.SaveChanges();
 
-            TempData["Info"] = "Registration successful. Please login.";
-            return RedirectToAction("sign_in");
+            // Generate OTP for email activation
+            string otp = new Random().Next(100000, 999999).ToString();
+            var emailActivation = new EmailActivation
+            {
+                PersonId = person.PersonId,
+                Email = vm.Email,
+                OTP = otp,
+                GeneratedTime = DateTime.UtcNow,
+                ExpiryTime = DateTime.UtcNow.AddMinutes(10),
+                Purpose = "Account Activation"
+            };
+
+            db.EmailActivation.Add(emailActivation);
+            db.SaveChanges();
+
+            // Send the OTP to the user's email
+            hp.SendEmail(vm.Email, "Activate Your Account", $"Your OTP is: {otp}");
+
+            TempData["Info"] = "Registration successful. Please check your email to activate your account.";
+            return RedirectToAction("sign_in", "Account", new { email = vm.Email });
         }
 
-        // If validation fails, return the view with the validation messages
         return View(vm);
     }
+
 
 
     // GET: Account/UpdatePassword

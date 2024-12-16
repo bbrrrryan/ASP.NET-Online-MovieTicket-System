@@ -18,6 +18,7 @@ public class DB : DbContext
     public DbSet<Person> Persons { get; set; }
     public DbSet<Member> Members { get; set; }
     public DbSet<Admin> Admins { get; set; }
+    public DbSet<EmailActivation> EmailActivation { get; set; }
     public DbSet<Movie> Movies { get; set; }
     public DbSet<MovieCategory> MovieCategories { get; set; }
     public DbSet<ShowTime> ShowTimes { get; set; }
@@ -83,6 +84,7 @@ public class Person
 
     public string? Race { get; set; }
 
+    public bool IsActive { get; set; } = false;
 
 }
 
@@ -110,9 +112,34 @@ public class Admin : Person
     public string RoleDescription { get; set; }
 
     public string? AdminPhotoURL { get; set; }
-
-
 }
+
+public class EmailActivation
+{
+    [Key]
+    public int ActivationId { get; set; }
+
+    [ForeignKey("Person")]
+    public int PersonId { get; set; }
+
+    [MaxLength(100)]
+    public string Email { get; set; }
+
+    [MaxLength(6)]
+    public string OTP { get; set; }
+
+    public DateTime GeneratedTime { get; set; }
+
+    public DateTime ExpiryTime { get; set; }
+
+    public bool IsActivated { get; set; } = false;
+
+    [MaxLength(100)]
+    public string? Purpose { get; set; }
+
+    public Person Person { get; set; }
+}
+
 
 public class Movie
 {
