@@ -159,18 +159,17 @@
 	</script>
 
 	<script>
-		// Wait for DOM to load and create chart
 		document.addEventListener('DOMContentLoaded', function () {
 			// Fetch chart data from ViewBag
 			const purchasesData = @Html.Raw(Json.Serialize(ViewBag.PurchasesData));
+			const movieNames = @Html.Raw(Json.Serialize(ViewBag.MovieNames));
 
 			const ctx = document.getElementById('waveChart').getContext('2d');
 
-			// Create the wave chart
 			const waveChart = new Chart(ctx, {
 				type: 'line', // Choose line type to create a wave
 				data: {
-					labels: Array.from({ length: purchasesData.length }, (_, i) => 'Movie ' + (i + 1)), // Movie labels
+					labels: movieNames,  // Use the movie names as labels
 					datasets: [{
 						label: 'Number of Purchases',
 						data: purchasesData,
@@ -191,10 +190,9 @@
 					plugins: {
 						tooltip: {
 							callbacks: {
-								// Customize tooltip label
+								// Customize tooltip label to show movie name and number of purchases
 								label: function (tooltipItem) {
-									// Show the movie name (label) and the corresponding purchases
-									const movieLabel = tooltipItem.label; // Movie name (Movie 1, Movie 2, ...)
+									const movieLabel = tooltipItem.label; // Movie name (from the labels array)
 									const numOfPurchases = tooltipItem.raw; // Number of purchases
 									return `${movieLabel}: ${numOfPurchases} Purchases`;
 								}

@@ -56,6 +56,10 @@ public class AdminController : Controller
         var purchasesData = searched.Select(m => m.NumOfPurchase).ToList();
         ViewBag.PurchasesData = purchasesData;
 
+        // Get movie names
+        var movieNames = searched.Select(m => m.MovieName).ToList();
+        ViewBag.MovieNames = movieNames;
+
         var latestMovie = db.Movies
                             .Where(m => m.ReleaseDate >= DateOnly.FromDateTime(DateTime.Now))
                             .OrderBy(m => m.ReleaseDate)
@@ -101,6 +105,7 @@ public class AdminController : Controller
 
         return View("Movie/MovieManagement", viewModel);
     }
+
 
 
 
