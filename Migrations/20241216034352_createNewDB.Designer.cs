@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
-    [Migration("20241214154444_createNewDB")]
+    [Migration("20241216034352_createNewDB")]
     partial class createNewDB
     {
         /// <inheritdoc />
