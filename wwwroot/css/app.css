@@ -19,81 +19,106 @@ body{
     display: none;
 }
 
+/* Sidebar styles */
 .sidebar {
-    width: 200px;
-    background-color: #19191a;
-    color: #fff;
-    padding: 20px;
+    width: 60px; /* 缩小状态下的宽度，显示图标 */
+    background-color: #ffffff;
+    color: #333;
+    padding: 20px 10px; /* 调整 padding 适配小宽度 */
     display: flex;
     flex-direction: column;
     align-items: center;
     position: fixed;
-    left: 0; 
+    left: 0;
     top: 0;
     bottom: 0;
-    transition: transform 0.3s ease;
-    transform: translateX(-100%); 
+    transition: transform 0.3s ease, width 0.3s ease;
+    overflow: hidden; /* 防止文字溢出 */
 }
 
     .sidebar.active {
-        transform: translateX(0); 
+        width: 280px; /* 展开状态的宽度 */
+        align-items: flex-start;
+    }
+
+    .sidebar ul {
+        list-style: none;
+        padding: 0;
+        width: 100%;
+    }
+
+        .sidebar ul li {
+            margin: 15px 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+            .sidebar ul li a {
+                color: #333;
+                text-decoration: none;
+                font-size: 18px;
+                padding: 10px;
+                display: flex;
+                align-items: center;
+                border-radius: 5px;
+                transition: background-color 0.3s ease, color 0.3s ease;
+                width: 100%;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+                .sidebar ul li a i {
+                    font-size: 20px;
+                    color: #ccc;
+                    min-width: 40px; /* 确保图标区域对齐 */
+                    text-align: center;
+                }
+
+                .sidebar ul li a:hover i {
+                    color: #1e40af; /* 深蓝色 */
+                }
+
+                .sidebar ul li a span {
+                    opacity: 0;
+                    margin-left: 10px;
+                    transition: opacity 0.3s ease;
+                }
+
+    .sidebar.active ul li a span {
+        opacity: 1; /* 显示文字 */
+    }
+
+    .sidebar ul li a:hover {
+        background-color: #f0f0f0;
+    }
+
+    .sidebar ul li a.active i {
+        color: #1e40af; /* 设置图标变为深蓝色 */
     }
 
 
-.sidebar .logo {
-    font-size: 25px;
-    font-weight: 500;
-    margin-bottom: 20px;
-}
 
-.sidebar img{
-    width: 100%;
-    height: auto;
-    margin-bottom: 20px;
-}
 
-.sidebar ul {
-    list-style: none;
-    padding: 0;
-    width: 100%;
-}
-
-.sidebar ul li {
-    margin: 20px 0;
-    width: 100%;
-}
-
-.sidebar ul li a {
-    color: #fff;
-    text-decoration: none;
-    font-size: 18px;
-    padding: 10px;
-    display: flex;
-    align-items: center;
-    border-radius: 5px;
-    width: 100%;
-}
-
-.sidebar ul li a:hover {
-    background-color:#20201f; 
-}
-
-.sidebar ul li a i  {
-    margin-right: 10px;
-    font-size: 20px;
-}
-.sidebar ul li a:hover i {
-    color: #c70000; 
-}
-
+/* Navbar and content styles */
 .content {
-    margin-left: 50px;
-    padding: 20px;
+    margin-left: 120px; /* 缩小状态下的左边距 */
     transition: margin-left 0.3s ease;
 }
 
-.content.full-width {
-    margin-left: 250px;
+    .content.full-width {
+        margin-left: 350px; /* 展开状态下的左边距 */
+    }
+
+.navbar .menu-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    margin: 10px;
+    outline: none;
+    color: #333;
 }
 
 
@@ -334,6 +359,83 @@ table img {
         text-transform: uppercase;
     }
 
+}
 
+/*----------------------------------------------------------Search Bar-------------------------------------------------------------------------*/
+/* Style the search container to align the input and button */
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 400px; /* Set the maximum width of the search bar */
+    width: 100%;
+}
 
+/* Style the search input box */
+#name {
+    width: 100%;
+    padding: 10px 40px 10px 20px; /* Add padding to create space for the icon */
+    border: 2px solid #ccc;
+    border-radius: 50px; /* Create rounded corners for an oval shape */
+    font-size: 16px;
+    outline: none;
+}
+
+/* Style the search button */
+.search-button {
+    position: absolute;
+    right: 10px; /* Position the button on the right side */
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 10px;
+}
+
+    /* Style the icon inside the button */
+    .search-button i {
+        font-size: 18px;
+        color: #888; /* Icon color */
+    }
+
+    /* Add hover effect for the button */
+    .search-button:hover i {
+        color: #333; /* Darker color on hover */
+    }
+
+/* Optional: Add a border focus effect on the input */
+#name:focus {
+    border-color: #007bff;
+}
+
+/*---------------------------------------------------------------------container total-----------------------------------------------*/
+.stats-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.stat-card {
+    background-color: #f4f4f4;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    flex: 1;
+    margin: 0 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: scale(1.05);
+}
+
+.stat-card h3 {
+    font-size: 18px;
+    color: #333;
+}
+
+.stat-card p {
+    font-size: 24px;
+    font-weight: bold;
+    color: #007bff;
 }
