@@ -233,17 +233,8 @@ public class AdminController : Controller
 
         return View("ShowTimeAdd", vm);
     }
-=======
->>>>>>> azhabackup
 
-
-
-
-<<<<<<< HEAD
-    public IActionResult MovieManagement()
-=======
     public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
->>>>>>> azhabackup
     {
         ViewBag.Name = name = name?.Trim() ?? ""; // Sanitize the name input
 
