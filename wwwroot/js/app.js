@@ -41,12 +41,20 @@ $(document).ready(function () {
         $('.content').toggleClass('full-width');
         if ($('.sidebar').hasClass('active')) {
             $('.menu-toggle i').removeClass('fas fa-bars').addClass('fas fa-times');
-        }
-        else {
+        } else {
             $('.menu-toggle i').removeClass('fas fa-times').addClass('fas fa-bars');
         }
     });
+
+    // 点击菜单项时切换 active 类
+    $('.sidebar ul li a').on('click', function () {
+        $('.sidebar ul li a').removeClass('active'); // 移除其他菜单项的 active
+        $(this).addClass('active'); // 为当前点击的菜单项添加 active
+    });
 });
+
+
+
 
 //Hidden form
 // JavaScript to toggle the Add Category form
@@ -72,7 +80,7 @@ document.getElementById("cancelMovieFormButton").addEventListener("click", funct
 });
 
 // Preview image logic
-document.getElementById("Image").addEventListener("change", function (event) {
+document.getElementById("banner").addEventListener("change", function (event) {
     const input = event.target;
     const file = input.files[0];
     const preview = document.getElementById("previewImage");
