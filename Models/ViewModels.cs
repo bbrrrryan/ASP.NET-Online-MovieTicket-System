@@ -83,13 +83,13 @@ namespace Demo.Models
     public class HallInsertVM
     {
         [Required(ErrorMessage = "Hall Name is required")]
-        [StringLength(100, MinimumLength = 2, ErrorMessage = "Movie Name must be between 2 and 100 characters")]
+        [StringLength(100, MinimumLength = 2)]
         public string HallName { get; set; }  // Nullable property
 
         [Required(ErrorMessage = "Number of seats is required")]
         public int NumberOfSeats { get; set; }  // Nullable property
 
-        public IPagedList<Hall> Halls { get; set; } // Update to IPagedList
+        public IPagedList<Hall>? Halls { get; set; } // Update to IPagedList
     }
 
     public class HallUpdateVM
