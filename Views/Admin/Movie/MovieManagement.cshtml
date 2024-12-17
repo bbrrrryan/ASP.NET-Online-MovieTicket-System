@@ -31,14 +31,14 @@
 	<!-- Total Purchases -->
 	<div class="stat-card">
 		<h3>Total Purchases</h3>
-		<p>RM @Model.Movies?.Sum(m => m.NumOfPurchase)</p>
+		<p>@Model.Movies?.Sum(m => m.NumOfPurchase)</p>
 	</div>
 
 
 	<!-- Total Revenue -->
 	<div class="stat-card">
 		<h3>Total Revenue</h3>
-
+		<p>RM @string.Format("{0:F2}", ViewBag.TotalRevenue)</p>
 	</div>
 
 	<!-- Latest Movie -->
@@ -56,10 +56,25 @@
 
 </div>
 
-<!-- Wave Chart Container -->
-<div class="chart-container" style="margin-top: 20px;">
-	<canvas id="waveChart" width="400" height="200"></canvas>
+<!-- Chart Row Container -->
+<!-- Chart Row Container -->
+<div class="chart-row" style="display: flex; justify-content: space-between; gap: 20px; margin-top: 50px;">
+
+	<!-- Wave Chart Container -->
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
+		<canvas id="waveChart" width="400" height="200"></canvas>
+	</div>
+
+	<!-- Pie Chart Container -->
+	<div class="stat-card" style="flex: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Analytics</h3> <!-- Add Analysis Title -->
+		<canvas id="pieChart" width="400" height="400"></canvas>
+	</div>
+
 </div>
+
+
 
 
 
@@ -156,27 +171,25 @@
 			clearTimeout(timer);
 			timer = setTimeout(() => $(e.target.form).submit(), 500);
 		});
-	</script>
 
-	<script>
 		document.addEventListener('DOMContentLoaded', function () {
-			// Fetch chart data from ViewBag
+			// Fetch chart data for wave chart
 			const purchasesData = @Html.Raw(Json.Serialize(ViewBag.PurchasesData));
 			const movieNames = @Html.Raw(Json.Serialize(ViewBag.MovieNames));
 
-			const ctx = document.getElementById('waveChart').getContext('2d');
-
-			const waveChart = new Chart(ctx, {
-				type: 'line', // Choose line type to create a wave
+			// Wave Chart
+			const waveCtx = document.getElementById('waveChart').getContext('2d');
+			const waveChart = new Chart(waveCtx, {
+				type: 'line',
 				data: {
-					labels: movieNames,  // Use the movie names as labels
+					labels: movieNames,  // X-axis uses movie names
 					datasets: [{
 						label: 'Number of Purchases',
 						data: purchasesData,
 						fill: true,
 						borderColor: 'rgba(75, 192, 192, 1)',
 						backgroundColor: 'rgba(75, 192, 192, 0.2)',
-						tension: 0.4, // This creates the wave effect
+						tension: 0.4,
 						borderWidth: 2
 					}]
 				},
@@ -185,22 +198,26 @@
 					scales: {
 						y: {
 							beginAtZero: true
+						},
+						x: {
+							display: false // Hide the x-axis labels (movie names)
 						}
 					},
 					plugins: {
 						tooltip: {
 							callbacks: {
-								// Customize tooltip label to show movie name and number of purchases
 								label: function (tooltipItem) {
-									const movieLabel = tooltipItem.label; // Movie name (from the labels array)
-									const numOfPurchases = tooltipItem.raw; // Number of purchases
-									return `${movieLabel}: ${numOfPurchases} Purchases`;
+									const movieLabel = tooltipItem.label;
+									const numOfPurchases = tooltipItem.raw;
+									return `${movieLabel}: ${numOfPurchases} Purchases`;  // Display movie name in the tooltip
 								}
 							}
 						}
 					}
 				}
 			});
+
+
 		});
 	</script>
 }
