@@ -5,14 +5,16 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>@ViewBag.Title</title>
 	@RenderSection("Styles", required: false)
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
-	<link rel="stylesheet" href="/css/user.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+	<link rel="stylesheet" href="/css/user.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 
 <body>
     <header>
         <!-- Logo -->
-        <div class="logo">MyShowz</div>
+        <div class="logo">GSB</div>
         <!-- Navigation menu -->
         <nav>
             <ul>
@@ -24,9 +26,26 @@
         </nav>
         <!-- Search bar with user icon -->
         <div class="search-bar">
-            <input type="text" placeholder="Search">
-            <button>Search</button>
-            <a href="@Url.Action("sign_in", "Home")"><span class="user-icon">&#128100;</span></a>
+            <form data-ajax="true"
+                  data-ajax-update="#movieTableBody"
+                  data-ajax-loading="#loader"
+                  id="f">
+                <div class="search-container">
+                    @Html.TextBox("name", "",
+                             new { type = "search", id = "searchInput", autofocus = "", data_trim = "", placeholder = "Search movies..." })
+                    <button type="submit" class="search-button">
+                        <i class="fas fa-search" id="searchIcon"></i>
+                        <i class="fas fa-times" id="clearIcon" style="display: none;"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Container for the search and user icons -->
+            <div class="icon-container">
+                <a href="@Url.Action("sign_in", "Home")">
+                    <span class="user-icon"><i class="fas fa-user"></i></span>
+                </a>
+            </div>
         </div>
     </header>
 
@@ -35,77 +54,12 @@
         @RenderBody()
     </main>
 
-    <script src="/js/app.js" asp-append-version="true"></script>
+    <script src="/js/user.js" asp-append-version="true"></script>
     @RenderSection("foot", false)
 
     <footer>
         &copy; 2024 MyShowz. All rights reserved.
     </footer>
-    <script>
-        // Ensure the modal is hidden initially when the page loads
-        document.addEventListener("DOMContentLoaded", function() {
-            let currentIndex = 0;
-            const items = document.querySelectorAll('.carousel-item');
-            const totalItems = items.length;
-
-            // Show the current item
-            function showItem(index) {
-                items.forEach((item, i) => {
-                    item.style.display = (i === index) ? 'block' : 'none';
-                });
-            }
-
-            // Initialize the first item to be visible
-            showItem(currentIndex);
-
-            // Auto-slideshow: Change slide every 5 seconds (5000ms)
-            setInterval(function() {
-                currentIndex = (currentIndex + 1) % totalItems;  // Loop back to the first slide
-                showItem(currentIndex);
-            }, 5000);
-
-            // Navigate through the carousel using arrows (optional, for manual control)
-            document.querySelector('.arrow.left').addEventListener('click', function() {
-                currentIndex = (currentIndex === 0) ? totalItems - 1 : currentIndex - 1;
-                showItem(currentIndex);
-            });
-
-            document.querySelector('.arrow.right').addEventListener('click', function() {
-                currentIndex = (currentIndex === totalItems - 1) ? 0 : currentIndex + 1;
-                showItem(currentIndex);
-            });
-
-            // Modal handling - ensure the modal is initially hidden
-            const modal = document.getElementById('trailerModal');
-            modal.style.display = 'none'; // Hide modal on page load
-
-            document.querySelectorAll('.trailerButton').forEach(button => {
-                button.addEventListener('click', function (event) {
-                    event.preventDefault();
-
-                    var trailerUrl = this.getAttribute('data-trailer-url');
-
-                    // Set the trailer video source in the iframe
-                    document.getElementById('trailerIframe').src = trailerUrl;
-
-                    // Show the modal only after the button is clicked
-                    modal.style.display = 'flex';
-                });
-            });
-
-            document.querySelector('.close').addEventListener('click', function () {
-                modal.style.display = 'none';
-                document.getElementById('trailerIframe').src = ''; // Stop the video
-            });
-
-            // Prevent the modal from closing if clicked outside (optional behavior)
-            window.onclick = function (event) {
-                if (event.target == modal) {
-                    // Do nothing if the click is outside the modal content
-                }
-            };
-        });
-    </script>
 
 
 
