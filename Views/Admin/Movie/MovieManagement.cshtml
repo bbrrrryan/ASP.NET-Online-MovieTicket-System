@@ -63,13 +63,13 @@
 	<!-- Wave Chart Container -->
 	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
 		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
-		<canvas id="waveChart" width="400" height="200"></canvas>
+		<canvas id="waveChart" width="400" height="250"></canvas>
 	</div>
 
 	<!-- Pie Chart Container -->
 	<div class="stat-card" style="flex: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
 		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Analytics</h3> <!-- Add Analysis Title -->
-		<canvas id="pieChart" width="400" height="400"></canvas>
+		<canvas id="pieChart" width="200" height="100"></canvas>
 	</div>
 
 </div>
@@ -173,9 +173,9 @@
 		});
 
 		document.addEventListener('DOMContentLoaded', function () {
-			// Fetch chart data for wave chart
-			const purchasesData = @Html.Raw(Json.Serialize(ViewBag.PurchasesData));
 			const movieNames = @Html.Raw(Json.Serialize(ViewBag.MovieNames));
+			const purchasesData = @Html.Raw(Json.Serialize(ViewBag.PurchasesData));
+			const totalPurchases = @Html.Raw(Json.Serialize(ViewBag.TotalPurchases));
 
 			// Wave Chart
 			const waveCtx = document.getElementById('waveChart').getContext('2d');
@@ -209,7 +209,7 @@
 								label: function (tooltipItem) {
 									const movieLabel = tooltipItem.label;
 									const numOfPurchases = tooltipItem.raw;
-									return `${movieLabel}: ${numOfPurchases} Purchases`;  // Display movie name in the tooltip
+									return `${movieLabel}: ${numOfPurchases} Purchases`;
 								}
 							}
 						}
@@ -217,7 +217,41 @@
 				}
 			});
 
+			// Pie Chart 数据
+			const pieLabels = movieNames;
+			const pieData = purchasesData;
 
+			// Pie Chart 颜色
+			const pieColors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'];
+
+			// 获取 Canvas 上下文并创建 Pie Chart
+			const pieCtx = document.getElementById('pieChart').getContext('2d');
+			const pieChart = new Chart(pieCtx, {
+				type: 'pie',
+				data: {
+					labels: pieLabels,
+					datasets: [{
+						data: pieData,
+						backgroundColor: pieColors,
+						hoverOffset: 4
+					}]
+				},
+				options: {
+					responsive: true,
+					plugins: {
+						tooltip: {
+							callbacks: {
+								label: function (tooltipItem) {
+									const label = tooltipItem.label;
+									const value = tooltipItem.raw;
+									return `${label}: ${value}%`;
+								}
+							}
+						}
+					}
+				}
+			});
 		});
+
 	</script>
 }
