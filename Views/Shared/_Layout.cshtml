@@ -6,7 +6,8 @@
     <title>@ViewBag.Title</title>
     @RenderSection("Styles", required: false)
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/user.css" />
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
@@ -19,7 +20,7 @@
         <nav>
             <ul>
                 <li><a href="@Url.Action("Index", "Home")">Home</a></li>
-                <li><a href="@Url.Action("movies", "Home")">Movies</a></li>
+                <li><a href="@Url.Action("Movies", "Movie")">Movies</a></li>
                 <li><a href="@Url.Action("About", "Home")">About</a></li>
                 <li><a href="@Url.Action("contactus", "Home")">Contact</a></li>
             </ul>
@@ -53,7 +54,7 @@
     @RenderSection("foot", false)
 
     <footer>
-        &copy; 2024 MyShowz. All rights reserved.
+        &copy; 2024 GSB. All rights reserved.
     </footer>
 
 
