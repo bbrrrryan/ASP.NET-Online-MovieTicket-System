@@ -67,6 +67,10 @@ public class AdminController : Controller
                             .OrderBy(m => m.ReleaseDate)
                             .FirstOrDefault();
 
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
+
+
         ViewBag.LatestMovie = latestMovie;
 
         Func<Movie, object> fn = sort switch
