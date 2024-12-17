@@ -5,8 +5,9 @@
 
 <div class="content">
     <h1>Showtime Management</h1>
-
-    <button id="addShowTimeButton" class="btn btn-primary">Add ShowTime</button>
+    <form method="post" asp-action="ShowTimeAdd" style="display: inline;">
+        <button type="submit" class="btn btn-sm btn-warning">Add ShowTime</button>
+    </form>
     <!-- Search Form -->
     <form data-ajax="true"
           data-ajax-update="#target"
