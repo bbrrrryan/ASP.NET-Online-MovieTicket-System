@@ -20,11 +20,31 @@ public class AdminController : Controller
     }
 
     // GET: Home/Index
-    public IActionResult Index()
+    public IActionResult HallAvailability()
     {
-        var students = db.Students.ToList();
-        return View(students);
+        var currentTime = DateTime.Now;
+
+        // Query to find all halls in use at the current time
+        var hallsInUse = db.ShowTimes
+            .Where(s => currentTime >= s.ShowDate + s.ShowTimeSpan && currentTime <= s.ShowDate + s.ShowTimeSpan.Add(new TimeSpan(0, s.Movie.Duration, 0)))  // Assuming a Movie.Duration field
+            .Select(s => s.HallId)
+            .Distinct()
+            .ToList();
+
+        // Query all halls and mark them as available or not
+        var allHalls = db.Halls
+            .Select(h => new HallAvailabilityVM
+            {
+                HallId = h.HallId,
+                Name = h.Name,
+                IsAvailable = !hallsInUse.Contains(h.HallId)
+            })
+            .ToList();
+
+        return View(allHalls);
     }
+
+
 
     // GET: Home/Detail
     public IActionResult Detail(string? id)
@@ -627,7 +647,7 @@ public class AdminController : Controller
         {
             MovieId = movie.MovieId,
             MovieName = movie.MovieName,
-            Duration = movie.Duration,
+            //Duration = movie.Duration,
             Description = movie.Description,
             Price = movie.Price,
             Trailer = movie.Trailer,
@@ -662,7 +682,7 @@ public class AdminController : Controller
         {
             // 更新电影信息
             movie.MovieName = vm.MovieName;
-            movie.Duration = vm.Duration;
+            //movie.Duration = vm.Duration;
             movie.Description = vm.Description;
             movie.Price = vm.Price;
             movie.Trailer = vm.Trailer;
