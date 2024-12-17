@@ -118,6 +118,14 @@ public class AdminController : Controller
         // If ModelState is invalid, reload the halls for the view
         var halls = db.Halls.OrderBy(h => h.HallId).ToPagedList(1, 10); // Default to page 1
         vm.Halls = halls;
+        if (!ModelState.IsValid)
+        {
+            foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+            {
+                Console.WriteLine(error.ErrorMessage); // Log errors to console
+            }
+            TempData["Info"] = "Hall add error. Please check input values.";
+        }
         return View("Hall/HallManagement", vm);
     }
 
