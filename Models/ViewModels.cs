@@ -74,6 +74,7 @@ public class UpdateProfileVM
     public IFormFile? Photo { get; set; }
 }
 
+
 public class ResetPasswordVM
 {
     [StringLength(100)]

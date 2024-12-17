@@ -316,11 +316,9 @@ public class AccountController : Controller
         if (ModelState.IsValid)
         {
             // Generate random password
-            // TODO
             string password = hp.RandomPassword();
 
             // Update user (admin or member) record
-            // TODO
             u!.Password = hp.HashPassword(password);
             db.SaveChanges();
             // TODO: Send reset password email

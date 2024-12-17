@@ -15,18 +15,26 @@
         <div class="form-group">
             <label>Profile Photo</label>
             <div class="profile-photo-preview">
+                <!-- Make sure the img tag is always present -->
+                <img id="photoPreview" alt="Profile Photo" style="display: none;" onclick="document.getElementById('photoInput').click();" />
                 @if (!string.IsNullOrEmpty(Model.PhotoURL))
                 {
-                    <img src="@Url.Content("~/" + Model.PhotoURL)" id="photoPreview" alt="Profile Photo" onclick="document.getElementById('photoInput').click();" />
+                    <script>
+                        document.getElementById('photoPreview').src = '@Url.Content("~/" + Model.PhotoURL)';
+                        document.getElementById('photoPreview').style.display = 'block';
+                    </script>
                 }
                 else
                 {
-                    <div class="placeholder-photo" id="photoPreviewPlaceholder" onclick="document.getElementById('photoInput').click();">@Model.Name.Substring(0, 1)</div>
+                    <div class="placeholder-photo" id="photoPreviewPlaceholder" onclick="document.getElementById('photoInput').click();">
+                        @Model.Name.Substring(0, 1)
+                    </div>
                 }
             </div>
             <!-- Hidden file input -->
             <input type="file" asp-for="Photo" accept="image/*" id="photoInput" style="display: none;" onchange="previewPhoto(event)" />
         </div>
+
         <div class="form-group">
             <label asp-for="Name"></label>
             <input asp-for="Name" autofocus />
@@ -196,16 +204,40 @@
         }
     });
 
-        function previewPhoto(event) {
-        const file = event.target.files[0];
+            // Handle the preview of the selected photo
+    function previewPhoto(event) {
+        const file = event.target.files[0]; // Get the first selected file
         if (file) {
             const reader = new FileReader();
+
+            // When the file is successfully read
             reader.onload = function (e) {
                 const previewImage = document.getElementById('photoPreview');
-                previewImage.src = e.target.result; // Update the preview image source
-                document.getElementById('photoPreviewPlaceholder').style.display = 'none'; // Hide the placeholder if there's an image
+                const placeholder = document.getElementById('photoPreviewPlaceholder');
+
+                // Update the image preview source
+                previewImage.src = e.target.result;
+                previewImage.style.display = 'block'; // Show the image preview
+                placeholder.style.display = 'none'; // Hide the placeholder
             };
-            reader.readAsDataURL(file); // Read the file as a data URL
+
+            // Read the file as DataURL and trigger the preview update
+            reader.readAsDataURL(file);
+        } else {
+            // If no file is selected, reset the preview to the placeholder
+            document.getElementById('photoPreview').style.display = 'none';
+            document.getElementById('photoPreviewPlaceholder').style.display = 'block';
         }
     }
+
+    // Ensure the photo preview is set correctly when the page loads (in case there's already a photo URL)
+    window.onload = function() {
+        const photoInput = document.getElementById('photoInput');
+        const file = photoInput.files[0];
+
+        if (file) {
+            previewPhoto({ target: { files: [file] } });
+        }
+    };
+
 </script>
