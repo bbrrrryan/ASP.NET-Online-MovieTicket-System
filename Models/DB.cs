@@ -138,8 +138,6 @@ public class Movie
     public MovieCategory MovieCategory { get; set; }
 
     public ICollection<ShowTime> ShowTimes { get; set; }
-
-
 }
 
 public class MovieCategory
