@@ -26,39 +26,49 @@ public class AccountController : Controller
     }
 
     // POST: Account/Login
-[HttpPost]
-public IActionResult Login(LoginVM vm, string? returnURL)
-{
+    [HttpPost]
+    public IActionResult Login(LoginVM vm, string? returnURL)
+    {
         ViewBag.HideLayout = true;
+
         // (1) Get user (admin or member) record based on email
         var u = db.Persons.FirstOrDefault(p => p.Email == vm.Email);
 
-    // (2) Custom validation -> verify password
-    if (u == null || !hp.VerifyPassword(u.Password, vm.Password))
-    {
-        ModelState.AddModelError("", "Login credentials not matched.");
-    }
-
-    if (ModelState.IsValid)
-    {
-        TempData["Info"] = "Login successfully.";
-
-        // (3) Sign in
-        hp.SignIn(u!.Email, u.Role, vm.RememberMe);
-
-        // (4) Handle return URL
-        if (String.IsNullOrEmpty(returnURL))
+        // (2) Check if user exists and is active
+        if (u == null)
         {
-            return RedirectToAction("Index", "Home");
+            ModelState.AddModelError("", "Login credentials not matched.");
         }
-        else
+        else if (!u.IsActive) // Check if the user's account is inactive
         {
-            return Redirect(returnURL); // Redirect to the given return URL.
+            ModelState.AddModelError("", "Your account is not activated. Please activate your email to continue.");
         }
-    }
+        else if (!hp.VerifyPassword(u.Password, vm.Password)) // Verify password
+        {
+            ModelState.AddModelError("", "Login credentials not matched.");
+        }
 
-    return View(vm);
-}
+        // (3) If all validations pass
+        if (ModelState.IsValid)
+        {
+            TempData["Info"] = "Login successfully.";
+
+            // (4) Sign in
+            hp.SignIn(u.Email, u.Role, vm.RememberMe);
+
+            // (5) Handle return URL
+            if (String.IsNullOrEmpty(returnURL))
+            {
+                return RedirectToAction("Index", "Home");
+            }
+            else
+            {
+                return Redirect(returnURL); // Redirect to the given return URL.
+            }
+        }
+
+        return View(vm);
+    }
 
 
 
@@ -68,7 +78,6 @@ public IActionResult Login(LoginVM vm, string? returnURL)
         TempData["Info"] = "Logout successfully.";
 
         // Sign out
-        // TODO
         hp.SignOut();
 
         return RedirectToAction("Index", "Home");
@@ -106,38 +115,53 @@ public IActionResult Login(LoginVM vm, string? returnURL)
 
         if (ModelState.IsValid)
         {
+            // Get the last MemberId or start from 1 if no members exist
+            int lastMemberId = db.Members.Any() ? db.Members.Max(m => m.MemberId) : 0;
+            int newMemberId = lastMemberId + 1;
             // Hash the password
             string hashedPassword = hp.HashPassword(vm.Password);
 
             // Create a new user record
-            var person = new Person
+            var member = new Member
             {
+                MemberId = newMemberId,
                 Name = vm.Name,
                 Email = vm.Email,
                 Password = hashedPassword,
-                Role = "Member"
+                Role = "Member",
+                MembershipType = "Standard",
             };
 
-            db.Persons.Add(person);
+            db.Members.Add(member);
             db.SaveChanges();
 
             // Generate OTP for email activation
             string otp = new Random().Next(100000, 999999).ToString();
             var emailActivation = new EmailActivation
             {
-                PersonId = person.PersonId,
+                PersonId = member.PersonId,
                 Email = vm.Email,
                 OTP = otp,
-                GeneratedTime = DateTime.UtcNow,
-                ExpiryTime = DateTime.UtcNow.AddMinutes(10),
+                GeneratedTime = DateTime.Now,
+                ExpiryTime = DateTime.Now.AddMinutes(10),
                 Purpose = "Account Activation"
             };
 
             db.EmailActivation.Add(emailActivation);
             db.SaveChanges();
 
-            // Send the OTP to the user's email
-            hp.SendEmail(vm.Email, "Activate Your Account", $"Your OTP is: {otp}");
+            // Generate a fallback activation link with the email as a query parameter
+            string activationLink = Url.Action("sign_in", "Account", new { email = vm.Email }, Request.Scheme);
+
+            // Send the email with OTP and fallback link
+            string emailBody = $@"
+            <p>Hello {vm.Name},</p>
+            <p>Here is your OTP for email activation: <strong>{otp}</strong></p>
+            <p>If you were redirected or navigated away, click the link below to return to the activation page:</p>
+            <p><a href='{activationLink}'>{activationLink}</a></p>
+            <p>This OTP will expire in 10 minutes.</p>";
+
+            hp.SendEmail(vm.Email, "Activate Your Account", emailBody);
 
             TempData["Info"] = "Registration successful. Please check your email to activate your account.";
             return RedirectToAction("sign_in", "Account", new { email = vm.Email });
@@ -313,7 +337,7 @@ public IActionResult Login(LoginVM vm, string? returnURL)
     {
         // Retrieve user record based on their email from the Identity
         var user = db.Persons.FirstOrDefault(p => p.Email == User.Identity!.Name);
-        if (user == null) return RedirectToAction("Index", "Home"); // Handle invalid user
+        if (user == null) return RedirectToAction("Index", "Home");
 
         // Prepare the ViewModel
         var vm = new UpdateProfileVM
