@@ -1,13 +1,13 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>@ViewBag.Title</title>
-	@RenderSection("Styles", required: false)
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    @RenderSection("Styles", required: false)
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-	<link rel="stylesheet" href="/css/user.css" />
+    <link rel="stylesheet" href="/css/user.css" />
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 
@@ -26,29 +26,24 @@
         </nav>
         <!-- Search bar with user icon -->
         <div class="search-bar">
-            <form data-ajax="true"
-                  data-ajax-update="#movieTableBody"
-                  data-ajax-loading="#loader"
-                  id="f">
+            <form id="searchForm">
                 <div class="search-container">
                     @Html.TextBox("name", "",
-                             new { type = "search", id = "searchInput", autofocus = "", data_trim = "", placeholder = "Search movies..." })
+                             new { type = "search", id = "searchInput", placeholder = "Search movies..." })
                     <button type="submit" class="search-button">
                         <i class="fas fa-search" id="searchIcon"></i>
                         <i class="fas fa-times" id="clearIcon" style="display: none;"></i>
                     </button>
                 </div>
             </form>
-
-            <!-- Container for the search and user icons -->
-            <div class="icon-container">
-                <a href="@Url.Action("sign_in", "Home")">
-                    <span class="user-icon"><i class="fas fa-user"></i></span>
-                </a>
-            </div>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="icon-container">
+            <a href="@Url.Action("sign_in", "Home")">
+                <span class="user-icon"><i class="fas fa-user"></i></span>
+            </a>
         </div>
     </header>
-
 
     <main>
         @RenderBody()
@@ -60,7 +55,6 @@
     <footer>
         &copy; 2024 MyShowz. All rights reserved.
     </footer>
-
 
 
 </body>
