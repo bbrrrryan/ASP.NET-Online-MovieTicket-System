@@ -44,7 +44,7 @@
                     <img src="~/poster/@movie.MoviePoster" alt="Movie Poster">
                     <div class="movie-info">
                         <!-- Info Icon -->
-                        <a href="" class="info-icon" aria-label="More Info">
+                        <a href="@Url.Action("MovieInfo", "Movie", new { id = movie.MovieId })" class="info-icon" aria-label="More Info">
                             <i class="fas fa-info-circle"></i>
                         </a>
                         <!-- Movie Details -->
@@ -61,7 +61,7 @@
                                 </li>
                             </ul>
                             <!-- Buy Now Button -->
-                            <button class="buy-now">BUY NOW</button>
+                            <a href="" class="buy-now"><i class="fas fa-ticket-alt"></i> Buy Now</a>
                         </div>
                     </div>
                 </div>
