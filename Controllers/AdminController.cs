@@ -53,12 +53,17 @@ public class AdminController : Controller
                                 .Where(m => m.MovieName.Contains(name));
 
         // Add chart data: Get NumOfPurchase for the movies
-        var purchasesData = searched.Select(m => m.NumOfPurchase).ToList();
-        ViewBag.PurchasesData = purchasesData;
+        ViewBag.PurchasesData = searched.Select(m => m.NumOfPurchase).ToList();
+
+        // Get movie IDs
+        ViewBag.MovieIds = searched.Select(m => m.MovieId).ToList();
 
         // Get movie names
-        var movieNames = searched.Select(m => m.MovieName).ToList();
-        ViewBag.MovieNames = movieNames;
+        ViewBag.MovieNames = searched.Select(m => m.MovieName).ToList();
+
+        // Set data for Pie Chart
+        ViewBag.TotalRevenue = searched.Sum(m => m.Price * m.NumOfPurchase);
+
 
         var latestMovie = db.Movies
                             .Where(m => m.ReleaseDate >= DateOnly.FromDateTime(DateTime.Now))
