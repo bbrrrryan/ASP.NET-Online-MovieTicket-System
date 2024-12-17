@@ -39,29 +39,17 @@ public class HomeController : Controller
         return View(model);
     }
 
-
-    // GET: Home/Detail
-    public IActionResult Detail(string? id)
+    [HttpGet]
+    public IActionResult SearchMovies(string? name)
     {
-        var m = db.Students.Find(id);
+        // Your logic to fetch the search results based on the query
+        var results = db.Movies
+                        .Where(m => m.MovieName.Contains(name))
+                        .ToList();
 
-        if (m == null)
-        {
-            return RedirectToAction("Index");
-        }
-
-        return View(m);
+        return Json(results); // Partial view to return the results
     }
 
-    // GET: Home/Detail
-    public IActionResult movies()
-    {
-        var m = db.Students;
-
-
-
-        return View(m);
-    }
 
     // GET: Home/Detail
     public IActionResult about()
