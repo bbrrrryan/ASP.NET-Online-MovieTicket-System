@@ -40,9 +40,25 @@
                 <td>@hall.HallId</td>
                 <td>@hall.Name</td>
                 <td>@hall.NumberOfSeats</td>
+                <td>
+                    <!-- Edit Button -->
+                    <form method="get" asp-action="HallUpdate" style="display: inline;">
+                        <input type="hidden" name="id" value="@hall.HallId" />
+                        <button type="submit" class="btn btn-sm btn-warning">Edit</button>
+                    </form>
+
+                    <!-- Delete Button -->
+                    <form asp-action="HallDelete" method="post"
+                          style="display: inline;"
+                          onsubmit="return confirm('Are you sure you want to delete this hall?');">
+                        <input type="hidden" name="id" value="@hall.HallId" />
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
             </tr>
         }
     </tbody>
+
 </table>
 
 @{
