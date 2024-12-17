@@ -118,6 +118,7 @@ public class AccountController : Controller
             // Get the last MemberId or start from 1 if no members exist
             int lastMemberId = db.Members.Any() ? db.Members.Max(m => m.MemberId) : 0;
             int newMemberId = lastMemberId + 1;
+
             // Hash the password
             string hashedPassword = hp.HashPassword(vm.Password);
 
@@ -150,27 +151,25 @@ public class AccountController : Controller
             db.EmailActivation.Add(emailActivation);
             db.SaveChanges();
 
-            // Generate a fallback activation link with the email as a query parameter
-            string activationLink = Url.Action("sign_in", "Account", new { email = vm.Email }, Request.Scheme);
+            // Generate the activation link for the ActivateEmail action
+            string activationLink = Url.Action("ActivateEmail", "Account", new { email = vm.Email }, Request.Scheme);
 
-            // Send the email with OTP and fallback link
+            // Send the email with OTP and activation link
             string emailBody = $@"
-            <p>Hello {vm.Name},</p>
-            <p>Here is your OTP for email activation: <strong>{otp}</strong></p>
-            <p>If you were redirected or navigated away, click the link below to return to the activation page:</p>
-            <p><a href='{activationLink}'>{activationLink}</a></p>
-            <p>This OTP will expire in 10 minutes.</p>";
+        <p>Hello {vm.Name},</p>
+        <p>Here is your OTP for email activation: <strong>{otp}</strong></p>
+        <p>If you were redirected or navigated away, click the link below to return to the activation page:</p>
+        <p><a href='{activationLink}'>{activationLink}</a></p>
+        <p>This OTP will expire in 10 minutes.</p>";
 
             hp.SendEmail(vm.Email, "Activate Your Account", emailBody);
 
             TempData["Info"] = "Registration successful. Please check your email to activate your account.";
-            return RedirectToAction("sign_in", "Account", new { email = vm.Email });
+            return RedirectToAction("ActivateEmail", "Account", new { email = vm.Email });
         }
 
         return View(vm);
     }
-
-
 
     // GET: Account/UpdatePassword
     [Authorize]
@@ -353,6 +352,59 @@ public class AccountController : Controller
 
         // Pass the ViewModel to the view
         return View(vm);
+    }
+
+    // GET: Account/ActivateEmail
+    public IActionResult ActivateEmail(string email)
+    {
+        if (string.IsNullOrEmpty(email))
+        {
+            TempData["Error"] = "Invalid activation request.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Retrieve the email activation record for the provided email
+        var emailActivation = db.EmailActivation
+            .FirstOrDefault(e => e.Email == email && e.ExpiryTime > DateTime.Now);
+
+        if (emailActivation == null)
+        {
+            TempData["Error"] = "Activation link expired or invalid.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Render a view that allows the user to input the OTP for verification
+        var vm = new VerifyEmailVM { Email = email };
+        return View(vm);
+    }
+
+    // POST: Account/VerifyEmail
+    [HttpPost]
+    public IActionResult VerifyEmail(VerifyEmailVM vm)
+    {
+        // Retrieve the email activation record for the provided email
+        var emailActivation = db.EmailActivation
+            .FirstOrDefault(e => e.Email == vm.Email && e.OTP == vm.OTP && e.ExpiryTime > DateTime.Now);
+
+        if (emailActivation == null)
+        {
+            ModelState.AddModelError("OTP", "Invalid or expired OTP.");
+            return View(vm);  
+        }
+
+        // OTP is valid, now activate the user's account
+        var person = db.Persons.FirstOrDefault(p => p.Email == vm.Email);
+        if (person != null)
+        {
+            person.IsActive = true;
+            db.SaveChanges();
+        }
+
+        emailActivation.IsActivated = true;  // Mark the OTP as used
+        db.SaveChanges();
+
+        TempData["Success"] = "Your account has been activated successfully.";
+        return RedirectToAction("Login", "Account"); // Redirect to login page
     }
 
 

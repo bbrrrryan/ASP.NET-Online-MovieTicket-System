@@ -74,6 +74,11 @@ public class UpdateProfileVM
     public IFormFile? Photo { get; set; }
 }
 
+public class VerifyEmailVM
+{
+    public string Email { get; set; }
+    public string OTP { get; set; }
+}
 
 public class ResetPasswordVM
 {
