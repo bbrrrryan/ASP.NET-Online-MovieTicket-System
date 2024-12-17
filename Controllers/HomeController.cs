@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
@@ -15,25 +16,24 @@ public class HomeController : Controller
     // GET: Home/Index
     public IActionResult Index()
     {
-        // Get the "Recent" and "Popular" category IDs in a single query
-        var categoryIds = db.MovieCategories
-            .Where(c => c.Name == "Recent" || c.Name == "Popular")
-            .ToDictionary(c => c.Name, c => c.MovieCategoryId);
+        var currentDate = DateTime.Now;
+        var currentDateOnly = DateOnly.FromDateTime(currentDate);
+        //Recent movie
+        var rMovies = db.Movies
+                     .Where(m => m.ReleaseDate >= currentDateOnly.AddDays(-30) && m.ReleaseDate <= currentDateOnly.AddDays(30))
+                     .Include(m => m.MovieCategory)
+                     .OrderBy(m => m.ReleaseDate)
+                     .ToList();
+        var pMovies = db.Movies
+                     .Include(m => m.MovieCategory)
+                     .OrderByDescending(m => m.NumOfPurchase)
+                     .Take(10)
+                     .ToList();
 
-        // Fetch movies for both categories in one go and group by category
-        var recentMovies = db.Movies
-            .Where(m => m.MovieCategoryId == categoryIds["Recent"])
-            .ToList();
-
-        var popularMovies = db.Movies
-            .Where(m => m.MovieCategoryId == categoryIds["Popular"])
-            .ToList();
-
-        // Pass both lists to the view in a single object
         var model = new
         {
-            RecentMovies = recentMovies,
-            PopularMovies = popularMovies
+            RMovies = rMovies,
+            PMovies = pMovies
         };
 
         return View(model);
