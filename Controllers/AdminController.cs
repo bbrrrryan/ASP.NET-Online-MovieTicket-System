@@ -55,9 +55,6 @@ public class AdminController : Controller
         // Add chart data: Get NumOfPurchase for the movies
         ViewBag.PurchasesData = searched.Select(m => m.NumOfPurchase).ToList();
 
-        // Get movie IDs
-        ViewBag.MovieIds = searched.Select(m => m.MovieId).ToList();
-
         // Get movie names
         ViewBag.MovieNames = searched.Select(m => m.MovieName).ToList();
 
