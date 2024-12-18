@@ -35,23 +35,42 @@ $(document).on('click', '[data-post]', function (e) {
 // ============================================================================
 // Nav Bar / Slide Bar Function
 // ============================================================================
+
 $(document).ready(function () {
+    // 菜单按钮功能
     $('.menu-toggle').on('click', function () {
-        $('.sidebar').toggleClass('active');
-        $('.content').toggleClass('full-width');
+        $('.sidebar').toggleClass('active');  // 切换侧边栏的 active 类
+        $('.content').toggleClass('full-width');  // 切换页面内容宽度（如果需要）
+
+        // 更改菜单按钮图标
         if ($('.sidebar').hasClass('active')) {
-            $('.menu-toggle i').removeClass('fas fa-bars').addClass('fas fa-times');
+            $('.menu-toggle i').removeClass('fas fa-bars').addClass('fas fa-times');  // 菜单展开时，显示 'x' 图标
         } else {
-            $('.menu-toggle i').removeClass('fas fa-times').addClass('fas fa-bars');
+            $('.menu-toggle i').removeClass('fas fa-times').addClass('fas fa-bars');  // 菜单收起时，显示 'hamburger' 图标
+        }
+    });
+
+    // 页面加载时，确保正确的菜单项是激活的
+    var currentPath = window.location.pathname;
+    $('.sidebar ul li a').each(function () {
+        var linkPath = $(this).attr('href');
+
+        if (currentPath === linkPath) {
+            $(this).addClass('active');
+        } else {
+            $(this).removeClass('active');
         }
     });
 
     // 点击菜单项时切换 active 类
     $('.sidebar ul li a').on('click', function () {
-        $('.sidebar ul li a').removeClass('active'); // 移除其他菜单项的 active
-        $(this).addClass('active'); // 为当前点击的菜单项添加 active
+        $('.sidebar ul li a').removeClass('active');
+        $(this).addClass('active');
     });
 });
+
+
+
 
 
 
