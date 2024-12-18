@@ -8,18 +8,7 @@
 	Layout = "_AdminLayout";
 }
 
-	<form data-ajax="true"
-		  data-ajax-update="#movieTableBody"
-		  data-ajax-loading="#loader"
-		  id="f">
-		<div class="search-container">
-			@Html.TextBox("name", "",
-						new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
-			<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
-		</div>
-	</form>
-
-	<br />
+	<br>
 
 <div class="stats-container">
 	<!-- Total Movies -->
@@ -155,9 +144,35 @@
 		</form>
 	</div>
 
-		<div id="movieTableBody">
-				<partial name="Movie/_MoviesTablePartial">
+	<div class="chart-row" style="display: flex; justify-content: space-between; gap: 20px; margin-top: 50px;">
+
+		<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+			<div id="movieTableBody">
+					<partial name="Movie/_MoviesTablePartial">
+			</div>
 		</div>
+
+		<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+			<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Top 5 Selling Movies</h3>
+			<ul style="list-style: none; padding: 0; width: 100%;">
+				@foreach (var movie in ViewBag.TopMovies)
+				{
+					<li style="display: flex; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 10px;">
+						<!-- Movie Banner -->
+						<img src="/banner/@movie.MovieBanner" style="width: 150px; height: 150px; object-fit: cover; margin-right: 15px;">
+
+						<!-- Movie Details -->
+						<div style="flex: 1;">
+							<h4 style="margin: 0;">@movie.MovieName</h4>
+							<p style="margin: 5px 0; font-weight: bold;">Price: RM @string.Format("{0:F2}", movie.Price)</p>
+							<p style="margin: 0;">@movie.NumOfPurchase Purchase(s)</p>
+						</div>
+					</li>
+				}
+			</ul>
+		</div>
+
+	</div>
 
 
 

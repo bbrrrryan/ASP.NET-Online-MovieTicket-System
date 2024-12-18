@@ -3,14 +3,23 @@
 @model MovieInsertVM
 
 @{
-    string[] fields = ["Id", "Name", "Duration", "Price", "Category", "Description", "Trailer","Num Of Purchase","Release Date"];
+    string[] fields = ["Id", "Name", "Duration", "Price", "Category", "Description","Num Of Purchase","Release Date"];
 }
 
 @Html.Hidden("sort", "", new { form = "f" })
 @Html.Hidden("dir", "", new { form = "f" })
 
-
 <table>
+    <form data-ajax="true"
+          data-ajax-update="#movieTableBody"
+          data-ajax-loading="#loader"
+          id="f">
+        <div class="search-container">
+            @Html.TextBox("name", "",
+                     new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
+            <button type="submit" class="search-button"><i class="fas fa-search"></i></button>
+        </div>
+    </form>
     <thead>
         <tr>
             @foreach (var f in fields)
@@ -33,9 +42,6 @@
                 </th>
             }
 
-
-            <th>Banner</th>
-            <th>Poster</th>
             <th>Action</th>
         </tr>
     </thead>
@@ -53,40 +59,20 @@
                     <td>@movie.Price.ToString("C")</td>
                     <td>@movie.MovieCategory?.Name </td>
                     <td>@movie.Description</td>
-                    <td>@(string.IsNullOrWhiteSpace(movie.Trailer) ? "N/A" : $"<a href='{movie.Trailer}' target='_blank'>View Trailer</a>")</td>
                     <td>@movie.NumOfPurchase</td>
                     <td>@movie.ReleaseDate</td>
-                    <td>
-                        @if (!string.IsNullOrWhiteSpace(movie.MovieBanner))
-                        {
-                            <img src="/banner/@movie.MovieBanner">
-                        }
-                        else
-                        {
-                            <span>No Image</span>
-                        }
-                    </td>
-                    <td>
-                        @if (!string.IsNullOrWhiteSpace(movie.MoviePoster))
-                        {
-                            <img src="/poster/@movie.MoviePoster">
-                        }
-                        else
-                        {
-                            <span>No Image</span>
-                        }
-                    </td>
+
                     <td>
                         <!-- Edit Button using POST -->
                         <form asp-action="MovieUpdate" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to edit this movie?');">
                             <input type="hidden" name="id" value="@movie.MovieId" />
-                            <button type="submit" class="btn btn-warning">Edit</button>
+							<button type="submit" id="EditButton" class="btn btn-primary">Edit</button>
                         </form>
 
                         <!-- Delete Button using POST -->
                         <form asp-action="MovieDelete" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this movie?');">
                             <input type="hidden" name="id" value="@movie.MovieId" />
-                            <button type="submit" class="btn btn-danger">Delete</button>
+							<button type="submit" id="DeleteButton" class="btn btn-primary">Delete</button>
                         </form>
                     </td>
                 </tr>

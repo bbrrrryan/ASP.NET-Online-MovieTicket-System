@@ -61,6 +61,21 @@ public class AdminController : Controller
         // Set data for Pie Chart
         ViewBag.TotalRevenue = searched.Sum(m => m.Price * m.NumOfPurchase);
 
+        // Get Top 5 movies based on NumOfPurchase
+        ViewBag.TopMovies = searched
+            .OrderByDescending(m => m.NumOfPurchase)
+            .Take(5)
+            .Select(m => new
+            {
+                m.MovieName,
+                m.NumOfPurchase,
+                m.MovieBanner, // 添加 MovieBanner 属性
+                m.Price        // 添加 Price 属性
+            })
+            .ToList();
+
+
+
 
         var latestMovie = db.Movies
                             .Where(m => m.ReleaseDate >= DateOnly.FromDateTime(DateTime.Now))
