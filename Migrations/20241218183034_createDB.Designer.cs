@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
-    [Migration("20241213112814_updateDB-v8")]
-    partial class updateDBv8
+    [Migration("20241218183034_createDB")]
+    partial class createDB
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -56,15 +56,15 @@ namespace Demo.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Duration")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("Image")
+                    b.Property<string>("MovieBanner")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -77,9 +77,20 @@ namespace Demo.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("MoviePoster")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("NumOfPurchase")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(6, 2)
                         .HasColumnType("decimal(6,2)");
+
+                    b.Property<DateOnly>("ReleaseDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("Trailer")
                         .IsRequired()
@@ -185,22 +196,6 @@ namespace Demo.Migrations
                     b.HasDiscriminator().HasValue("Person");
 
                     b.UseTphMappingStrategy();
-                });
-
-            modelBuilder.Entity("Demo.Models.Program", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasMaxLength(3)
-                        .HasColumnType("nvarchar(3)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Programs");
                 });
 
             modelBuilder.Entity("Demo.Models.ShowTime", b =>
@@ -310,33 +305,6 @@ namespace Demo.Migrations
                     b.HasIndex("TicketId");
 
                     b.ToTable("SnackOrders");
-                });
-
-            modelBuilder.Entity("Demo.Models.Student", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<string>("Gender")
-                        .IsRequired()
-                        .HasMaxLength(1)
-                        .HasColumnType("nvarchar(1)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("ProgramId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(3)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProgramId");
-
-                    b.ToTable("Students");
                 });
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
@@ -481,17 +449,6 @@ namespace Demo.Migrations
                     b.Navigation("Ticket");
                 });
 
-            modelBuilder.Entity("Demo.Models.Student", b =>
-                {
-                    b.HasOne("Demo.Models.Program", "Program")
-                        .WithMany("Students")
-                        .HasForeignKey("ProgramId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Program");
-                });
-
             modelBuilder.Entity("Demo.Models.Ticket", b =>
                 {
                     b.HasOne("Demo.Models.Person", "Person")
@@ -519,11 +476,6 @@ namespace Demo.Migrations
             modelBuilder.Entity("Demo.Models.Movie", b =>
                 {
                     b.Navigation("ShowTimes");
-                });
-
-            modelBuilder.Entity("Demo.Models.Program", b =>
-                {
-                    b.Navigation("Students");
                 });
 
             modelBuilder.Entity("Demo.Models.Snack", b =>
