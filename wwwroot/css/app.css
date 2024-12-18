@@ -448,18 +448,19 @@ table img {
 #addCategoryButton {
     margin: 20px 0;
     margin: 20px 0;
-    background: #4c4b4b; /* Dark grey */
+    background: #0056b3; /* Dark grey */
     border-radius: 5px;
     padding: 10px;
     color: white;
     border: none;
     cursor: pointer;
     transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+    width: 130px;
 }
 
     /* Hover effect for the Add Movie button */
     #addCategoryButton:hover {
-        background: #2c2b2b; /* Darker grey on hover */
+        background: #1e40af; /* Darker grey on hover */
         transform: scale(1.05); /* Slight zoom effect */
     }
 
@@ -470,7 +471,7 @@ table img {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.6); /* Grey background with transparency */
+    background-color: rgba(0, 0, 0, 0.6m); /* Grey background with transparency */
     z-index: 999; /* Ensure it appears above other elements */
     display: none; /* Initially hidden */
 }
@@ -510,15 +511,15 @@ table img {
 
     /* Save button (blue) */
     #addCategoryForm .btn-success {
-        background-color: #007bff; /* Blue color */
-        border-color: #007bff; /* Match border color */
+        background-color: #0056b3; /* Blue color */
+        border-color: #0056b3; /* Match border color */
         color: white; /* White text */
         transition: background-color 0.3s, border-color 0.3s; /* Smooth hover transition */
     }
 
         #addCategoryForm .btn-success:hover {
-            background-color: #0056b3; /* Darker blue on hover */
-            border-color: #0056b3; /* Match border color on hover */
+            background-color: #1e40af; /* Darker blue on hover */
+            border-color: #1e40af; /* Match border color on hover */
         }
 
     /* Cancel button (red) */
@@ -539,18 +540,19 @@ table img {
 /* General styles for the Add Movie button */
 #addMovieButton {
     margin: 20px 0;
-    background: #4c4b4b; /* Dark grey */
+    background: #0056b3; /* Dark grey */
     border-radius: 5px;
     padding: 10px;
     color: white;
     border: none;
     cursor: pointer;
     transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+    width: 130px;
 }
 
     /* Hover effect for the Add Movie button */
     #addMovieButton:hover {
-        background: #2c2b2b; /* Darker grey on hover */
+        background: #1e40af; /* Darker grey on hover */
         transform: scale(1.05); /* Slight zoom effect */
     }
 
@@ -561,7 +563,7 @@ table img {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.6); /* Grey background with transparency */
+    background-color: rgba(0, 0, 0, 0.6m); /* Grey background with transparency */
     z-index: 999; /* Ensure it appears above other elements */
     display: none; /* Initially hidden */
 }
@@ -603,16 +605,16 @@ table img {
 
     /* Button styling */
     #addMovieForm .btn-success {
-        background-color: #007bff; /* Blue color */
-        border-color: #007bff;
+        background-color: #0056b3; /* Blue color */
+        border-color: #0056b3;
         color: white;
         border-radius: 5px;
         transition: background-color 0.3s, border-color 0.3s;
     }
 
         #addMovieForm .btn-success:hover {
-            background-color: #0056b3; /* Darker blue */
-            border-color: #0056b3;
+            background-color: #1e40af; /* Darker blue */
+            border-color: #1e40af;
         }
 
     #addMovieForm .btn-secondary {
@@ -649,41 +651,10 @@ table img {
             border-radius: 5px;
         }
 
-/* General styles for the button and form */
-#EditButton {
-    margin: 20px 0;
-    background: #4c4b4b; /* Dark grey */
-    border-radius: 5px;
-    padding: 10px;
-    color: white;
-    border: none;
-    cursor: pointer;
-    transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+th {
+    text-decoration: none;
 }
 
-    /* Hover effect for the Add Movie button */
-    #EditButton:hover {
-        background: #2c2b2b; /* Darker grey on hover */
-        transform: scale(1.05); /* Slight zoom effect */
-    }
 
 
-
-
-/* General styles for the Add Movie button */
-#DeleteButton {
-    background: #4c4b4b; /* Dark grey */
-    border-radius: 5px;
-    padding: 10px;
-    color: white;
-    border: none;
-    cursor: pointer;
-    transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
-}
-
-    /* Hover effect for the Add Movie button */
-    #DeleteButton:hover {
-        background: #2c2b2b; /* Darker grey on hover */
-        transform: scale(1.05); /* Slight zoom effect */
-    }
 
