@@ -108,8 +108,11 @@ $(document).ready(function () {
         }, 500);
     });
 
-    $('#clearIcon').on('click', function () {
-        $('#searchInput').val('').trigger('input');
+    $('#clear-button').on('click', function () {
+        $('#searchInput').val('');
+        $('#clearIcon').hide();
+        $('#searchIcon').show();
+        $('#searchResults').empty().removeClass('show');
     });
 
     $('#searchResults').on('click', '.searchmovie-link', function () {
@@ -117,6 +120,25 @@ $(document).ready(function () {
         $('#searchResults').removeClass('show');
         const movieId = $(this).data('movie-id');
         window.location.href = '/Movie/MovieInfo/' + movieId;
+    });
+});
+
+
+//Show Time show Trailer
+$(document).ready(function () {
+    const $videoIframe = $('#banner-video');
+    const videoSrc = $videoIframe.attr('src');
+
+    // Play video on hover
+    $('.video-overlay').on('mouseenter', function () {
+        // Set autoplay=1 to start the video when hovered
+        $videoIframe.attr('src', videoSrc.replace('autoplay=0', 'autoplay=1'));
+    });
+
+    // Pause video when mouse leaves
+    $('.video-overlay').on('mouseleave', function () {
+        // Set autoplay=0 to stop the video when not hovered
+        $videoIframe.attr('src', videoSrc.replace('autoplay=1', 'autoplay=0'));
     });
 });
 
