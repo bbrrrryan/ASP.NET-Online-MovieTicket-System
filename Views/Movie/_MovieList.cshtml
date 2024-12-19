@@ -24,7 +24,7 @@
                                 <span>@movie.Duration</span>
                             </li>
                         </ul>
-                            <a href="" class="buy-now">
+                            <a href="@Url.Action("MovieShowTime", "Movie", new { id = movie.MovieId })" class="buy-now">
                                 <i class="fas fa-ticket-alt"></i> Buy Now
                             </a>
                     </div>

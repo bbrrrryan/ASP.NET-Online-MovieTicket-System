@@ -8,6 +8,34 @@
     var selectedCategory = ViewBag.SelectedCategory as string ?? "All";
 }
 
+<script>
+    // Function to load movies via AJAX
+    function loadMovies(categoryName) {
+        $.ajax({
+            url: '@Url.Action("Movies")',
+            data: { categoryName: categoryName },
+            type: 'GET',
+            success: function (data) {
+                // Replace the content in the #moviesContainer with the updated movie list
+                $('#moviesContainer').html(data);
+
+                // Reset all button styles to default
+                $('button').each(function () {
+                    $(this).css('color', 'white');
+                    $(this).css('text-decoration', 'none');
+                });
+
+                // Apply styles to the selected category button
+                $('#' + categoryName).css('color', '#FFEE00');
+                $('#' + categoryName).css('text-decoration', 'underline');
+            },
+            error: function () {
+                alert("Error loading movies.");
+            }
+        });
+    }
+</script>
+
 <!-- Category Filter -->
 <div style="text-align: left; margin-bottom: 20px;">
     <div>
@@ -61,30 +89,3 @@
     @Html.Partial("_MovieList", Model)
 </div>
 
-<script>
-    // Function to load movies via AJAX
-    function loadMovies(categoryName) {
-        $.ajax({
-            url: '@Url.Action("Movies")',
-            data: { categoryName: categoryName },
-            type: 'GET',
-            success: function (data) {
-                // Replace the content in the #moviesContainer with the updated movie list
-                $('#moviesContainer').html(data);
-
-                // Reset all button styles to default
-                $('button').each(function () {
-                    $(this).css('color', 'white');
-                    $(this).css('text-decoration', 'none');
-                });
-
-                // Apply styles to the selected category button
-                $('#' + categoryName).css('color', '#FFEE00');
-                $('#' + categoryName).css('text-decoration', 'underline');
-            },
-            error: function () {
-                alert("Error loading movies.");
-            }
-        });
-    }
-</script>
