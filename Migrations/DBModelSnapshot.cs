@@ -458,7 +458,7 @@ namespace Demo.Migrations
             modelBuilder.Entity("Demo.Models.Seat", b =>
                 {
                     b.HasOne("Demo.Models.Hall", "Hall")
-                        .WithMany()
+                        .WithMany("Seats")
                         .HasForeignKey("HallId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -563,6 +563,8 @@ namespace Demo.Migrations
 
             modelBuilder.Entity("Demo.Models.Hall", b =>
                 {
+                    b.Navigation("Seats");
+
                     b.Navigation("ShowTimes");
                 });
 
