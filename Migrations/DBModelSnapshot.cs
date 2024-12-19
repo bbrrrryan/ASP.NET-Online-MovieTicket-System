@@ -194,22 +194,6 @@ namespace Demo.Migrations
                     b.UseTphMappingStrategy();
                 });
 
-            modelBuilder.Entity("Demo.Models.Program", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasMaxLength(3)
-                        .HasColumnType("nvarchar(3)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Programs");
-                });
-
             modelBuilder.Entity("Demo.Models.ShowTime", b =>
                 {
                     b.Property<int>("ShowTimeId")
@@ -317,33 +301,6 @@ namespace Demo.Migrations
                     b.HasIndex("TicketId");
 
                     b.ToTable("SnackOrders");
-                });
-
-            modelBuilder.Entity("Demo.Models.Student", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<string>("Gender")
-                        .IsRequired()
-                        .HasMaxLength(1)
-                        .HasColumnType("nvarchar(1)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("ProgramId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(3)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProgramId");
-
-                    b.ToTable("Students");
                 });
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
@@ -488,17 +445,6 @@ namespace Demo.Migrations
                     b.Navigation("Ticket");
                 });
 
-            modelBuilder.Entity("Demo.Models.Student", b =>
-                {
-                    b.HasOne("Demo.Models.Program", "Program")
-                        .WithMany("Students")
-                        .HasForeignKey("ProgramId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Program");
-                });
-
             modelBuilder.Entity("Demo.Models.Ticket", b =>
                 {
                     b.HasOne("Demo.Models.Person", "Person")
@@ -526,11 +472,6 @@ namespace Demo.Migrations
             modelBuilder.Entity("Demo.Models.Movie", b =>
                 {
                     b.Navigation("ShowTimes");
-                });
-
-            modelBuilder.Entity("Demo.Models.Program", b =>
-                {
-                    b.Navigation("Students");
                 });
 
             modelBuilder.Entity("Demo.Models.Snack", b =>

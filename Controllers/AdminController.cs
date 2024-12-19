@@ -21,68 +21,7 @@ public class AdminController : Controller
     // GET: Home/Index
     public IActionResult Index()
     {
-        var students = db.Students.ToList();
-        return View(students);
-    }
-
-    // GET: Home/Detail
-    public IActionResult Detail(string? id)
-    {
-        if (string.IsNullOrWhiteSpace(id))
-        {
-            return RedirectToAction("Index");
-        }
-
-        var student = db.Students.Find(id);
-        if (student == null)
-        {
-            return RedirectToAction("Index");
-        }
-
-        return View(student);
-    }
-
-
-
-
-    
-
-
-    public IActionResult Demo2(string? name)
-    {
-        name = name?.Trim() ?? "";
-        var students = db.Students.Where(s => s.Name.Contains(name));
-
-        if (Request.IsAjax())
-        {
-            return PartialView("_A", students);
-        }
-
-        return View(students);
-    }
-
-    public IActionResult Demo3(string? sort, string? dir)
-    {
-        ViewBag.Sort = sort;
-        ViewBag.Dir = dir;
-
-        Func<Student, object> fn = sort switch
-        {
-            "Id" => s => s.Id,
-            "Name" => s => s.Name,
-            "Gender" => s => s.Gender,
-            "Program" => s => s.ProgramId,
-            _ => s => s.Id
-        };
-
-        var students = dir == "des" ? db.Students.OrderByDescending(fn) : db.Students.OrderBy(fn);
-
-        if (Request.IsAjax())
-        {
-            return PartialView("_B", students);
-        }
-
-        return View(students);
+        return View(Index);
     }
 
     public IActionResult SnackManagement()
@@ -116,42 +55,4 @@ public class AdminController : Controller
         return View("Snack/CategoryInsert", vm);
     }
 
-    public IActionResult Demo5(string? name, string? sort, string? dir, int page = 1)
-    {
-        ViewBag.Name = name = name?.Trim() ?? "";
-        var searched = db.Students.Where(s => s.Name.Contains(name));
-
-        ViewBag.Sort = sort;
-        ViewBag.Dir = dir;
-
-        Func<Student, object> fn = sort switch
-        {
-            "Id" => s => s.Id,
-            "Name" => s => s.Name,
-            "Gender" => s => s.Gender,
-            "Program" => s => s.ProgramId,
-            _ => s => s.Id
-        };
-
-        var sorted = dir == "des" ? searched.OrderByDescending(fn) : searched.OrderBy(fn);
-
-        if (page < 1)
-        {
-            return RedirectToAction(null, new { name, sort, dir, page = 1 });
-        }
-
-        var pagedStudents = sorted.ToPagedList(page, 10);
-
-        if (page > pagedStudents.PageCount && pagedStudents.PageCount > 0)
-        {
-            return RedirectToAction(null, new { name, sort, dir, page = pagedStudents.PageCount });
-        }
-
-        if (Request.IsAjax())
-        {
-            return PartialView("_D", pagedStudents);
-        }
-
-        return View(pagedStudents);
-    }
 }
