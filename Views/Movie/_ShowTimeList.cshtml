@@ -1,0 +1,35 @@
+﻿@model Movie
+
+<!-- Hall and Time Display -->
+<div class="mt-4">
+    @if (Model.ShowTimes.Any())
+    {
+        var selectedShowTimes = Model.ShowTimes
+        .Where(s => s.ShowDate == ViewBag.selectedDate)
+        .GroupBy(s => s.Hall.Name);
+
+        @foreach (var hallGroup in selectedShowTimes)
+        {
+            <!-- Hall Name -->
+            <div class="mb-4">
+                <h4 style="color:#FFEE00">@hallGroup.Key</h4>
+                <div class="d-flex flex-wrap">
+                    @foreach (var showTime in hallGroup)
+                    {
+                        <!-- Show Time -->
+                        <div class="p-4 m-1 border rounded text-center" style="min-width: 80px; background-color: transparent;">
+                            <a href="@Url.Action("MovieSeat", "Movie", new { id = showTime.ShowTimeId })" class="text-decoration-none" style="color:#FFEE00">
+                                @DateTime.Today.Add(showTime.ShowTimeSpan).ToString("hh:mm tt")
+                            </a>
+                        </div>
+                        <hr style="border-top: 2px solid #FFEE00; width: 100%; margin-top: 10px; margin-bottom: 20px;">
+                    }
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <p class="text-center text-muted mt-5">No showtimes available for this date.</p>
+    }
+</div>

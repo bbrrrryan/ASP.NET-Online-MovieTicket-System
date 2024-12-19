@@ -1,0 +1,70 @@
+﻿@model SeatSelectionVM
+
+@if (Model?.ShowTime != null && Model?.SeatLayout != null && Model.SeatLayout.Any())
+{
+    <div class="container mt-4">
+        <h2>Seat Selection</h2>
+        <p><strong>Hall:</strong> @Model.ShowTime.Hall.Name</p>
+        <p><strong>Show Time:</strong> @Model.ShowTime.ShowDate.ToString("yyyy-MM-dd") @Model.ShowTime.ShowTimeSpan</p>
+
+        <div class="seat-layout">
+            @foreach (var row in Model.SeatLayout.GroupBy(s => s.SeatRow))
+            {
+                <div class="seat-row d-flex">
+                    @foreach (var seat in row)
+                    {
+                        <div class="seat text-center @((seat.IsAvailable ? "available" : "reserved"))"
+                             data-seat-id="@seat.SeatId">
+                            @seat.SeatRow-@seat.SeatColumn
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <p class="text-center text-danger">Unable to load seat information.</p>
+}
+<style>
+    .seat-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .seat-row {
+        display: flex;
+        gap: 5px;
+    }
+
+    .seat {
+        width: 50px;
+        height: 40px;
+        line-height: 40px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        text-align: center;
+        cursor: pointer;
+    }
+
+        .seat.available {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .seat.reserved {
+            background-color: #f44336;
+            color: white;
+            cursor: not-allowed;
+        }
+</style>
+<script>
+    document.querySelectorAll('.seat.available').forEach(seat => {
+        seat.addEventListener('click', function () {
+            const seatId = this.getAttribute('data-seat-id');
+            window.location.href = `/Movie/Reserve?showTimeId=@Model.ShowTime.ShowTimeId&seatId=${seatId}`;
+        });
+    });
+</script>
