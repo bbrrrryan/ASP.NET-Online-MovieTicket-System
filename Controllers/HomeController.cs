@@ -48,20 +48,7 @@ public class HomeController : Controller
                         .ToList();
 
         return Json(results); // Partial view to return the results
-    }
-
-    // GET: Home/Detail
-    public IActionResult contactus()
-    {
-
-
-        var m = db.Students;
-
-        return View(m);
-    }
-
-    // GET: Home/Detail
-   
+    }  
 
     public ActionResult Login()
     {

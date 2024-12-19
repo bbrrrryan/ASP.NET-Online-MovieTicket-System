@@ -138,7 +138,7 @@ public class AccountController : Controller
 
             // Generate OTP for email activation
             string otp = new Random().Next(100000, 999999).ToString();
-            var emailActivation = new EmailActivation
+            var emailActivation = new Otp
             {
                 PersonId = member.PersonId,
                 Email = vm.Email,
@@ -148,7 +148,7 @@ public class AccountController : Controller
                 Purpose = "Account Activation"
             };
 
-            db.EmailActivation.Add(emailActivation);
+            db.Otps.Add(emailActivation);
             db.SaveChanges();
 
             // Generate the activation link for the ActivateEmail action
@@ -364,7 +364,7 @@ public class AccountController : Controller
         }
 
         // Retrieve the email activation record for the provided email
-        var emailActivation = db.EmailActivation
+        var emailActivation = db.Otps
             .FirstOrDefault(e => e.Email == email && e.ExpiryTime > DateTime.Now);
 
         if (emailActivation == null)
@@ -383,7 +383,7 @@ public class AccountController : Controller
     public IActionResult VerifyEmail(VerifyEmailVM vm)
     {
         // Retrieve the email activation record for the provided email
-        var emailActivation = db.EmailActivation
+        var emailActivation = db.Otps
             .FirstOrDefault(e => e.Email == vm.Email && e.OTP == vm.OTP && e.ExpiryTime > DateTime.Now);
 
         if (emailActivation == null)
