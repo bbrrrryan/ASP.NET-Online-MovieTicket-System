@@ -50,27 +50,6 @@ public class HomeController : Controller
         return Json(results); // Partial view to return the results
     }
 
-
-    // GET: Home/Detail
-    public IActionResult about()
-    {
-
-
-        var m = db.Students;
-
-        return View(m);
-    }
-
-    // GET: Home/Detail
-    public IActionResult contactus()
-    {
-        var m = db.Students;
-        return View(m);
-    }
-
-    // GET: Home/Detail
-   
-
     public ActionResult sign_in()
     {
         ViewBag.HideLayout = true;

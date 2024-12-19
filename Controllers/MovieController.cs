@@ -74,26 +74,69 @@ public class MovieController : Controller
             return RedirectToAction("Movies");
         }
 
-        // Sort showtimes
+        // Define the starting date (today)
+        var today = DateTime.Today;
+
+        // Filter showtimes to include today and future dates
         movie.ShowTimes = movie.ShowTimes
+            .Where(s => s.ShowDate.Date >= today)
             .OrderBy(s => s.ShowDate)
             .ThenBy(s => s.ShowTimeSpan)
             .ToList();
 
         // Pass the selected date or default to today
         ViewBag.SelectedDate = string.IsNullOrEmpty(selectedDate)
-            ? DateTime.Today
+            ? today
             : DateTime.Parse(selectedDate);
 
         if (Request.IsAjax())
         {
-            return PartialView("_ShowTimeList",movie);
+            return PartialView("_ShowTimeList", movie);
         }
 
         return View(movie);
     }
 
 
+    public async Task<IActionResult> MovieSeat(int? id)
+    {
+        // Get the showtime details
+        var showTime = await db.ShowTimes
+            .Include(s => s.Movie)
+            .Include(s => s.Hall)
+            .Include(s => s.Hall.Seats)
+            .FirstOrDefaultAsync(s => s.ShowTimeId == id);
+
+        if (showTime == null)
+        {
+            return NotFound();
+        }
+
+        // Get reserved seats for the selected showtime
+        var reservedSeats = await db.SeatReservations
+            .Where(r => r.ShowTimeId == id)
+            .Select(r => r.SeatId)
+            .ToListAsync();
+
+        // Prepare the seat layout
+        var seatLayout = showTime.Hall.Seats
+            .Select(seat => new SeatViewModel
+            {
+                SeatId = seat.SeatId,
+                SeatRow = seat.SeatRow,
+                SeatColumn = seat.SeatColumn,
+                IsAvailable = !reservedSeats.Contains(seat.SeatId)
+            })
+            .OrderBy(s => s.SeatRow)
+            .ThenBy(s => s.SeatColumn)
+            .ToList();
+
+        return View(new SeatSelectionVM
+        {
+            ShowTime = showTime,
+            SeatLayout = seatLayout
+        });
+    }
 
 
 

@@ -79,7 +79,9 @@
             <div class="movie-item">
                 <span class="movie-rank">@(@i + 1)</span> <!-- Display Rank -->
                 <span class="movie-title">@Model.PMovies[i].MovieName</span>
-                <button class="buy-now">BUY NOW</button>
+                <a href="@Url.Action("MovieShowTime", "Movie", new { id = @Model.PMovies[i].MovieId })" class="buy-now">
+                    <i class="fas fa-ticket-alt"></i> Buy Now
+                </a>
             </div>
         }
     </div>

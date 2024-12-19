@@ -53,7 +53,9 @@
                 </a>
 
                 <!-- Buy Now Button -->
-                <a href="" class="buy-now"><i class="fas fa-ticket-alt"></i> Buy Now</a>
+                <a href="@Url.Action("MovieShowTime", "Movie", new { id = Model.MovieId })" class="buy-now">
+                    <i class="fas fa-ticket-alt"></i> Buy Now
+                </a>
             </div>
         </div>
     </div>

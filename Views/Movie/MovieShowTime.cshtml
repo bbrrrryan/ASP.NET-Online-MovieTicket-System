@@ -33,24 +33,24 @@
         bottom: 0;
         background-color: rgba(0, 0, 0, 0.5);
         opacity: 0;
-        transition: opacity 0.5s ease; /* Smooth transition for video overlay opacity */
-        z-index: 1; /* Keeps the video overlay on top */
-        pointer-events: none; /* Prevent interaction when overlay is not visible */
+        transition: opacity 0.5s ease;
+        z-index: 1;
+        pointer-events: none;
     }
 
     .image-container:hover .video-overlay {
         opacity: 1;
-        pointer-events: auto; /* Allow interaction when overlay is visible */
+        pointer-events: auto;
     }
 
     .image-container:hover .banner-image {
-        opacity: 0.3; /* Adjust this value for your preferred image transparency */
+        opacity: 0.3; 
     }
 
     .banner-video {
         width: 100%;
         height: 100%;
-        pointer-events: auto; /* Allow interaction with video */
+        pointer-events: auto;
     }
 </style>
 <script>

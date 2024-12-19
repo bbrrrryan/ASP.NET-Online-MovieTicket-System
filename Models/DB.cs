@@ -16,6 +16,7 @@ public class DB : DbContext
     public DbSet<Person> Persons { get; set; }
     public DbSet<Member> Members { get; set; }
     public DbSet<Admin> Admins { get; set; }
+    public DbSet<Otp> Otps { get; set; }
     public DbSet<Movie> Movies { get; set; }
     public DbSet<MovieCategory> MovieCategories { get; set; }
     public DbSet<ShowTime> ShowTimes { get; set; }
@@ -43,19 +44,24 @@ public class Person
     [MaxLength(256)]
     public string Password { get; set; }
 
-    public string Phone { get; set; }
+    public string? Phone { get; set; }
 
     [MaxLength(10)]
     public string Role { get; set; }
 
-    [MaxLength(100)]
-    public string Address { get; set; }
+    public string? Gender { get; set; }
+
+    public string? Race { get; set; }
+
+    public bool IsActive { get; set; } = false;
+
 }
 
 public class Member : Person
 {
     public int MemberId { get; set; }
 
+    public DateTime DateOfBirth { get; set; }
     public DateTime MemberRegistrationDate { get; set; }
 
     [MaxLength(50)]
@@ -75,8 +81,32 @@ public class Admin : Person
     public string RoleDescription { get; set; }
 
     public string? AdminPhotoURL { get; set; }
+}
 
+public class Otp
+{
+    [Key]
+    public int ActivationId { get; set; }
 
+    [ForeignKey("Person")]
+    public int PersonId { get; set; }
+
+    [MaxLength(100)]
+    public string Email { get; set; }
+
+    [MaxLength(6)]
+    public string OTP { get; set; }
+
+    public DateTime GeneratedTime { get; set; }
+
+    public DateTime ExpiryTime { get; set; }
+
+    public bool IsActivated { get; set; } = false;
+
+    [MaxLength(100)]
+    public string? Purpose { get; set; }
+
+    public Person Person { get; set; }
 }
 
 public class Movie
@@ -138,6 +168,8 @@ public class Hall
 
     [Required, MaxLength(10)]
     public string Name { get; set; }
+
+    public ICollection<Seat> Seats { get; set; }
 
     public ICollection<ShowTime> ShowTimes { get; set; }
 }
