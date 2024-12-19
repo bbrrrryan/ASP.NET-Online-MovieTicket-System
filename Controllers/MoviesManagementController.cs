@@ -5,12 +5,12 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
     
-public class MovieController : Controller
+public class MoviesManagementController : Controller
     {
     private readonly DB db;
     private readonly IWebHostEnvironment en;
     private readonly Helper hp;
-    public MovieController(DB db, IWebHostEnvironment en, Helper hp)
+    public MoviesManagementController(DB db, IWebHostEnvironment en, Helper hp)
     {
         this.db = db;
         this.en = en;
