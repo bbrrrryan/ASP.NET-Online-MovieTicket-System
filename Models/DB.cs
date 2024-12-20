@@ -13,10 +13,10 @@ public class DB : DbContext
     public DB(DbContextOptions<DB> options) : base(options) { }
 
     // DbSet
-
     public DbSet<Person> Persons { get; set; }
     public DbSet<Member> Members { get; set; }
     public DbSet<Admin> Admins { get; set; }
+    public DbSet<Otp> Otps { get; set; }
     public DbSet<Movie> Movies { get; set; }
     public DbSet<MovieCategory> MovieCategories { get; set; }
     public DbSet<ShowTime> ShowTimes { get; set; }
@@ -26,9 +26,10 @@ public class DB : DbContext
     public DbSet<Snack> Snacks { get; set; }
     public DbSet<SnackCategory> SnackCategories { get; set; }
     public DbSet<Payment> Payments { get; set; }
+    public DbSet<SeatReservation> SeatReservations { get; set; }
+    public DbSet<Seat> Seats { get; set; }
 }
 
-// Entity Classes -------------------------------------------------------------
 public class Person
 {
     [Key]
@@ -43,19 +44,24 @@ public class Person
     [MaxLength(256)]
     public string Password { get; set; }
 
-    public string Phone { get; set; }
+    public string? Phone { get; set; }
 
     [MaxLength(10)]
     public string Role { get; set; }
 
-    [MaxLength(100)]
-    public string Address { get; set; }
+    public string? Gender { get; set; }
+
+    public string? Race { get; set; }
+
+    public bool IsActive { get; set; } = false;
+
 }
 
 public class Member : Person
 {
     public int MemberId { get; set; }
 
+    public DateTime DateOfBirth { get; set; }
     public DateTime MemberRegistrationDate { get; set; }
 
     [MaxLength(50)]
@@ -75,8 +81,32 @@ public class Admin : Person
     public string RoleDescription { get; set; }
 
     public string? AdminPhotoURL { get; set; }
+}
 
+public class Otp
+{
+    [Key]
+    public int ActivationId { get; set; }
 
+    [ForeignKey("Person")]
+    public int PersonId { get; set; }
+
+    [MaxLength(100)]
+    public string Email { get; set; }
+
+    [MaxLength(6)]
+    public string OTP { get; set; }
+
+    public DateTime GeneratedTime { get; set; }
+
+    public DateTime ExpiryTime { get; set; }
+
+    public bool IsActivated { get; set; } = false;
+
+    [MaxLength(100)]
+    public string? Purpose { get; set; }
+
+    public Person Person { get; set; }
 }
 
 public class Movie
@@ -84,18 +114,17 @@ public class Movie
     [Key]
     public int MovieId { get; set; }
 
-    public string MovieName { get; set; }
-
     [Required, MaxLength(50)]
     public string Duration { get; set; }
+
+    [MaxLength(100)]
+    public string MovieName { get; set; }
 
     [MaxLength(200)]
     public string MoviePoster { get; set; }
 
     [MaxLength(200)]
     public string MovieBanner { get; set; }
-
-    public DateOnly ReleaseDate { get; set; }
 
     [MaxLength(500)]
     public string Description { get; set; }
@@ -105,6 +134,10 @@ public class Movie
 
     [MaxLength(500)]
     public string Trailer { get; set; }
+
+    [Required]
+    public DateOnly ReleaseDate { get; set; }
+
     public int NumOfPurchase { get; set; }
 
     [ForeignKey("MovieCategory")]
@@ -113,6 +146,8 @@ public class Movie
     public MovieCategory MovieCategory { get; set; }
 
     public ICollection<ShowTime> ShowTimes { get; set; }
+
+
 }
 
 public class MovieCategory
@@ -133,6 +168,8 @@ public class Hall
 
     [Required, MaxLength(10)]
     public string Name { get; set; }
+
+    public ICollection<Seat> Seats { get; set; }
 
     public ICollection<ShowTime> ShowTimes { get; set; }
 }
@@ -244,4 +281,40 @@ public class Payment
     public string TicketId { get; set; }
 
     public Ticket Ticket { get; set; }
+}
+public class SeatReservation
+{
+    [Key]
+    public int ReservationId { get; set; }
+    public int SeatId { get; set; }
+    public int ShowTimeId { get; set; }
+    public int PersonId { get; set; }
+
+    public DateTime ReservationDate { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public Seat Seat { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public ShowTime ShowTime { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public Person Person { get; set; }
+}
+
+public class Seat
+{
+    [Key]
+    public int SeatId { get; set; }
+
+    [ForeignKey("Hall")]
+    public int HallId { get; set; }
+
+    public int SeatRow { get; set; }
+
+    public int SeatColumn { get; set; }
+
+    public bool IsAvailable { get; set; }
+
+    public Hall Hall { get; set; }
 }
