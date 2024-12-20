@@ -9,23 +9,19 @@
 }
 
 <script>
-    // Function to load movies via AJAX
     function loadMovies(categoryName) {
         $.ajax({
             url: '@Url.Action("Movies")',
             data: { categoryName: categoryName },
             type: 'GET',
             success: function (data) {
-                // Replace the content in the #moviesContainer with the updated movie list
                 $('#moviesContainer').html(data);
 
-                // Reset all button styles to default
                 $('button').each(function () {
                     $(this).css('color', 'white');
                     $(this).css('text-decoration', 'none');
                 });
 
-                // Apply styles to the selected category button
                 $('#' + categoryName).css('color', '#FFEE00');
                 $('#' + categoryName).css('text-decoration', 'underline');
             },
@@ -35,9 +31,14 @@
         });
     }
 </script>
+<style>
+    button:hover {
+        color: #FFEE00 !important;
+        text-decoration: underline !important;
+    }
+</style>
 
-<!-- Category Filter -->
-<div style="text-align: left; margin-bottom: 20px;">
+<div style="text-align: left; margin-bottom: 20px; padding: 0px 60px 0px 60px;">
     <div>
         <!-- "All" category button -->
         <button id="allBtn" onclick="loadMovies('All')"
@@ -58,34 +59,28 @@
         <!-- Category buttons -->
         @foreach (var category in categories)
         {
-            <button id="@category.Name" onclick="loadMovies('@category.Name')"
-                    style="background: none;
-                           color: @(selectedCategory == category.Name ? "#FFEE00" : "white");
-                           border: none;
-                           padding: 10px 45px;
-                           margin-bottom: 10px;
-                           margin-top: 10px;
-                           font-size: 20px;
-                           cursor: pointer;
-                           text-decoration: @(selectedCategory == category.Name ? "underline" : "none");
-                           outline: none;
-                           transition: color 0.3s ease, text-decoration 0.3s ease;">
-                @category.Name
-            </button>
+            // Check if the category has movies in the current model
+            if (Model.Any(m => m.MovieCategory.Name == category.Name))
+            {
+                <button id="@category.Name" onclick="loadMovies('@category.Name')"
+                        style="background: none;
+                               color: @(selectedCategory == category.Name ? "#FFEE00" : "white");
+                               border: none;
+                               padding: 10px 45px;
+                               margin-bottom: 10px;
+                               margin-top: 10px;
+                               font-size: 20px;
+                               cursor: pointer;
+                               text-decoration: @(selectedCategory == category.Name ? "underline" : "none");
+                               outline: none;
+                               transition: color 0.3s ease, text-decoration 0.3s ease;">
+                    @category.Name
+                </button>
+            }
         }
     </div>
 </div>
 
-<!-- CSS for hover effect -->
-<style>
-    button:hover {
-        color: #FFEE00 !important; /* Hover color */
-        text-decoration: underline !important; /* Hover text-decoration */
-    }
-</style>
-
-<!-- Movies Grid -->
 <div id="moviesContainer">
     @Html.Partial("_MovieList", Model)
 </div>
-

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Stripe;
 
 namespace Demo.Controllers;
 
@@ -57,6 +58,13 @@ public class MovieController : Controller
 
     public IActionResult MovieShowTime(int? id, string selectedDate)
     {
+        if (!User.Identity.IsAuthenticated)
+        {
+            TempData["Info"] = "Must Be Login First";
+            // Redirect to the login page if not logged in
+            return RedirectToAction("Login", "Account");
+        }
+
         if (id == null)
         {
             return RedirectToAction("Movies");
@@ -74,20 +82,26 @@ public class MovieController : Controller
             return RedirectToAction("Movies");
         }
 
-        // Define the starting date (today)
+        // Define the current date and time
         var today = DateTime.Today;
+        var currentTime = DateTime.Now.TimeOfDay;
 
-        // Filter showtimes to include today and future dates
+        // Parse the selected date or default to today
+        var parsedSelectedDate = string.IsNullOrEmpty(selectedDate)
+            ? today
+            : DateTime.Parse(selectedDate);
+
+        // Filter showtimes
         movie.ShowTimes = movie.ShowTimes
-            .Where(s => s.ShowDate.Date >= today)
+            .Where(s =>
+                (s.ShowDate.Date > parsedSelectedDate) || // Future dates
+                (s.ShowDate.Date == parsedSelectedDate && s.ShowTimeSpan > (parsedSelectedDate == today ? currentTime : TimeSpan.Zero))) // Current date, filter past times
             .OrderBy(s => s.ShowDate)
             .ThenBy(s => s.ShowTimeSpan)
             .ToList();
 
-        // Pass the selected date or default to today
-        ViewBag.SelectedDate = string.IsNullOrEmpty(selectedDate)
-            ? today
-            : DateTime.Parse(selectedDate);
+        // Pass the selected date to the view
+        ViewBag.SelectedDate = parsedSelectedDate;
 
         if (Request.IsAjax())
         {
@@ -96,6 +110,7 @@ public class MovieController : Controller
 
         return View(movie);
     }
+
 
 
     public async Task<IActionResult> MovieSeat(int? id)

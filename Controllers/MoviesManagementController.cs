@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
-    
+
 public class MoviesManagementController : Controller
-    {
+{
     private readonly DB db;
     private readonly IWebHostEnvironment en;
     private readonly Helper hp;
@@ -139,8 +139,8 @@ public class MoviesManagementController : Controller
                 MovieCategoryId = vm.Category,
                 NumOfPurchase = vm.NumOfPurchase,
                 ReleaseDate = vm.ReleaseDate,
-                MovieBanner = hp.SavePhoto(vm.Banner, "banner"),
-                MoviePoster = hp.SavePhoto(vm.Poster, "poster"),
+                MovieBanner = hp.SaveMovie(vm.Banner, "banner"),
+                MoviePoster = hp.SaveMovie(vm.Poster, "poster"),
             };
 
             db.Movies.Add(newMovie);
@@ -211,14 +211,14 @@ public class MoviesManagementController : Controller
         {
             // TODO
             hp.DeletePhoto(movie.MovieBanner, "banner");
-            movie.MovieBanner = hp.SavePhoto(vm.BannerURL, "banner");
+            movie.MovieBanner = hp.SaveMovie(vm.BannerURL, "banner");
         }
 
         if (vm.PosterURL != null)
         {
             // TODO
             hp.DeletePhoto(movie.MovieBanner, "poster");
-            movie.MovieBanner = hp.SavePhoto(vm.PosterURL, "poster");
+            movie.MovieBanner = hp.SaveMovie(vm.PosterURL, "poster");
         }
 
         if (ModelState.IsValid)
@@ -237,13 +237,13 @@ public class MoviesManagementController : Controller
             if (vm.BannerURL != null)
             {
                 hp.DeletePhoto(movie.MovieBanner, "banner");
-                movie.MovieBanner = hp.SavePhoto(vm.BannerURL, "banner");
+                movie.MovieBanner = hp.SaveMovie(vm.BannerURL, "banner");
             }
 
             if (vm.PosterURL != null)
             {
                 hp.DeletePhoto(movie.MoviePoster, "poster");
-                movie.MoviePoster = hp.SavePhoto(vm.PosterURL, "poster");
+                movie.MoviePoster = hp.SaveMovie(vm.PosterURL, "poster");
             }
 
             // 保存到数据库
@@ -304,4 +304,3 @@ public class MoviesManagementController : Controller
         return RedirectToAction("MovieManagement");
     }
 }
-

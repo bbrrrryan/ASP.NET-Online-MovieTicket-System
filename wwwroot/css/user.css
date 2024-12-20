@@ -16,6 +16,48 @@ main {
     margin: 80px 40px 80px 40px;
 }
 
+/* Flash Message ----------------------------------------------------------- */
+
+#info {
+    position: fixed;
+    color: #333;
+    background: #666;
+    border: 1px solid #333;
+    border-radius: 5px;
+    padding: 10px 20px;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 999;
+    top: -100px;
+    opacity: 0;
+}
+
+    #info:not(:empty) {
+        animation: fade 5s;
+    }
+
+@keyframes fade {
+    0% {
+        top: -100px;
+        opacity: 0;
+    }
+
+    10% {
+        top: 100px;
+        opacity: 1;
+    }
+
+    90% {
+        top: 100px;
+        opacity: 1;
+    }
+
+    100% {
+        top: -100px;
+        opacity: 0;
+    }
+}
+
 /* Body styling */
 body {
     background-color: #111;

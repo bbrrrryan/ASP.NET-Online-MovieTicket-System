@@ -93,7 +93,7 @@
 		<span asp-validation-for="MovieName"></span>
 
 		<label asp-for="Duration">Duration</label>
-		<input asp-for="Duration" type="time">
+		<input asp-for="Duration">
 		<span asp-validation-for="Duration"></span>
 
 		<label asp-for="Description">Description</label>
@@ -144,15 +144,15 @@
 	</form>
 </div>
 
-<div class="chart-row" style="display: flex; justify-content: space-between; gap: 20px; margin-top: 50px;">
+<div class="chart-row" style="display: flex;">
 
-	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; ">
 		<div id="movieTableBody">
 			<partial name="_MoviesTablePartial">
 		</div>
 	</div>
 
-	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center; width:600px
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; align-items: center; width:600px; margin-top: 0;height:1130px
 ;">
 		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Top 5 Selling Movies</h3>
 		<ul style="list-style: none; padding: 0; width: 100%;">
@@ -160,7 +160,7 @@
 			{
 				<li style="display: flex; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 10px;">
 					<!-- Movie Banner -->
-					<img src="/banner/@movie.MovieBanner" style="width: 150px; height: 150px; object-fit: cover; margin-right: 15px;">
+					<img src="/banner/@movie.MovieBanner" style="width: 550px; height: 200px; object-fit: cover; margin-right: 15px;">
 
 					<!-- Movie Details -->
 					<div style="flex: 1;">

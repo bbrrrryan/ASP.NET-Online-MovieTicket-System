@@ -7,7 +7,7 @@
 }
 
 @{
-    string[] fields = ["Id", "Name", "Duration", "Price", "Category", "Description", "Num Of Purchase", "Release Date"];
+    string[] fields = ["Id", "Name", "Duration", "Price", "Category", "Num Of Purchase", "Release Date"];
 }
 
 @Html.Hidden("sort", "", new { form = "f" })
@@ -82,8 +82,8 @@
           data-ajax-loading="#loader"
           id="f">
         <div class="search-container">
-            @Html.TextBox("name", "",
-                     new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
+            @Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "autofocus", placeholder = "Search movies..." })
+
             <button type="submit" class="search-button"><i class="fas fa-search"></i></button>
         </div>
     </form>
@@ -125,7 +125,6 @@
                     <td>@movie.Duration</td>
                     <td>@movie.Price.ToString("C")</td>
                     <td>@movie.MovieCategory?.Name </td>
-                    <td>@movie.Description</td>
                     <td>@movie.NumOfPurchase</td>
                     <td>@movie.ReleaseDate</td>
 
@@ -166,13 +165,13 @@
     var ajaxOptions = new AjaxOptions
             {
                 HttpMethod = "get",
-                UpdateTargetId = "target",
+                UpdateTargetId = "movieTableBody",
                 LoadingElementId = "#loader",
             };
 }
 
 @Html.PagedListPager(
-                            Model.Movies,
-                            p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
-                            PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
-                            )
+                                Model.Movies,
+                                p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
+                                PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+                                )
