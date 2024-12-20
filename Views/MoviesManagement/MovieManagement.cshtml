@@ -147,6 +147,18 @@
 <div class="chart-row" style="display: flex;">
 
 	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; ">
+
+		<form data-ajax="true"
+			  data-ajax-update="#movieTableBody"
+			  data-ajax-loading="#loader"
+			  id="f">
+			<div class="search-container">
+				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
+
+				<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
+			</div>
+		</form>
+
 		<div id="movieTableBody">
 			<partial name="_MoviesTablePartial">
 		</div>
@@ -184,7 +196,7 @@
 
 		$('#name').on('input', e => {
 			clearTimeout(timer);
-			timer = setTimeout(() => $(e.target.form).submit(), 500);
+			timer = setTimeout(() => $(e.movieTableBody.form).submit(), 500);
 		});
 
 		document.addEventListener('DOMContentLoaded', function () {

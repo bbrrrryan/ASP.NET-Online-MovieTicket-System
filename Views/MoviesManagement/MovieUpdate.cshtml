@@ -146,6 +146,12 @@
             </div>
 
             <div class="nice-form-group">
+                <label asp-for="ReleaseDate">Release Date</label>
+                <input asp-for="ReleaseDate" type="date" class="icon-left" />
+                <span asp-validation-for="ReleaseDate"></span>
+            </div>
+
+            <div class="nice-form-group">
                 <label asp-for="Description">Description</label>
                 <input asp-for="Description" placeholder="Enter description" class="icon-left" />
                 <span asp-validation-for="Description"></span>
@@ -181,7 +187,7 @@
             </div>
 
             <div class="nice-form-group">
-                <label asp-for="BannerURL">Upload New Image</label>
+                <label asp-for="BannerURL">Upload New Banner</label>
                 <label class="upload">
                     <input asp-for="BannerURL" accept="image/jpeg,image/png" hidden />
                     <img src="/banner/@(string.IsNullOrEmpty(Model.ExistingBannerPath) ? "default-image.jpg" : Model.ExistingBannerPath)" alt="Current Image" />
@@ -190,7 +196,7 @@
             </div>
 
             <div class="nice-form-group">
-                <label asp-for="PosterURL">Upload New Image</label>
+                <label asp-for="PosterURL">Upload New Poster</label>
                 <label class="upload">
                     <input asp-for="PosterURL" accept="image/jpeg,image/png" hidden />
                     <img src="/poster/@(string.IsNullOrEmpty(Model.ExistingPosterPath) ? "default-image.jpg" : Model.ExistingPosterPath)" alt="Current Image" />
