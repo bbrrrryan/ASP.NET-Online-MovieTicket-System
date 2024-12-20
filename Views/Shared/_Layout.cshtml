@@ -17,7 +17,8 @@
 <body>
     <header>
         <!-- Logo -->
-        <div class="logo">GSB</div>
+        <a href="@Url.Action("Index", "Home")"
+            class="logo">GSB</a>
         <!-- Navigation menu -->
         <nav>
             <ul>
@@ -44,9 +45,23 @@
             <div class="search-results" id="searchResults"></div>
         </div>
         <div class="icon-container">
-            <a href="@Url.Action("sign_in", "Home")">
-                <span class="user-icon"><i class="fas fa-user"></i></span>
-            </a>
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <!-- Redirect to user_profile if logged in -->
+                <a class="nav-link" href="@Url.Action("user_profile", "Account")">
+                    <span class="user-icon"><i class="fas fa-user"></i></span>
+                </a>
+                <a class="nav-link" href="@Url.Action("Logout", "Account")">
+                    <span class="user-icon"><i class="fas fa-sign-out-alt"></i></span>
+                </a>
+            }
+            else
+            {
+                <!-- Redirect to sign_in if not logged in -->
+                <a class="nav-link" href="@Url.Action("Login", "Account")">
+                    <span class="user-icon"><i class="fas fa-user"></i></span>
+                </a>
+            }
         </div>
     </header>
 
