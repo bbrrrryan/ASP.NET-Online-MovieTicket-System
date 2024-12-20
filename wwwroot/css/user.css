@@ -13,7 +13,7 @@ html, body {
 
 main {
     flex: 1;
-    margin: 80px;
+    margin: 80px 40px 80px 40px;
 }
 
 /* Body styling */
