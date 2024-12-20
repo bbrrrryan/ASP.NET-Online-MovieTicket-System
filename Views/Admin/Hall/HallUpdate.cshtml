@@ -1,0 +1,36 @@
+﻿@model HallUpdateVM
+
+@{
+    ViewBag.Title = "Update Hall";
+    Layout = "_AdminLayout";
+}
+
+<h2>Update Hall</h2>
+
+<div class="container mt-4">
+    <form asp-action="HallUpdate" method="post" class="form">
+        <!-- Hidden field to store HallId -->
+        <input type="hidden" asp-for="HallId" />
+
+        <!-- Hall Name field -->
+        <div class="form-group mb-3">
+            <label asp-for="HallName" class="form-label"></label>
+            <input asp-for="HallName" class="form-control" />
+            <span asp-validation-for="HallName" class="text-danger"></span>
+        </div>
+
+        <!-- Number of Seats field -->
+        <div class="form-group mb-3">
+            <label asp-for="NumberOfSeats" class="form-label"></label>
+            <input asp-for="NumberOfSeats" class="form-control" type="number" min="1" />
+            <span asp-validation-for="NumberOfSeats" class="text-danger"></span>
+        </div>
+
+        <!-- Submit and Cancel buttons -->
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Update</button>
+            <a asp-action="HallManagement" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+

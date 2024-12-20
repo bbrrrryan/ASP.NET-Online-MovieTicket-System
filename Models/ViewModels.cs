@@ -1,4 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc;
 using X.PagedList;
 
@@ -93,7 +95,78 @@ namespace Demo.Models
         public List<MovieCategory> MovieCategories { get; set; } = new List<MovieCategory>();
     }
 
+    public class HallInsertVM
+    {
+        [Required(ErrorMessage = "Hall Name is required")]
+        [StringLength(100, MinimumLength = 2)]
+        public string HallName { get; set; }  // Nullable property
 
+        [Required(ErrorMessage = "Number of seats is required")]
+        public int NumberOfSeats { get; set; }  // Nullable property
+
+        public IPagedList<Hall>? Halls { get; set; } // Update to IPagedList
+    }
+
+    public class HallUpdateVM
+    {
+        public int HallId { get; set; }
+
+        [Required(ErrorMessage = "Hall Name is required")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Hall Name must be between 2 and 100 characters")]
+        public string HallName { get; set; }  // Hall Name
+
+        [Required(ErrorMessage = "Number of seats is required")]
+        [Range(1, int.MaxValue, ErrorMessage = "Number of seats must be at least 1")]
+        public int NumberOfSeats { get; set; }  // Number of seats
+        public List<Hall> Halls { get; set; } = new List<Hall>();
+
+    }
+
+    public class ShowTimeManagementVM
+    {
+        public IPagedList<ShowTime> ShowTimes { get; set; } // Update to IPagedList
+    }
+
+    public class ShowTimeInsertVM
+    {
+        public int ShowTimeId { get; set; }
+        public int MovieId { get; set; }
+        public int HallId { get; set; }
+        public DateTime ShowDate { get; set; }
+        public TimeSpan ShowTimeSpan { get; set; }
+        public int SeatsAvailable { get; set; }
+
+        public List<SelectListItem> Movies { get; set; } = new List<SelectListItem>();
+        public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
+    }
+
+    public class ShowTimeUpdate
+    {
+        [Required]
+        public int ShowTimeId { get; set; }
+
+        [Required]
+        [ForeignKey("Movie")]
+        public int MovieId { get; set; }
+
+        [Required]
+        [ForeignKey("Hall")]
+        public int HallId { get; set; }
+
+        [Required]
+        [DataType(DataType.Date)]
+        public DateTime ShowDate { get; set; }
+
+        [Required]
+        [DataType(DataType.Time)]
+        public TimeSpan ShowTimeSpan { get; set; }
+
+        [Required]
+        public int SeatsAvailable { get; set; }
+
+        public List<SelectListItem> Movies { get; set; } = new List<SelectListItem>();
+        public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
+    }
 
     public class SnackCategoryInsertVM
         {

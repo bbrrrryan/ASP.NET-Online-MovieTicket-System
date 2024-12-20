@@ -100,8 +100,8 @@ public class Movie
     [MaxLength(500)]
     public string Description { get; set; }
 
-    [Precision(6,2)]
-    public decimal Price {  get; set; }
+    [Precision(6, 2)]
+    public decimal Price { get; set; }
 
     [MaxLength(500)]
     public string Trailer { get; set; }
@@ -113,8 +113,6 @@ public class Movie
     public MovieCategory MovieCategory { get; set; }
 
     public ICollection<ShowTime> ShowTimes { get; set; }
-
-
 }
 
 public class MovieCategory
