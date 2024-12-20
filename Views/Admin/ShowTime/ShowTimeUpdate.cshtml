@@ -1,0 +1,50 @@
+﻿@model ShowTimeInsertVM
+
+@{
+    ViewBag.Title = "Admin | Showtime Update";
+    Layout = "_AdminLayout";
+}
+
+<h2>Update Showtime</h2>
+
+<form asp-action="ShowTimeUpdate" method="post">
+    @Html.HiddenFor(model => model.ShowTimeId) <!-- Hidden field for ShowTimeId -->
+
+    <div class="form-group">
+        <label>Movie</label>
+        <select asp-for="MovieId" asp-items="Model.Movies" class="form-control">
+            <option value="">Select a Movie</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Hall</label>
+        <select asp-for="HallId" asp-items="Model.Halls" class="form-control">
+            <option value="">Select a Hall</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="ShowDate">Show Date</label>
+        <input asp-for="ShowDate" class="form-control" type="date"
+               min="@DateTime.Now.ToString("yyyy-MM-dd")"
+               max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")"
+               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="ShowDate" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Show Time</label>
+        <input asp-for="ShowTimeSpan" type="time" class="form-control" />
+        <span asp-validation-for="ShowTimeSpan" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Seats Available</label>
+        <input asp-for="SeatsAvailable" type="number" class="form-control" />
+        <span asp-validation-for="SeatsAvailable" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update</button>
+    <a asp-action="ShowTimeManagement" class="btn btn-secondary">Cancel</a>
+</form>

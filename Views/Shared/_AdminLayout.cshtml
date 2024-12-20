@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link rel="shortcut icon" href="/images/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/css/pager.css">
+    <link rel="stylesheet" href="/css/app.css" asp-append-version="true">
+    @RenderSection("head", false)
+</head>
+<body>
+
+
+
+
+    <main>
+        <div class="sidebar">
+            <ul>
+                <li><a href="/Admin" class=""><i class="fas fa-home"></i><span>Index</span></a></li>
+                <li><a href="/MoviesManagement/MovieManagement" class=""><i class="fas fa-info-circle"></i><span>Movies Management</span></a></li>
+                <li><a href="/Admin/Demo2" class=""><i class="fas fa-concierge-bell"></i><span>Demo 2</span></a></li>
+                <li><a href="/Admin/Demo3" class=""><i class="fa-solid fa-list"></i><span>Demo 3</span></a></li>
+                <li><a href="/Admin/SnackManagement" class=""><i class="fa fa-gift"></i><span>Snacks Management</span></a></li>
+                <li><a href="/Admin/Demo5" class=""><i class="fas fa-file-alt"></i><span>Demo 5</span></a></li>
+            </ul>
+        </div>
+        <div class="content">
+            <div class="navbar">
+                <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+            </div>
+            @RenderBody()
+        </div>
+        
+        
+    </main>
+
+
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="/js/jquery.validate.min.js"></script>
+    <script src="/js/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-ajax-unobtrusive/3.0.0/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="/js/app.js" asp-append-version="true"></script>
+    @RenderSection("foot", false)
+</body>
+</html>

@@ -1,0 +1,209 @@
+﻿@model MovieUpdateVM
+
+@{
+    ViewBag.Title = "Update Movie";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    /* 页面背景色 */
+    body {
+        background-color: #f4f4f4; /* 使用你提供的背景颜色 */
+        height: 100vh;
+        margin: 0;
+    }
+
+    /* 表单区域样式 */
+    .form-container {
+        margin-left:400px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        height: 100%;
+        width:100%
+    }
+
+    .form-section {
+        background-color: white; /* 白色背景 */
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        width: 85%; /* 宽度增加 */
+        max-width: 1000px; /* 控制最大宽度 */
+        position: relative; /* 为了定位Cancel按钮 */
+    }
+
+    /* 表单字段和按钮样式 */
+    .nice-form-group {
+        margin-bottom: 20px;
+        margin-right:20px;
+    }
+
+        .nice-form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .nice-form-group input,
+        .nice-form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+            .nice-form-group input:focus,
+            .nice-form-group select:focus {
+                border-color: #4CAF50;
+                outline: none;
+            }
+
+        .nice-form-group img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+    .upload {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        border: 2px dashed #ccc;
+        border-radius: 5px;
+        cursor: pointer;
+        text-align: center;
+        font-size: 16px;
+        margin-top: 10px;
+    }
+
+        .upload:hover {
+            background-color: #f9f9f9;
+        }
+
+    /* 按钮样式 */
+    .btn {
+        padding: 10px 20px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+    /* 设置Cancel按钮定位 */
+    .cancel-btn {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        font-size: 16px;
+        color: #007BFF;
+        text-decoration: none;
+        margin-bottom: 30px;
+    }
+
+        .cancel-btn:hover {
+            text-decoration: underline;
+        }
+</style>
+
+<div class="form-container">
+    <div class="form-section">
+        <div class="href-target" id="icons"></div>
+        <h1>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15.6 11.6L22 7v10l-6.4-4.5v-1zM4 5h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7c0-1.1.9-2 2-2z" />
+            </svg>
+            Update Movie
+        </h1>
+        <p>
+            Welcome to Update Movies. Here you can Edit the movie details.
+        </p>
+
+        <form asp-action="UpdateMovie" method="post" enctype="multipart/form-data">
+            <!-- 隐藏字段存储MovieId -->
+            <input type="hidden" asp-for="MovieId" />
+
+            <div class="nice-form-group">
+                <label asp-for="MovieName">Movie Name</label>
+                <input asp-for="MovieName" placeholder="Enter movie name" autofocus class="icon-left" />
+                <span asp-validation-for="MovieName"></span>
+            </div>
+
+            <div class="nice-form-group">
+                <label asp-for="Duration">Duration</label>
+                <input asp-for="Duration" type="time" class="icon-left" />
+                <span asp-validation-for="Duration"></span>
+            </div>
+
+            <div class="nice-form-group">
+                <label asp-for="Description">Description</label>
+                <input asp-for="Description" placeholder="Enter description" class="icon-left" />
+                <span asp-validation-for="Description"></span>
+            </div>
+
+            <div class="nice-form-group">
+                <label asp-for="Price">Price</label>
+                <input asp-for="Price" type="number" placeholder="Enter price" class="icon-left" />
+                <span asp-validation-for="Price"></span>
+            </div>
+
+            <div class="nice-form-group">
+                <label asp-for="Trailer">Trailer</label>
+                <input asp-for="Trailer" placeholder="Enter trailer URL" class="icon-left" />
+                <span asp-validation-for="Trailer"></span>
+            </div>
+
+            <div class="nice-form-group">
+                <label asp-for="NumOfPurchase">NumOfPurchase</label>
+                <input asp-for="NumOfPurchase" placeholder="Num Of Purchase" class="icon-left" readonly />
+                <span asp-validation-for="NumOfPurchase"></span>
+            </div>
+
+            <div class="nice-form-group">
+                <label asp-for="Category">Category</label>
+                <select asp-for="Category" class="icon-left upload">
+                    @foreach (var category in Model.MovieCategories)
+                    {
+                        <option value="@category.MovieCategoryId">@category.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="Category"></span>
+            </div>
+
+            <div class="nice-form-group">
+                <label asp-for="BannerURL">Upload New Image</label>
+                <label class="upload">
+                    <input asp-for="BannerURL" accept="image/jpeg,image/png" hidden />
+                    <img src="/banner/@(string.IsNullOrEmpty(Model.ExistingBannerPath) ? "default-image.jpg" : Model.ExistingBannerPath)" alt="Current Image" />
+                </label>
+                <span asp-validation-for="ExistingBannerPath" class="text-danger"></span>
+            </div>
+
+            <div class="nice-form-group">
+                <label asp-for="PosterURL">Upload New Image</label>
+                <label class="upload">
+                    <input asp-for="PosterURL" accept="image/jpeg,image/png" hidden />
+                    <img src="/poster/@(string.IsNullOrEmpty(Model.ExistingPosterPath) ? "default-image.jpg" : Model.ExistingPosterPath)" alt="Current Image" />
+                </label>
+                <span asp-validation-for="ExistingPosterPath" class="text-danger"></span>
+            </div>
+
+            <div class="toggle-code">
+                <button type="submit" class="btn btn-success">Update</button>
+            </div>
+
+            <!-- Cancel按钮放置到右下角 -->
+            <a href="javascript:history.back()" class="cancel-btn">Cancel</a>
+        </form>
+    </div>
+</div>

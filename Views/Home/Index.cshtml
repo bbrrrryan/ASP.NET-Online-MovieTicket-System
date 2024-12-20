@@ -1,7 +1,88 @@
-﻿
+﻿@model dynamic 
 @{
-    ViewBag.Title = "Test title";
+    ViewBag.Title = "GSB | Home";
 }
 
 
-<partial name = "_A" />
+<section class="carousel">
+    <button class="arrow left">&#8249;</button>
+    <button class="arrow right">&#8250;</button>
+    @foreach (var movie in Model.RMovies)
+    {
+        <div class="carousel-item">
+            <img src="~/banner/@movie.MovieBanner" alt="Movie Poster">
+            <div class="content">
+                <h1>@movie.MovieName</h1>
+                <a href="#" class="trailerButton" data-trailer-url="@movie.Trailer">
+                    <div class="circle">
+                        <span class="icon">▶</span>
+                    </div>
+                    <span class="button-text">Watch Trailer</span>
+                </a>
+            </div>
+        </div>
+    }
+</section>
+
+
+<!-- Modal for Video -->
+<div id="trailerModal" class="modal">
+    <div class="modal-contents">
+        <span class="close">&times;</span>
+        <iframe id="trailerIframe" width="850" height="450" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+</div>
+
+
+<section class="popular-movies">
+    <h2>Now Showing</h2>
+    <div class="movies">
+        @foreach (var movie in Model.RMovies)
+        {
+            <div class="movie">
+                <div class="movie-poster">
+                    <img src="~/poster/@movie.MoviePoster" alt="Movie Poster">
+                    <div class="movie-info">
+                        <!-- Info Icon -->
+                        <a href="@Url.Action("MovieInfo", "Movie", new { id = movie.MovieId })" class="info-icon" aria-label="More Info">
+                            <i class="fas fa-info-circle"></i>
+                        </a>
+                        <!-- Movie Details -->
+                        <div class="movie-details">
+                            <h3>@movie.MovieName</h3>
+                            <ul>
+                                <li>
+                                    <i class="fas fa-film" style="margin-right:10px;"> </i>
+                                    <span>  @movie.MovieCategory.Name</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-clock" style="margin-right:10px;"> </i>
+                                    <span>  @movie.Duration</span>
+                                </li>
+                            </ul>
+                            <!-- Buy Now Button -->
+                            <a href="@Url.Action("MovieShowTime", "Movie", new { id = movie.MovieId })" class="buy-now"><i class="fas fa-ticket-alt"></i> Buy Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<div class="top-movies-container">
+    <h2 class="top-title">Top 10 Movies</h2>
+
+    <div class="movie-list">
+        @for (int i = 0; i < Model.PMovies.Count; i++)
+        {
+            <div class="movie-item">
+                <span class="movie-rank">@(@i + 1)</span> <!-- Display Rank -->
+                <span class="movie-title">@Model.PMovies[i].MovieName</span>
+                <a href="@Url.Action("MovieShowTime", "Movie", new { id = @Model.PMovies[i].MovieId })" class="buy-now">
+                    <i class="fas fa-ticket-alt"></i> Buy Now
+                </a>
+            </div>
+        }
+    </div>
+</div>

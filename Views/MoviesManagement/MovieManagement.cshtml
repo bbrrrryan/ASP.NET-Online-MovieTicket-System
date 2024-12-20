@@ -1,0 +1,272 @@
+﻿@model MovieInsertVM
+
+
+
+@{
+	ViewBag.Title = "Admin | Movie Management";
+	Layout = "_AdminLayout";
+}
+
+
+<br>
+
+<div class="stats-container">
+	<!-- Total Movies -->
+	<div class="stat-card">
+		<h3>Total Movies</h3>
+		<p>@Model.Movies?.Count() record(s)</p>
+	</div>
+
+	<!-- Total Purchases -->
+	<div class="stat-card">
+		<h3>Total Purchases</h3>
+		<p>@Model.Movies?.Sum(m => m.NumOfPurchase)</p>
+	</div>
+
+
+	<!-- Total Revenue -->
+	<div class="stat-card">
+		<h3>Total Revenue</h3>
+		<p>RM @string.Format("{0:F2}", ViewBag.TotalRevenue)</p>
+	</div>
+
+	<!-- Latest Movie -->
+	<div class="stat-card">
+		<h3>Latest Movie</h3>
+		@if (ViewBag.LatestMovie != null)
+		{
+			<p>@ViewBag.LatestMovie.MovieName</p>
+		}
+		else
+		{
+			<p>No upcoming movies.</p>
+		}
+	</div>
+
+</div>
+
+<!-- Chart Row Container -->
+<div class="chart-row" style="display: flex; justify-content: space-between; gap: 20px; margin-top: 50px;">
+
+	<!-- Wave Chart Container -->
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
+		<canvas id="waveChart" width="400" height="250"></canvas>
+	</div>
+
+	<!-- Pie Chart Container -->
+	<div class="stat-card" style="flex: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Analytics</h3> <!-- Add Analysis Title -->
+		<canvas id="pieChart" width="200" height="100"></canvas>
+	</div>
+
+</div>
+
+
+
+
+
+<!-- Add Category Button -->
+<button id="addCategoryButton" class="btn btn-primary">Add Category</button>
+
+<!-- Hidden Form for Adding Category -->
+<div id="addCategoryForm" style="display: none; margin-top: 20px;">
+	<form asp-action="MovieCategoryInsert" method="post">
+		<div class="form-group">
+			<label for="Name">Category Name</label>
+			<input type="text" id="Name" name="Name" class="form-control" required />
+		</div>
+		<button type="submit" class="btn btn-success">Save</button>
+		<button type="button" id="cancelCategoryFormButton" class="btn btn-secondary">Cancel</button>
+	</form>
+</div>
+
+<!-- Add Movie Button -->
+<button id="addMovieButton" class="btn btn-primary" style="margin-top: 20px;">Add Movie</button>
+
+<!-- Hidden Form for Adding Movie -->
+<div id="addMovieForm" style="display: none; margin-top: 20px;">
+	<form class="form" method="post" enctype="multipart/form-data">
+
+		<label asp-for="MovieName">Movie Name</label>
+		<input asp-for="MovieName" autofocus data-upper>
+		<span asp-validation-for="MovieName"></span>
+
+		<label asp-for="Duration">Duration</label>
+		<input asp-for="Duration">
+		<span asp-validation-for="Duration"></span>
+
+		<label asp-for="Description">Description</label>
+		<input asp-for="Description">
+		<span asp-validation-for="Description"></span>
+
+		<label asp-for="Price">Price</label>
+		<input asp-for="Price" type="number">
+		<span asp-validation-for="Price"></span>
+
+		<label asp-for="Trailer">Trailer</label>
+		<input asp-for="Trailer">
+		<span asp-validation-for="Trailer"></span>
+
+		<label asp-for="Category">Category</label>
+		<select asp-for="Category" class="upload">
+			@foreach (var category in Model.MovieCategories)
+			{
+				<option value="@category.MovieCategoryId">@category.Name</option>
+			}
+		</select>
+		<span asp-validation-for="Category"></span>
+
+		<label asp-for="NumOfPurchase">NumOfPurchase</label>
+		<input asp-for="NumOfPurchase" type="number" value="0" readonly>
+		<span asp-validation-for="NumOfPurchase"></span>
+
+		<label asp-for="Banner"></label>
+		<label class="upload">
+			<input asp-for="Banner" accept="image/jpeg,image/png" hidden>
+			<img src="/poster/photo.jpg">
+		</label>
+		<span asp-validation-for="Banner"></span>
+
+		<label asp-for="Poster"></label>
+		<label class="upload">
+			<input asp-for="Poster" accept="image/jpeg,image/png" hidden>
+			<img src="/poster/photo.jpg">
+		</label>
+		<span asp-validation-for="Poster"></span>
+
+		<label asp-for="ReleaseDate">ReleaseDate</label>
+		<input asp-for="ReleaseDate" type="date">
+		<span asp-validation-for="ReleaseDate"></span>
+
+		<button type="submit" class="btn btn-success">Save</button>
+		<button type="button" id="cancelMovieFormButton" class="btn btn-secondary">Cancel</button>
+	</form>
+</div>
+
+<div class="chart-row" style="display: flex;">
+
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; ">
+		<div id="movieTableBody">
+			<partial name="_MoviesTablePartial">
+		</div>
+	</div>
+
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; align-items: center; width:600px; margin-top: 0;height:1130px
+;">
+		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Top 5 Selling Movies</h3>
+		<ul style="list-style: none; padding: 0; width: 100%;">
+			@foreach (var movie in ViewBag.TopMovies)
+			{
+				<li style="display: flex; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 10px;">
+					<!-- Movie Banner -->
+					<img src="/banner/@movie.MovieBanner" style="width: 550px; height: 200px; object-fit: cover; margin-right: 15px;">
+
+					<!-- Movie Details -->
+					<div style="flex: 1;">
+						<h4 style="margin: 0;">@movie.MovieName</h4>
+						<p style="margin: 5px 0; font-weight: bold;">Price: RM @string.Format("{0:F2}", movie.Price)</p>
+						<p style="margin: 0;">@movie.NumOfPurchase Purchase(s)</p>
+					</div>
+				</li>
+			}
+		</ul>
+	</div>
+
+</div>
+
+
+
+@section foot {
+	<script>
+		// Search form input handling with debounce
+		let timer = null;
+
+		$('#name').on('input', e => {
+			clearTimeout(timer);
+			timer = setTimeout(() => $(e.target.form).submit(), 500);
+		});
+
+		document.addEventListener('DOMContentLoaded', function () {
+			const movieNames = @Html.Raw(Json.Serialize(ViewBag.MovieNames));
+			const purchasesData = @Html.Raw(Json.Serialize(ViewBag.PurchasesData));
+			const totalPurchases = @Html.Raw(Json.Serialize(ViewBag.TotalPurchases));
+
+			// Wave Chart
+			const waveCtx = document.getElementById('waveChart').getContext('2d');
+			const waveChart = new Chart(waveCtx, {
+				type: 'line',
+				data: {
+					labels: movieNames,  // X-axis uses movie names
+					datasets: [{
+						label: 'Number of Purchases',
+						data: purchasesData,
+						fill: true,
+						borderColor: 'rgba(75, 192, 192, 1)',
+						backgroundColor: 'rgba(75, 192, 192, 0.2)',
+						tension: 0.4,
+						borderWidth: 2
+					}]
+				},
+				options: {
+					responsive: true,
+					scales: {
+						y: {
+							beginAtZero: true
+						},
+						x: {
+							display: false // Hide the x-axis labels (movie names)
+						}
+					},
+					plugins: {
+						tooltip: {
+							callbacks: {
+								label: function (tooltipItem) {
+									const movieLabel = tooltipItem.label;
+									const numOfPurchases = tooltipItem.raw;
+									return `${movieLabel}: ${numOfPurchases} Purchases`;
+								}
+							}
+						}
+					}
+				}
+			});
+
+			// Pie Chart 数据
+			const pieLabels = movieNames;
+			const pieData = purchasesData;
+
+			// Pie Chart 颜色
+			const pieColors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'];
+
+			// 获取 Canvas 上下文并创建 Pie Chart
+			const pieCtx = document.getElementById('pieChart').getContext('2d');
+			const pieChart = new Chart(pieCtx, {
+				type: 'pie',
+				data: {
+					labels: pieLabels,
+					datasets: [{
+						data: pieData,
+						backgroundColor: pieColors,
+						hoverOffset: 4
+					}]
+				},
+				options: {
+					responsive: true,
+					plugins: {
+						tooltip: {
+							callbacks: {
+								label: function (tooltipItem) {
+									const label = tooltipItem.label;
+									const value = tooltipItem.raw;
+									return `${label}: ${value}`;
+								}
+							}
+						}
+					}
+				}
+			});
+		});
+
+	</script>
+}

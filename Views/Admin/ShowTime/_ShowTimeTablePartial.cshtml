@@ -1,0 +1,79 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model ShowTimeManagementVM
+
+@{
+    string[] fields = ["Movie", "Hall", "ShowDate", "ShowTime", "Seats"];
+}
+
+@Html.Hidden("sort", "", new { form = "f" })
+@Html.Hidden("dir", "", new { form = "f" })
+
+<table>
+    <thead>
+        <tr>
+            @foreach (var f in fields)
+            {
+                string d = "asc";
+                string c = "";
+
+                if (f == ViewBag.Sort)
+                {
+                    d = ViewBag.Dir == "des" ? "asc" : "des";
+                    c = ViewBag.Dir;
+                }
+
+                <th>
+                    <a data-ajax="true"
+                       data-ajax-update="#target"
+                       data-ajax-loading="#loader"
+                       href="?name=@ViewBag.Name&sort=@f&dir=@d" class="@c">@f</a>
+                </th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var showtime in Model.ShowTimes)
+        {
+            <tr>
+                <td>@showtime.Movie.MovieName</td>
+                <td>@showtime.Hall.Name</td>
+                <td>@showtime.ShowDate.ToString("yyyy-MM-dd")</td>
+                <td>@showtime.ShowTimeSpan</td>
+                <td>@showtime.SeatsAvailable</td>
+                <td>
+                    <form asp-action="ShowTimeUpdate" method="get" class="d-inline" );">
+                        <input type="hidden" name="id" value="@showtime.ShowTimeId" />
+                        <button type="submit" class="btn btn-warning">Edit</button>
+                    </form>
+                    <form asp-action="ShowTimeDelete" method="post" class="d-inline"
+                          onsubmit="return confirm('Are you sure you want to delete this hall?');">
+                        <input type="hidden" name="id" value="@showtime.ShowTimeId" />
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@{
+    var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+    options.LinkToFirstPageFormat = "First";
+    options.LinkToLastPageFormat = "Last";
+    options.LinkToPreviousPageFormat = "Previous";
+    options.LinkToNextPageFormat = "Next";
+
+    var ajaxOptions = new AjaxOptions
+            {
+                HttpMethod = "get",
+                UpdateTargetId = "target",
+                LoadingElementId = "#loader",
+            };
+}
+
+@Html.PagedListPager(
+            Model.ShowTimes,
+            p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
+            PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+        )

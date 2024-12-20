@@ -4,42 +4,79 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewBag.Title</title>
-    <link rel="shortcut icon" href="/images/favicon.png">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
-    <link rel="stylesheet" href="/css/pager.css">
-    <link rel="stylesheet" href="/css/app.css" asp-append-version="true">
-    @RenderSection("head", false)
+    @RenderSection("Styles", required: false)
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/user.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-ajax-unobtrusive/3.2.6/jquery.unobtrusive-ajax.min.js"></script>
 </head>
+
 <body>
+    <div class="info">@Html.Raw(TempData["Info"])</div>
     <header>
-        <h1><a href="/">AJAX Programming</a></h1>
+        <!-- Logo -->
+        <a href="@Url.Action("Index", "Home")"
+            class="logo">GSB</a>
+        <!-- Navigation menu -->
+        <nav>
+            <ul>
+                <li><a href="@Url.Action("Index", "Home")">Home</a></li>
+                <li><a href="@Url.Action("Movies", "Movie")">Movies</a></li>
+                <li><a href="@Url.Action("About", "Home")">About</a></li>
+                <li><a href="@Url.Action("contactus", "Home")">Contact</a></li>
+            </ul>
+        </nav>
+        <!-- Search bar with user icon -->
+        <div class="search-bar">
+            <form id="searchForm">
+                <div class="search-container">
+                    @Html.TextBox("name", "",
+                             new { type = "search", id = "searchInput", placeholder = "Search movies..." })
+                    <button type="button" class="btn" id="search-button">
+                        <i class="fas fa-search" id="searchIcon"></i>
+                    </button>
+                    <button type="button" class="btn" id="clear-button">
+                        <i class="fas fa-times" id="clearIcon" style="display: none;"></i>
+                    </button>
+                </div>
+            </form>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="icon-container">
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <!-- Redirect to user_profile if logged in -->
+                <a class="nav-link" href="@Url.Action("user_profile", "Account")">
+                    <span class="user-icon"><i class="fas fa-user"></i></span>
+                </a>
+                <a class="nav-link" href="@Url.Action("Logout", "Account")">
+                    <span class="user-icon"><i class="fas fa-sign-out-alt"></i></span>
+                </a>
+            }
+            else
+            {
+                <!-- Redirect to sign_in if not logged in -->
+                <a class="nav-link" href="@Url.Action("Login", "Account")">
+                    <span class="user-icon"><i class="fas fa-user"></i></span>
+                </a>
+            }
+        </div>
     </header>
 
-    <nav>
-        <a href="/">Index</a>
-        <a href="/Home/Demo1">Demo 1</a>
-        <a href="/Home/Demo2">Demo 2</a>
-        <a href="/Home/Demo3">Demo 3</a>
-        <a href="/Home/Demo4">Demo 4</a>
-        <a href="/Home/Demo5">Demo 5</a>
-        <div></div>
-    </nav>
-
     <main>
-        <h1>@ViewBag.Title</h1>
         @RenderBody()
     </main>
 
+    <script src="/js/user.js" asp-append-version="true"></script>
+    @RenderSection("foot", false)
+
     <footer>
-        Developed by <b>BAE SUZY</b> &middot;
-        Copyrighted &copy; @DateTime.Today.Year
+        &copy; 2024 GSB. All rights reserved.
     </footer>
 
-    <script src="/js/jquery.min.js"></script>
-    <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
-    <script src="/js/jquery.validate.min.js"></script>
-    <script src="/js/jquery.validate.unobtrusive.min.js"></script>
-    <script src="/js/app.js" asp-append-version="true"></script>
-    @RenderSection("foot", false)
+
 </body>
 </html>

@@ -1,0 +1,260 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using X.PagedList;
+
+namespace Demo.Models;
+
+// View Models ----------------------------------------------------------------
+
+#nullable disable warnings
+
+public class LoginVM
+{
+    [StringLength(100)]
+    [EmailAddress]
+    public string Email { get; set; }
+
+    [StringLength(100, MinimumLength = 5)]
+    [DataType(DataType.Password)]
+    public string Password { get; set; }
+
+    public bool RememberMe { get; set; }
+}
+
+public class RegisterVM
+{
+    [Required]
+    [EmailAddress]
+    [Remote("CheckEmail", "Account", ErrorMessage = "Duplicated {0}.")]
+
+    public string Email { get; set; }
+
+    [Required]
+    [MinLength(6)]
+    public string Password { get; set; }
+
+    [Required]
+    [MaxLength(100)]
+    public string Name { get; set; }
+}
+
+
+public class UpdatePasswordVM
+{
+    [StringLength(100, MinimumLength = 5)]
+    [DataType(DataType.Password)]
+    [Display(Name = "Current Password")]
+    public string Current { get; set; }
+
+    [StringLength(100, MinimumLength = 5)]
+    [DataType(DataType.Password)]
+    [Display(Name = "New Password")]
+    public string New { get; set; }
+
+    [StringLength(100, MinimumLength = 5)]
+    [Compare("New")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Confirm Password")]
+    public string Confirm { get; set; }
+}
+
+public class UpdateProfileVM
+{
+    public string? Email { get; set; }
+
+    [StringLength(100)]
+    public string Name { get; set; }
+
+    public string Phone { get; set; }
+
+    public string Gender { get; set; }
+    public string Race { get; set; }
+    public DateTime DateOfBirth{ get; set; }
+    public string? PhotoURL { get; set; }
+
+    public IFormFile? Photo { get; set; }
+}
+
+public class VerifyEmailVM
+{
+    public string Email { get; set; }
+    public string OTP { get; set; }
+}
+
+public class ResetPasswordVM
+{
+    [StringLength(100)]
+    [EmailAddress]
+    public string Email { get; set; }
+}
+
+
+public class MovieInsertVM
+{
+    [Required(ErrorMessage = "Movie Name is required")]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "Movie Name must be between 2 and 100 characters")]
+    public string? MovieName { get; set; }  // Nullable property
+
+    [Required(ErrorMessage = "Duration is required")]
+    [RegularExpression(@"^\d{1,3}:[0-5]\d$", ErrorMessage = "Duration must be in the format HH:MM")]
+    public string? Duration { get; set; }  // Nullable property
+
+    public IFormFile? Banner { get; set; }
+
+    public IFormFile? Poster { get; set; }
+
+    public DateOnly ReleaseDate { get; set; }
+
+    public int NumOfPurchase { get; set; }
+
+    [MaxLength(200, ErrorMessage = "Description cannot exceed 200 characters")]
+    public string? Description { get; set; }  // Nullable property
+
+    [Range(0.01, 9999.99)]
+    [RegularExpression(@"\d+(\.\d{1,2})?", ErrorMessage = "Invalid {0} format.")]
+    public decimal Price { get; set; }
+
+    [MaxLength(500, ErrorMessage = "Trailer URL cannot exceed 500 characters")]
+    [DataType(DataType.Url, ErrorMessage = "Invalid URL format")]
+    public string? Trailer { get; set; }  // Nullable property
+
+    [Required(ErrorMessage = "Category is required")]
+    public int Category { get; set; }  // Nullable property
+
+    public IPagedList<Movie>? Movies { get; set; }
+    public List<MovieCategory> MovieCategories { get; set; } = new List<MovieCategory>();
+
+    public int? Page { get; set; }  // Add this property to handle pagination
+
+
+}
+
+public class MovieUpdateVM
+{
+    public int MovieId { get; set; }
+
+    [Required(ErrorMessage = "Movie Name is required")]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "Movie Name must be between 2 and 100 characters")]
+    public string? MovieName { get; set; }
+
+    [Required(ErrorMessage = "Duration is required")]
+    [RegularExpression(@"^\d{1,3}:[0-5]\d$", ErrorMessage = "Duration must be in the format HH:MM")]
+    public string? Duration { get; set; }
+
+    [MaxLength(200, ErrorMessage = "Description cannot exceed 200 characters")]
+    public string? Description { get; set; }
+
+    public DateOnly ReleaseDate { get; set; }
+
+    [Range(0.01, 9999.99)]
+    [RegularExpression(@"\d+(\.\d{1,2})?", ErrorMessage = "Invalid {0} format.")]
+    public decimal Price { get; set; }
+
+    [MaxLength(500, ErrorMessage = "Trailer URL cannot exceed 500 characters")]
+    [DataType(DataType.Url, ErrorMessage = "Invalid URL format")]
+    public string? Trailer { get; set; }
+
+    [Required(ErrorMessage = "Category is required")]
+    public int Category { get; set; }
+
+    public string? ExistingBannerPath { get; set; } // 当前图片路径
+
+    public string? Banner { get; set; }
+
+    public IFormFile? BannerURL { get; set; } // 用于上传新图片
+
+    public string? ExistingPosterPath { get; set; } // 当前图片路径
+
+    public string? Poster { get; set; }
+
+    public IFormFile? PosterURL { get; set; } // 用于上传新图片
+
+    public int NumOfPurchase { get; set; }
+
+    public List<Movie> Movies { get; set; } = new List<Movie>();
+
+    public List<MovieCategory> MovieCategories { get; set; } = new List<MovieCategory>();
+}
+
+public class HallInsertVM
+{
+    [Required(ErrorMessage = "Hall Name is required")]
+    [StringLength(100, MinimumLength = 2)]
+    public string HallName { get; set; }  // Nullable property
+
+    [Required(ErrorMessage = "Number of seats is required")]
+    public int NumberOfSeats { get; set; }  // Nullable property
+
+    public IPagedList<Hall>? Halls { get; set; } // Update to IPagedList
+}
+
+public class HallUpdateVM
+{
+    public int HallId { get; set; }
+
+    [Required(ErrorMessage = "Hall Name is required")]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "Hall Name must be between 2 and 100 characters")]
+    public string HallName { get; set; }  // Hall Name
+
+    [Required(ErrorMessage = "Number of seats is required")]
+    [Range(1, int.MaxValue, ErrorMessage = "Number of seats must be at least 1")]
+    public int NumberOfSeats { get; set; }  // Number of seats
+    public List<Hall> Halls { get; set; } = new List<Hall>();
+
+}
+
+public class ShowTimeManagementVM
+{
+    public IPagedList<ShowTime> ShowTimes { get; set; } // Update to IPagedList
+}
+
+public class ShowTimeInsertVM
+{
+    public int ShowTimeId { get; set; }
+    public int MovieId { get; set; }
+    public int HallId { get; set; }
+    public DateTime ShowDate { get; set; }
+    public TimeSpan ShowTimeSpan { get; set; }
+    public int SeatsAvailable { get; set; }
+
+    public List<SelectListItem> Movies { get; set; } = new List<SelectListItem>();
+    public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
+}
+
+public class ShowTimeUpdate
+{
+    [Required]
+    public int ShowTimeId { get; set; }
+
+    [Required]
+    [ForeignKey("Movie")]
+    public int MovieId { get; set; }
+
+    [Required]
+    [ForeignKey("Hall")]
+    public int HallId { get; set; }
+
+    [Required]
+    [DataType(DataType.Date)]
+    public DateTime ShowDate { get; set; }
+
+    [Required]
+    [DataType(DataType.Time)]
+    public TimeSpan ShowTimeSpan { get; set; }
+
+    [Required]
+    public int SeatsAvailable { get; set; }
+
+    public List<SelectListItem> Movies { get; set; } = new List<SelectListItem>();
+    public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
+}
+
+public class SnackCategoryInsertVM
+{
+    [Required(ErrorMessage = "Category Name is required")]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "Category Name must be between 2 and 100 characters")]
+    public string? Name { get; set; }  // Make Name nullable
+}
+

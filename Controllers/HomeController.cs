@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
@@ -15,155 +16,45 @@ public class HomeController : Controller
     // GET: Home/Index
     public IActionResult Index()
     {
-        var m = db.Students;
+        var currentDate = DateTime.Now;
+        var currentDateOnly = DateOnly.FromDateTime(currentDate);
+        //Recent movie
+        var rMovies = db.Movies
+                     .Where(m => m.ReleaseDate >= currentDateOnly.AddDays(-10) && m.ReleaseDate <= currentDateOnly.AddDays(30))
+                     .Include(m => m.MovieCategory)
+                     .OrderBy(m => m.ReleaseDate)
+                     .ToList();
+        var pMovies = db.Movies
+                     .Include(m => m.MovieCategory)
+                     .OrderByDescending(m => m.NumOfPurchase)
+                     .Take(10)
+                     .ToList();
 
-        return View(m);
-    }
-
-    // GET: Home/Detail
-    public IActionResult Detail(string? id)
-    {
-        var m = db.Students.Find(id);
-
-        if (m == null)
+        var model = new
         {
-            return RedirectToAction("Index");
-        }
-
-        return View(m);
-    }
-
-    // GET: Home/Demo1
-    public IActionResult Demo1(string? programId)
-    {
-        ViewBag.Programs = db.Programs;
-
-        var m = db.Students
-                  .Where(s => s.ProgramId == programId ||
-                              programId == null);
-
-        // TODO
-        if (Request.IsAjax())
-        {
-            return PartialView("_A",m);
-        }
-
-
-        return View(m);
-    }
-
-    // GET: Home/Demo2
-    public IActionResult Demo2(string? name)
-    {
-        name = name?.Trim() ?? "";
-
-        var m = db.Students
-                  .Where(s => s.Name.Contains(name));
-
-        // TODO
-        if (Request.IsAjax())
-        {
-            return PartialView("_A", m);
-        }
-
-        return View(m);
-    }
-
-    // GET: Home/Demo3
-    public IActionResult Demo3(string? sort, string? dir)
-    {
-        ViewBag.Sort = sort;
-        ViewBag.Dir  = dir;
-
-        Func<Student, object> fn = sort switch
-        {
-            "Id"      => s => s.Id,
-            "Name"    => s => s.Name,
-            "Gender"  => s => s.Gender,
-            "Program" => s => s.ProgramId,
-            _         => s => s.Id,
+            RMovies = rMovies,
+            PMovies = pMovies
         };
 
-        var m = dir == "des" ?
-                db.Students.OrderByDescending(fn) :
-                db.Students.OrderBy(fn);
-
-        // TODO
-        if (Request.IsAjax())
-        {
-            return PartialView("_B", m);
-        }
-
-        return View(m);
+        return View(model);
     }
 
-    // GET: Home/Demo4
-    public IActionResult Demo4(int page = 1)
+    [HttpGet]
+    public IActionResult SearchMovies(string? name)
     {
-        if (page < 1)
-        {
-            return RedirectToAction(null, new { page = 1 });
-        }
+        // Your logic to fetch the search results based on the query
+        var results = db.Movies
+                        .Where(m => m.MovieName.Contains(name))
+                        .ToList();
 
-        var m = db.Students.ToPagedList(page, 10);
+        return Json(results); // Partial view to return the results
+    }  
 
-        if (page > m.PageCount && m.PageCount > 0)
-        {
-            return RedirectToAction(null, new { page = m.PageCount });
-        }
-
-        // TODO
-        if (Request.IsAjax())
-        {
-            return PartialView("_C", m);
-        }
-
-        return View(m);
-    }
-
-    // GET: Home/Demo5
-    public IActionResult Demo5(string? name, string? sort, string? dir, int page = 1)
+    public ActionResult Login()
     {
-        // (1) Searching ------------------------
-        ViewBag.Name = name = name?.Trim() ?? "";
-
-        var searched = db.Students.Where(s => s.Name.Contains(name));
-
-        // (2) Sorting --------------------------
-        ViewBag.Sort = sort;
-        ViewBag.Dir  = dir;
-
-        Func<Student, object> fn = sort switch
-        {
-            "Id"      => s => s.Id,
-            "Name"    => s => s.Name,
-            "Gender"  => s => s.Gender,
-            "Program" => s => s.ProgramId,
-            _         => s => s.Id,
-        };
-
-        var sorted = dir == "des" ?
-                     searched.OrderByDescending(fn) :
-                     searched.OrderBy(fn);
-
-        // (3) Paging ---------------------------
-        if (page < 1)
-        {
-            return RedirectToAction(null, new { name, sort, dir, page = 1 });
-        }
-
-        var m = sorted.ToPagedList(page, 10);
-
-        if (page > m.PageCount && m.PageCount > 0)
-        {
-            return RedirectToAction(null, new { name, sort, dir, page = m.PageCount });
-        }
-
-        if (Request.IsAjax())
-        {
-            return PartialView("_D", m);
-        }
-
-        return View(m);
+        ViewBag.HideLayout = true;
+        return View();
     }
+
+
 }
