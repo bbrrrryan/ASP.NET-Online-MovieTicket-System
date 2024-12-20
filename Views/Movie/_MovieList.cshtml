@@ -1,0 +1,54 @@
+﻿@model IEnumerable<Movie>
+
+@if (Model.Any())
+{
+    <div class="movies" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; padding: 0px 100px 20px 100px">
+        @foreach (var movie in Model)
+        {
+            <div class="movie">
+                <div class="movie-poster">
+                    <img src="~/poster/@movie.MoviePoster" alt="Movie Poster">
+                    <div class="movie-info">
+                        <a href="@Url.Action("MovieInfo", "Movie", new { id = movie.MovieId })" class="info-icon" aria-label="More Info">
+                            <i class="fas fa-info-circle"></i>
+                        </a>
+                        <div class="movie-details">
+                            <h3>@movie.MovieName</h3>
+                            <ul>
+                                <li>
+                                    <i class="fas fa-film" style="margin-right: 10px;"></i>
+                                    <span>@movie.MovieCategory.Name</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-clock" style="margin-right: 10px;"></i>
+                                    <span>@movie.Duration</span>
+                                </li>
+                            </ul>
+                            <a href="@Url.Action("MovieShowTime", "Movie", new { id = movie.MovieId })" class="buy-now">
+                                <i class="fas fa-ticket-alt"></i> Buy Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <p style="color: white;
+           background-color: rgba(255, 0, 0, 0.8);
+           padding: 20px;
+           text-align: center;
+           font-size: 18px;
+           border-radius: 8px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           height: 300px;
+           margin: 300px 0 300px 0;">
+   
+        <i class="fas fa-exclamation-circle" style="margin-right: 10px;"></i>
+        No movies found for the selected category.
+    </p>
+}
