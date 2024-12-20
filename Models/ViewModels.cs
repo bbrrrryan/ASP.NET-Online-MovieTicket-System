@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
 using X.PagedList;
 
 namespace Demo.Models
@@ -102,3 +103,5 @@ namespace Demo.Models
         }
 
 }
+
+
