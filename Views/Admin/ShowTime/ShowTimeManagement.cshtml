@@ -1,0 +1,36 @@
+﻿@{
+    ViewBag.Title = "Admin | ShowTime Management";
+    Layout = "_AdminLayout";
+}
+
+<div class="content">
+    <h1>Showtime Management</h1>
+    <form method="post" asp-action="ShowTimeAdd" style="display: inline;">
+        <button type="submit" class="btn btn-sm btn-warning">Add ShowTime</button>
+    </form>
+    <!-- Search Form -->
+    <form data-ajax="true"
+          data-ajax-update="#target"
+          data-ajax-loading="#loader"
+          id="f">
+        @Html.TextBox("name", "",
+                 new { type = "search", autofocus = "", data_trim = "" })
+        <button>Search</button>
+    </form>
+
+    <!-- ShowTimes Table -->
+    <div id="target">
+        <partial name="ShowTime/_ShowTimeTablePartial" />
+    </div>
+</div>
+
+@section foot{
+    <script>
+        let timer = null;
+
+        $('#name').on('input', e => {
+            clearTimeout(timer);
+            timer = setTimeout(() => $(e.target.form).submit(), 500);
+        });
+    </script>
+}

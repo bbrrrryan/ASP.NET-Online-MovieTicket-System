@@ -1,133 +1,198 @@
-﻿/* Font ----------------------------------------------------------------------- */
+﻿/* Font -------------------------------------------------------------------- */
 
-body, input, select, textarea, button {
-    font: 16px Roboto, sans-serif;
-}
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
 
-/* Layout --------------------------------------------------------------------- */
 
-body {
+/* Default Layout ------------------------------------------------------------------ */
+* {
     margin: 0;
-    height: 100vh;
-    display: grid;
-    grid: auto auto 1fr auto / auto;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
 }
-
-header, 
-footer {
-    background: #ccc;
-    padding: 10px 50px;
-}
-
-.sidebar {
-    width: 200px;
-    background-color: #19191a;
-    color: #fff;
-    padding: 20px;
-    padding: 20px;
+body{
+    background: #f0faff;
     display: flex;
-    gap: 10px;
+    min-height: 100vh;
+}
+
+::-webkit-scrollbar{
+    display: none;
+}
+
+/* Sidebar styles */
+.sidebar {
+    width: 60px; /* 缩小状态下的宽度，显示图标 */
+    background-color: #ffffff;
+    color: #333;
+    padding: 20px 10px; /* 调整 padding 适配小宽度 */
+    display: flex;
+    flex-direction: column;
     align-items: center;
     position: fixed;
-    left: -200px;
+    left: 0;
     top: 0;
     bottom: 0;
-    transition: transform 0.3s ease;
-    transform: translateX(0);
+    transition: transform 0.3s ease, width 0.3s ease;
+    overflow: hidden; /* 防止文字溢出 */
 }
 
-.sidebar.active {
-   left: 0px;
+    .sidebar.active {
+        width: 280px; /* 展开状态的宽度 */
+        align-items: flex-start;
+    }
+
+    .sidebar ul {
+        list-style: none;
+        padding: 0;
+        width: 100%;
+    }
+
+        .sidebar ul li {
+            margin: 15px 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+            .sidebar ul li a {
+                color: #333;
+                text-decoration: none;
+                font-size: 18px;
+                padding: 10px;
+                display: flex;
+                align-items: center;
+                border-radius: 5px;
+                transition: background-color 0.3s ease, color 0.3s ease;
+                width: 100%;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+                .sidebar ul li a i {
+                    font-size: 20px;
+                    color: #ccc;
+                    min-width: 40px; /* 确保图标区域对齐 */
+                    text-align: center;
+                }
+
+                .sidebar ul li a:hover i {
+                    color: #1e40af; /* 深蓝色 */
+                }
+
+                .sidebar ul li a span {
+                    opacity: 0;
+                    margin-left: 10px;
+                    transition: opacity 0.3s ease;
+                }
+
+    .sidebar.active ul li a span {
+        opacity: 1; /* 显示文字 */
+    }
+
+    /* 激活时图标颜色变为蓝色 */
+    .sidebar ul li a.active i {
+        color: #007bff; /* 激活状态下图标变为蓝色 */
+    }
+
+    /* 悬停时图标颜色变为蓝色 */
+    .sidebar ul li a:hover i {
+        color: #007bff; /* 悬停状态下图标变为蓝色 */
+    }
+
+
+
+
+
+
+/* Navbar and content styles */
+.content {
+    margin-left: 120px; /* 缩小状态下的左边距 */
+    transition: margin-left 0.3s ease;
 }
 
-.sidebar .logo {
-    font-size: 25px;
-    font-weight: 500;
+    .content.full-width {
+        margin-left: 350px; /* 展开状态下的左边距 */
+    }
+
+.navbar .menu-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    margin: 10px;
+    outline: none;
+    color: #333;
+}
+
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 20px;
 }
 
-header img {
-    width: 36px;
-    height: 36px;
-    border: 1px solid #999;
-    border-radius: 5px;
+
+.navbar .menu-toggle{
+    padding: 10px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
 }
 
-nav {
-    background: #999;
-    padding: 0 50px;
+
+.navbar .nav-links {
+    list-style: none;
     display: flex;
+    margin: 0;
+    padding: 0;
 }
 
-nav a {
-    background: #666;
-    color: #fff;
+.navbar .nav-links li {
+    margin: 0 10px;
+}
+
+.navbar .nav-links li a {
     text-decoration: none;
-    padding: 5px 10px;
-    white-space: nowrap;
+    color: #000;
+    font-size: 18px;
 }
 
-nav a:hover {
-    background: #333;
+.nav-links li a:hover{
+    color: #c70000;
 }
 
-nav b {
-    padding: 5px 10px;
-    white-space: nowrap;
+/* Main ------------------------------------------------------------------- */
+
+.main-content {
+    padding: 20px;
+    border-radius: 10px;
 }
 
-nav div {
-    flex: 1;
-}
-
-main {
-    padding: 20px 50px;
-}
-
-main h1 {
+h1 {
     margin-top: 0;
 }
 
-/* Table ---------------------------------------------------------------------- */
+/* Table ------------------------------------------------------------------- */
 
 .table {
     border-collapse: collapse;
 }
 
-.table th, 
-.table td {
+.table th, .table td {
     border: 1px solid #333;
     padding: 5px;
 }
 
 .table th {
-    background: #666;
     color: #fff;
+    background: #666;
 }
 
 .table tr:hover td {
     background: #ccc;
-}
-
-.detail th {
-    text-align: left;
-}
-
-.table th a {
-    color: inherit;
-    display: block;
-}
-
-.table th a.asc::after {
-    content: ' ▴';
-}
-
-.table th a.des::after {
-    content: ' ▾';
-}
-
-.table tr:has(input:checked) td {
-    background: #999;
 }
 
 .table td:last-child {
@@ -135,67 +200,39 @@ main h1 {
 }
 
 .table .popup {
-    background: #fff;
-    border: inherit;
-    padding: inherit;
     position: absolute;
-    z-index: 1;
-    white-space: nowrap;
     top: 50%;
     left: 100%;
-    transform: translate(5px, -50%);
+    translate: 5px -50%;
+    z-index: 999;
+    border: 1px solid #333;
     display: none;
-}
-
-.table img.popup {
-    padding: 0;
 }
 
 .table tr:hover .popup {
     display: block;
 }
 
-/* Pager ---------------------------------------------------------------------- */
 
-.pagination a,
-.pagination span {
-    background: #666 !important;
-    color: #fff !important;
-    border: 1px solid #000 !important;
-}
 
-.pagination a:hover,
-.pagination span:hover {
-    background: #333 !important;
-}
+/* Flash Message ----------------------------------------------------------- */
 
-.pagination .active a,
-.pagination .active span {
-    background: #333 !important;
-}
-
-.pagination .disabled a,
-.pagination .disabled span {
-    background: #ccc !important;
-}
-
-/* Flash Message -------------------------------------------------------------- */
-
-.info {
+#info {
     position: fixed;
-    background: #666;
     color: #fff;
+    background: #666;
     border: 1px solid #333;
     border-radius: 5px;
     padding: 10px 20px;
-    max-width: 500px;
     left: 50%;
-    transform: translate(-50%, 0);
+    translate: -50% 0;
+    z-index: 999;
+
     top: -100px;
     opacity: 0;
 }
 
-.info:not(:empty) {
+#info:not(:empty) {
     animation: fade 5s;
 }
 
@@ -206,7 +243,7 @@ main h1 {
     100% { top: -100px; opacity: 0; }
 }
 
-/* Form ----------------------------------------------------------------------- */
+/* Form -------------------------------------------------------------------- */
 
 label > * {
     vertical-align: text-top;
@@ -221,47 +258,407 @@ label > * {
 }
 
 .form > label:not(:has(*)) {
+    place-self: stretch;
     background: #ccc;
     font-weight: bold;
     padding: 5px;
-    place-self: stretch;
 }
 
-.form > section,
-.validation-summary-valid,
-.validation-summary-errors {
+.form > section {
     grid-column: 1 / -1;
 }
 
-.validation-summary-valid ul,
-.validation-summary-errors ul {
-    margin: 0;
-}
-
-.field-validation-error,
-.validation-summary-errors {
+.err {
     color: red;
 }
 
-/* Photo Upload --------------------------------------------------------------- */
+/* Table styling */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 1em;
+    text-align: left;
+}
 
-.upload img {
-    display: block;
-    border: 1px solid #333;
-    width: 200px;
-    height: 200px;
-    object-fit: cover;
+
+table thead tr {
+    background-color: #f2f2f2;
+    color: #333;
+    font-weight: bold;
+}
+
+table th, table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+table tbody tr:nth-of-type(even) {
+    background-color: #f9f9f9;
+}
+
+table tbody tr:hover {
+    background-color: #f1f1f1;
+}
+
+.sort-link.asc::after {
+    content: "▲"; /* 升序箭头 */
+    margin-left: 5px;
+}
+
+.sort-link.des::after {
+    content: "▼"; /* 降序箭头 */
+    margin-left: 5px;
+}
+
+
+/* Button styling */
+.action-btn {
+    display: inline-block;
+    padding: 8px 16px;
+    margin-right: 5px;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 5px;
     cursor: pointer;
 }
 
-/* Badge ---------------------------------------------------------------------- */
-
-.badge {
-    display: inline-block;
-    background-color: #666;
-    color: #fff;
-    border: 1px solid #333;
-    border-radius: 3px;
-    min-width: 30px;
-    text-align: center;
+.edit-btn {
+    background-color: #3498db;
+    color: white;
 }
+
+.delete-btn {
+    background-color: #e74c3c;
+    color: white;
+}
+
+table img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+}
+
+
+/* Responsive */
+@media (max-width: 768px) {
+    table thead {
+        display: none;
+    }
+    table, table tbody, table tr, table td {
+        display: block;
+        width: 100%;
+    }
+    table tr {
+        margin-bottom: 15px;
+    }
+    table td {
+        text-align: right;
+        padding-left: 50%;
+        position: relative;
+    }
+    table td:before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        padding-left: 15px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+}
+
+/*----------------------------------------------------------Search Bar-------------------------------------------------------------------------*/
+/* Style the search container to align the input and button */
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 400px; /* Set the maximum width of the search bar */
+    width: 100%;
+}
+
+/* Style the search input box */
+#name {
+    width: 100%;
+    padding: 10px 40px 10px 20px; /* Add padding to create space for the icon */
+    border: 2px solid #ccc;
+    border-radius: 50px; /* Create rounded corners for an oval shape */
+    font-size: 16px;
+    outline: none;
+}
+
+/* Style the search button */
+.search-button {
+    position: absolute;
+    right: 10px; /* Position the button on the right side */
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 10px;
+}
+
+    /* Style the icon inside the button */
+    .search-button i {
+        font-size: 18px;
+        color: #888; /* Icon color */
+    }
+
+    /* Add hover effect for the button */
+    .search-button:hover i {
+        color: #333; /* Darker color on hover */
+    }
+
+/* Optional: Add a border focus effect on the input */
+#name:focus {
+    border-color: #007bff;
+}
+
+/*---------------------------------------------------------------------container total-----------------------------------------------*/
+.stats-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.stat-card {
+    background-color: #f4f4f4;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    flex: 1;
+    margin: 0 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: scale(1.05);
+}
+
+.stat-card h3 {
+    font-size: 18px;
+    color: #333;
+}
+
+.stat-card p {
+    font-size: 24px;
+    font-weight: bold;
+    color: #007bff;
+}
+
+
+/* General styles for the button and form */
+#addCategoryButton {
+    margin: 20px 0;
+    margin: 20px 0;
+    background: #0056b3; /* Dark grey */
+    border-radius: 5px;
+    padding: 10px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+    width: 130px;
+}
+
+    /* Hover effect for the Add Movie button */
+    #addCategoryButton:hover {
+        background: #1e40af; /* Darker grey on hover */
+        transform: scale(1.05); /* Slight zoom effect */
+    }
+
+/* Full-screen overlay background */
+#overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6m); /* Grey background with transparency */
+    z-index: 999; /* Ensure it appears above other elements */
+    display: none; /* Initially hidden */
+}
+
+/* Popup form styling */
+#addCategoryForm {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    z-index: 1000; /* Above the overlay */
+    width: 500px;
+    display: none; /* Initially hidden */
+}
+
+    /* Input field styling */
+    #addCategoryForm .form-group {
+        margin-bottom: 15px;
+    }
+
+    #addCategoryForm .form-control {
+        width: 95%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    /* Button styling */
+    #addCategoryForm .btn {
+        margin-right: 10px;
+        border-radius: 5px;
+    }
+
+    /* Save button (blue) */
+    #addCategoryForm .btn-success {
+        background-color: #0056b3; /* Blue color */
+        border-color: #0056b3; /* Match border color */
+        color: white; /* White text */
+        transition: background-color 0.3s, border-color 0.3s; /* Smooth hover transition */
+    }
+
+        #addCategoryForm .btn-success:hover {
+            background-color: #1e40af; /* Darker blue on hover */
+            border-color: #1e40af; /* Match border color on hover */
+        }
+
+    /* Cancel button (red) */
+    #addCategoryForm .btn-secondary {
+        background-color: #dc3545; /* Red color */
+        border-color: #dc3545; /* Match border color */
+        color: white; /* White text */
+        transition: background-color 0.3s, border-color 0.3s; /* Smooth hover transition */
+    }
+
+        #addCategoryForm .btn-secondary:hover {
+            background-color: #a71d2a; /* Darker red on hover */
+            border-color: #a71d2a; /* Match border color on hover */
+        }
+
+
+
+/* General styles for the Add Movie button */
+#addMovieButton {
+    margin: 20px 0;
+    background: #0056b3; /* Dark grey */
+    border-radius: 5px;
+    padding: 10px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+    width: 130px;
+}
+
+    /* Hover effect for the Add Movie button */
+    #addMovieButton:hover {
+        background: #1e40af; /* Darker grey on hover */
+        transform: scale(1.05); /* Slight zoom effect */
+    }
+
+/* Full-screen overlay background */
+#movieOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6m); /* Grey background with transparency */
+    z-index: 999; /* Ensure it appears above other elements */
+    display: none; /* Initially hidden */
+}
+
+/* Popup form styling */
+#addMovieForm {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    z-index: 1000; /* Above the overlay */
+    width: 500px;
+    display: none; /* Initially hidden */
+    overflow-y: auto; /* Allow scrolling for long forms */
+    max-height: 90%; /* Prevent form from exceeding viewport height */
+}
+
+    /* Input field styling */
+    #addMovieForm input,
+    #addMovieForm select {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    /* Validation message styling */
+    #addMovieForm span {
+        color: red;
+        font-size: 0.9em;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    /* Button styling */
+    #addMovieForm .btn-success {
+        background-color: #0056b3; /* Blue color */
+        border-color: #0056b3;
+        color: white;
+        border-radius: 5px;
+        transition: background-color 0.3s, border-color 0.3s;
+    }
+
+        #addMovieForm .btn-success:hover {
+            background-color: #1e40af; /* Darker blue */
+            border-color: #1e40af;
+        }
+
+    #addMovieForm .btn-secondary {
+        background-color: #dc3545; /* Red color */
+        border-color: #dc3545;
+        color: white;
+        border-radius: 5px;
+        transition: background-color 0.3s, border-color 0.3s;
+    }
+
+        #addMovieForm .btn-secondary:hover {
+            background-color: #a71d2a; /* Darker red */
+            border-color: #a71d2a;
+        }
+
+    /* Label styling */
+    #addMovieForm label {
+        font-weight: bold;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    /* Image upload styling */
+    #addMovieForm .upload {
+        display: block;
+        margin-bottom: 15px;
+    }
+
+        #addMovieForm .upload img {
+            max-width: 100px;
+            height: auto;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+th {
+    text-decoration: none;
+}
+
+
+
+

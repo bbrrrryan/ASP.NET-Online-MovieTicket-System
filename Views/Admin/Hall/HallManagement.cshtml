@@ -1,0 +1,70 @@
+﻿@model HallInsertVM
+
+@{
+    ViewBag.Title = "Admin | Hall Management";
+    Layout = "_AdminLayout";
+}
+
+<div class="content">
+
+    <h1>Halls Management</h1>
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Info"]
+        </div>
+    }
+    <!-- Add Hall Button -->
+    <button id="addHallButton" class="btn btn-primary">Add Hall</button>
+
+    <form data-ajax="true"
+          data-ajax-update="#target"
+          data-ajax-loading="#loader"
+          id="f">
+        @Html.TextBox("name", "",
+                 new { type = "search", autofocus = "", data_trim = "" })
+        <button>Search</button>
+    </form>
+    <!-- Hidden Form for Adding Hall -->
+    <div id="addHallForm" style="display: none; margin-top: 20px;">
+        <form asp-action="HallAdd" method="post">
+            <div class="form-group">
+                <label asp-for="HallName">Hall Name</label>
+                <input asp-for="HallName" class="form-control" required />
+                <span asp-validation-for="HallName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="NumberOfSeats">Number of Seats</label>
+                <input asp-for="NumberOfSeats" type="number" class="form-control" required />
+                <span asp-validation-for="NumberOfSeats" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-success">Save</button>
+            <button type="button" id="cancelHallFormButton" class="btn btn-secondary">Cancel</button>
+        </form>
+
+    </div>
+    <div id="target">
+        <partial name="Hall/_HallsTablePartial" />
+    </div>
+</div>
+
+@section foot{
+    <script>
+        let timer = null;
+
+        $('#name').on('input', e => {
+            clearTimeout(timer);
+            timer = setTimeout(() => $(e.target.form).submit(), 500);
+        });
+
+        document.getElementById('addHallButton').addEventListener('click', function () {
+            document.getElementById('addHallForm').style.display = 'block';
+        });
+
+        document.getElementById('cancelHallFormButton').addEventListener('click', function () {
+            document.getElementById('addHallForm').style.display = 'none';
+        });
+
+    </script>
+}
+
