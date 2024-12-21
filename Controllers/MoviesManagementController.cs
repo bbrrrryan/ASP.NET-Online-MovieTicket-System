@@ -101,11 +101,6 @@ public class MoviesManagementController : Controller
 
 
 
-
-
-
-
-
     [HttpPost]
     public IActionResult MovieManagement(MovieInsertVM vm)
     {
@@ -186,17 +181,16 @@ public class MoviesManagementController : Controller
             Trailer = movie.Trailer,
             Category = movie.MovieCategoryId,
             ReleaseDate = movie.ReleaseDate,
-            Banner = movie.MovieBanner,
-            Poster = movie.MoviePoster,
-
+            Banner = movie.MovieBanner, // 当前banner路径
+            Poster = movie.MoviePoster, // 当前poster路径
+            ExistingBannerPath = movie.MovieBanner, // 传递现有的banner路径
+            ExistingPosterPath = movie.MoviePoster, // 传递现有的poster路径
             MovieCategories = categories
         };
 
         return View("MovieUpdate", model);
     }
 
-
-    // POST: Movie/UpdateMovie
     [HttpPost]
     public IActionResult UpdateMovie(MovieUpdateVM vm)
     {
@@ -209,16 +203,14 @@ public class MoviesManagementController : Controller
 
         if (vm.BannerURL != null)
         {
-            // TODO
             hp.DeletePhoto(movie.MovieBanner, "banner");
             movie.MovieBanner = hp.SaveMovie(vm.BannerURL, "banner");
         }
 
         if (vm.PosterURL != null)
         {
-            // TODO
-            hp.DeletePhoto(movie.MovieBanner, "poster");
-            movie.MovieBanner = hp.SaveMovie(vm.PosterURL, "poster");
+            hp.DeletePhoto(movie.MoviePoster, "poster");
+            movie.MoviePoster = hp.SaveMovie(vm.PosterURL, "poster");
         }
 
         if (ModelState.IsValid)
@@ -258,6 +250,7 @@ public class MoviesManagementController : Controller
         vm.Poster = movie.MoviePoster;  // 保持当前图片
         return View(vm);
     }
+
 
     // POST: Product/Delete
     [HttpPost]

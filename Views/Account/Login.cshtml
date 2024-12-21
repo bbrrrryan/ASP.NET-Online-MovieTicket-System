@@ -1,6 +1,6 @@
 ﻿@model LoginVM
 @{
-	ViewBag.Title = "User | sign in";
+	ViewBag.Title = "User | Login";
 }
 <link rel="stylesheet" href="/css/sign-in.css">
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.1.1/css/all.css">
@@ -28,13 +28,7 @@
 	<div class="form-container sign-in-container">
 		<form class="form" method="post">
 			<h1>Sign in</h1>
-			<div class="social-container">
-				<a href="#" class="social" style="color: var(--theme-title);"><i class="fab fa-facebook-f"></i></a>
-				<a href="#" class="social" style="color: var(--theme-title);">
-					<i class="fab fa-google-plus-g"></i>
-				</a>
-				<a href="#" class="social" style="color: var(--theme-title);"><i class="fab fa-linkedin-in"></i></a>
-			</div>
+
 			<span>or use your account</span>
 			<input asp-for="Email" autofocus name="Email" type="email" placeholder="Email" />
 			<span asp-validation-for="Email"></span>
@@ -42,7 +36,7 @@
 			<input asp-for="Password" name="Password" type="password" placeholder="Password" />
 			<span asp-validation-for="Password"></span>
 
-			<a href="#">Forgot your password?</a>
+			<a href="@Url.Action("ResetPassword", "Account")">Forgot your password?</a>
 			<button>Sign In</button>
 		</form>
 	</div>

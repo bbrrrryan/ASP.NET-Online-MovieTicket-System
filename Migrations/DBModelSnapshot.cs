@@ -491,7 +491,7 @@ namespace Demo.Migrations
                     b.Navigation("MovieCategory");
                 });
 
-            modelBuilder.Entity("Demo.Models.Otp", b =>
+            modelBuilder.Entity("Demo.Models.Movie", b =>
                 {
                     b.HasOne("Demo.Models.Person", "Person")
                         .WithMany()
