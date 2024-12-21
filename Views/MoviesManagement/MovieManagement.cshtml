@@ -154,10 +154,10 @@
 			  id="f">
 			<div class="search-container">
 				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
-
 				<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
 			</div>
 		</form>
+
 
 		<div id="movieTableBody">
 			<partial name="_MoviesTablePartial">
@@ -191,13 +191,17 @@
 
 @section foot {
 	<script>
-		// Search form input handling with debounce
-		let timer = null;
+		// 防抖处理输入事件
+		let debounceTimer = null;
 
-		$('#name').on('input', e => {
-			clearTimeout(timer);
-			timer = setTimeout(() => $(e.movieTableBody.form).submit(), 500);
+		$('#name').on('input', function () {
+			clearTimeout(debounceTimer);
+			debounceTimer = setTimeout(() => {
+				// 触发表单提交
+				$('#f').submit();
+			}, 500); // 延迟500ms执行
 		});
+
 
 		document.addEventListener('DOMContentLoaded', function () {
 			const movieNames = @Html.Raw(Json.Serialize(ViewBag.MovieNames));
