@@ -59,6 +59,45 @@ public class UpdatePasswordVM
     [Display(Name = "Confirm Password")]
     public string Confirm { get; set; }
 }
+public class VerifyEmailVM
+{
+    [Required]
+    public string Email { get; set; }
+    [Required]
+    [StringLength(6, MinimumLength = 6, ErrorMessage = "OTP must be 6 digits.")]
+    public string OTP { get; set; }
+}
+public class VerifyPasswordOTP
+{
+    [Required]
+    public string Email { get; set; }
+
+    [Required]
+    [StringLength(6, MinimumLength = 6, ErrorMessage = "OTP must be 6 digits.")]
+    public string OTP { get; set; }
+}
+public class ResetPasswordVM
+{
+    [Required(ErrorMessage = "Email is required.")]
+    [EmailAddress(ErrorMessage = "Invalid email format.")]
+    public string Email { get; set; }
+}
+
+public class NewPasswordVM
+{
+    [Required]
+    public string Email { get; set; }
+
+    [Required]
+    [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters.")]
+    [DataType(DataType.Password)]
+    public string NewPassword { get; set; }
+
+    [Required]
+    [DataType(DataType.Password)]
+    [Compare("NewPassword", ErrorMessage = "Passwords do not match.")]
+    public string ConfirmPassword { get; set; }
+}
 
 public class UpdateProfileVM
 {
@@ -76,20 +115,6 @@ public class UpdateProfileVM
 
     public IFormFile? Photo { get; set; }
 }
-
-public class VerifyEmailVM
-{
-    public string Email { get; set; }
-    public string OTP { get; set; }
-}
-
-public class ResetPasswordVM
-{
-    [StringLength(100)]
-    [EmailAddress]
-    public string Email { get; set; }
-}
-
 
 public class MovieInsertVM
 {
@@ -257,4 +282,3 @@ public class SnackCategoryInsertVM
     [StringLength(100, MinimumLength = 2, ErrorMessage = "Category Name must be between 2 and 100 characters")]
     public string? Name { get; set; }  // Make Name nullable
 }
-

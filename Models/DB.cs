@@ -11,7 +11,7 @@ namespace Demo.Models;
 public class DB : DbContext
 {
     public DB(DbContextOptions<DB> options) : base(options) { }
-
+   
     // DbSet
     public DbSet<Person> Persons { get; set; }
     public DbSet<Member> Members { get; set; }
