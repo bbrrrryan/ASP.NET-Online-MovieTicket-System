@@ -136,7 +136,7 @@
 		<span asp-validation-for="Poster"></span>
 
 		<label asp-for="ReleaseDate">ReleaseDate</label>
-		<input asp-for="ReleaseDate" type="date">
+		<input asp-for="ReleaseDate" type="date" id="releaseDate" />
 		<span asp-validation-for="ReleaseDate"></span>
 
 		<button type="submit" class="btn btn-success">Save</button>
@@ -282,6 +282,24 @@
 					}
 				}
 			});
+		});
+
+		document.addEventListener('DOMContentLoaded', function() {
+			// 获取今天的日期
+			const today = new Date().toISOString().split('T')[0];
+
+			// 获取30天后的日期
+			const thirtyDaysLater = new Date();
+			thirtyDaysLater.setDate(thirtyDaysLater.getDate() + 30);
+			const maxDate = thirtyDaysLater.toISOString().split('T')[0];
+
+			// 设置min和max属性
+			const releaseDateInput = document.getElementById('releaseDate');
+			releaseDateInput.min = today;
+			releaseDateInput.max = maxDate;
+
+			// 默认选择今天的日期
+			releaseDateInput.value = today;
 		});
 
 	</script>

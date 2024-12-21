@@ -39,35 +39,49 @@ $(document).on('click', '[data-post]', function (e) {
 $(document).ready(function () {
     // 菜单按钮功能
     $('.menu-toggle').on('click', function () {
-        $('.sidebar').toggleClass('active');  // 切换侧边栏的 active 类
-        $('.content').toggleClass('full-width');  // 切换页面内容宽度（如果需要）
+        $('.sidebar').toggleClass('active');
+        $('.content').toggleClass('full-width');
 
-        // 更改菜单按钮图标
         if ($('.sidebar').hasClass('active')) {
-            $('.menu-toggle i').removeClass('fas fa-bars').addClass('fas fa-times');  // 菜单展开时，显示 'x' 图标
+            $('.menu-toggle i').removeClass('fas fa-bars').addClass('fas fa-times');
         } else {
-            $('.menu-toggle i').removeClass('fas fa-times').addClass('fas fa-bars');  // 菜单收起时，显示 'hamburger' 图标
+            $('.menu-toggle i').removeClass('fas fa-times').addClass('fas fa-bars');
         }
     });
 
-    // 页面加载时，确保正确的菜单项是激活的
+    // 获取当前页面路径
     var currentPath = window.location.pathname;
+
+    var isActiveSet = false; // 标记是否设置了 active
+
+    // 遍历所有链接，匹配当前路径
     $('.sidebar ul li a').each(function () {
         var linkPath = $(this).attr('href');
-
         if (currentPath === linkPath) {
-            $(this).addClass('active');
+            $(this).addClass('active'); // 设置当前路径为 active
+            $(this).find('i').addClass('active-icon'); // 设置图标的 active 样式
+            isActiveSet = true; // 标记已设置 active
         } else {
-            $(this).removeClass('active');
+            $(this).removeClass('active'); // 移除非当前路径的 active
+            $(this).find('i').removeClass('active-icon'); // 移除图标的 active 样式
         }
     });
+
+    // 如果未匹配到任何路径，默认设置 "/Admin" 为 active
+    if (!isActiveSet) {
+        $('.sidebar ul li a[href="/Admin"]').addClass('active');
+        $('.sidebar ul li a[href="/Admin"] i').addClass('active-icon');
+    }
 
     // 点击菜单项时切换 active 类
     $('.sidebar ul li a').on('click', function () {
         $('.sidebar ul li a').removeClass('active');
+        $('.sidebar ul li a i').removeClass('active-icon');
         $(this).addClass('active');
+        $(this).find('i').addClass('active-icon');
     });
 });
+
 
 
 
