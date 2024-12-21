@@ -1,6 +1,6 @@
 ﻿@model RegisterVM
 @{
-	ViewBag.Title = "User | sign in";
+	ViewBag.Title = "User | Register";
 }
 <link rel="stylesheet" href="/css/sign-in.css">
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.1.1/css/all.css">
@@ -48,8 +48,6 @@
 		<form class="form" method="post" enctype="multipart/form-data">
 			<h1>Create Account</h1>
 
-
-
 			<input asp-for="Email" autofocus name="Email" placeholder="Email">
 			<span asp-validation-for="Email"></span>
 
@@ -59,41 +57,20 @@
 			<input asp-for="Name" name="Name" placeholder="Name">
 			<span asp-validation-for="Name"></span>
 
-			@* <label class="upload"> *@
-			@* 	<small>Select Photo...</small> *@
-			@* 	<input asp-for="Photo" accept="image/jpeg,image/png" hidden> *@
-			@* 	<img src="/images/photo.jpg"> *@
-			@* </label> *@
-			@* <span asp-validation-for="Photo"></span> *@
-			<a href="@Url.Action("Index", "Account")">Activate your account?</a>
+			<div id="html_element"></div>
+			<br>
+			<input type="hidden" id="recaptchaResponse" name="recaptchaResponse" />
 				<button>Sign Up</button><br>
 		</form>
 	</div>
-	<div class="form-container sign-in-container">
-		<form name="sign-in-form" style="color: var(--theme-title);" action="#"
-			  onsubmit="return signInValidateForm()">
 
-				<h1>Sign in</h1>
-			<div class="social-container">
-				<a href="#" class="social" style="color: var(--theme-title);"><i class="fab fa-facebook-f"></i></a>
-				<a href="#" class="social" style="color: var(--theme-title);">
-					<i class="fab fa-google-plus-g"></i>
-				</a>
-				<a href="#" class="social" style="color: var(--theme-title);"><i class="fab fa-linkedin-in"></i></a>
-			</div>
-			<span>or use your account</span>
-			<input name="sign-in-email" type="email" placeholder="Email" />
-			<input name="sign-in-passwd" type="password" placeholder="Password" />
-			<a href="#">Forgot your password?</a>
-			<button>Sign In</button>
-		</form>
-	</div>
 	<div class="overlay-container">
 		<div class="overlay">
 			<div class="overlay-panel overlay-left">
 				<h1>Welcome Back!</h1>
 				<p>To keep connected with us please login with your login details</p>
-				<a class="nav-link" href="@Url.Action("Login", "Account")"><button class="ghost" id="signIn">Sign In</button></a>
+				<a class="nav-link" href="@Url.Action("Login", "Account")">
+				<button class="ghost" id="signIn">Sign In</button></a>
 				
 			</div>
 			<div class="overlay-panel overlay-right">
@@ -150,7 +127,30 @@
 		});
 	});
 </script>
-<script src="js/bootstrap.min.js"></script>
+
+<script type="text/javascript">
+	var onloadCallback = function () {
+		grecaptcha.render('html_element', {
+			'sitekey': '6LfjIJ8qAAAAAL2BsrLhcpa3pgafhZ485ECv_1dr', // Replace with your reCAPTCHA site key
+			'callback': function (response) {
+				document.getElementById('recaptchaResponse').value = response; // Store reCAPTCHA response
+			}
+		});
+	};
+
+	function validateForm() {
+		// Check if reCAPTCHA response is empty (not solved)
+		var recaptchaResponse = document.getElementById('recaptchaResponse').value;
+		if (!recaptchaResponse) {
+			alert("Please complete the reCAPTCHA.");
+			return false; // Prevent form submission
+		}
+		return true; // Allow form submission
+	}
+</script>
+<script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit"
+		async defer>
+</script>
 
 <script type="text/javascript" src="js/sign-in.js"></script>
 <script src="@Url.Content("~/js/jquery-3.3.1.min.js")"></script>

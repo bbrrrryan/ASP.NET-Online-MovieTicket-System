@@ -11,14 +11,14 @@ namespace Demo.Models;
 public class DB : DbContext
 {
     public DB(DbContextOptions<DB> options) : base(options) { }
-
+   
     // DbSet
     public DbSet<Program> Programs { get; set; }
     public DbSet<Student> Students { get; set; }
     public DbSet<Person> Persons { get; set; }
     public DbSet<Member> Members { get; set; }
     public DbSet<Admin> Admins { get; set; }
-    public DbSet<EmailActivation> EmailActivation { get; set; }
+    public DbSet<OneTimePasswords> OneTimePasswords { get; set; }
     public DbSet<Movie> Movies { get; set; }
     public DbSet<MovieCategory> MovieCategories { get; set; }
     public DbSet<ShowTime> ShowTimes { get; set; }
@@ -114,7 +114,7 @@ public class Admin : Person
     public string? AdminPhotoURL { get; set; }
 }
 
-public class EmailActivation
+public class OneTimePasswords
 {
     [Key]
     public int ActivationId { get; set; }

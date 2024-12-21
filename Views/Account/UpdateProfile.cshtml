@@ -20,7 +20,7 @@
                 @if (!string.IsNullOrEmpty(Model.PhotoURL))
                 {
                     <script>
-                        document.getElementById('photoPreview').src = '@Url.Content("~/" + Model.PhotoURL)';
+                        document.getElementById('photoPreview').src = '@Url.Content("~/User_photos/" + Model.PhotoURL)';
                         document.getElementById('photoPreview').style.display = 'block';
                     </script>
                 }
