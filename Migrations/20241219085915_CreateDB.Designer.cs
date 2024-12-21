@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
-    [Migration("20241216163304_DBCreate")]
-    partial class DBCreate
+    [Migration("20241219085915_CreateDB")]
+    partial class CreateDB
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,47 +24,6 @@ namespace Demo.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
-
-            modelBuilder.Entity("Demo.Models.EmailActivation", b =>
-                {
-                    b.Property<int>("ActivationId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ActivationId"));
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime>("ExpiryTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("GeneratedTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActivated")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("OTP")
-                        .IsRequired()
-                        .HasMaxLength(6)
-                        .HasColumnType("nvarchar(6)");
-
-                    b.Property<int>("PersonId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Purpose")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("ActivationId");
-
-                    b.HasIndex("PersonId");
-
-                    b.ToTable("EmailActivation");
-                });
 
             modelBuilder.Entity("Demo.Models.Hall", b =>
                 {
@@ -145,6 +104,47 @@ namespace Demo.Migrations
                     b.HasKey("MovieCategoryId");
 
                     b.ToTable("MovieCategories");
+                });
+
+            modelBuilder.Entity("Demo.Models.OneTimePasswords", b =>
+                {
+                    b.Property<int>("ActivationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ActivationId"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("ExpiryTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("GeneratedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActivated")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OTP")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<int>("PersonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Purpose")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("ActivationId");
+
+                    b.HasIndex("PersonId");
+
+                    b.ToTable("OneTimePasswords");
                 });
 
             modelBuilder.Entity("Demo.Models.Payment", b =>
@@ -452,17 +452,6 @@ namespace Demo.Migrations
                     b.HasDiscriminator().HasValue("Member");
                 });
 
-            modelBuilder.Entity("Demo.Models.EmailActivation", b =>
-                {
-                    b.HasOne("Demo.Models.Person", "Person")
-                        .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Person");
-                });
-
             modelBuilder.Entity("Demo.Models.Movie", b =>
                 {
                     b.HasOne("Demo.Models.MovieCategory", "MovieCategory")
@@ -472,6 +461,17 @@ namespace Demo.Migrations
                         .IsRequired();
 
                     b.Navigation("MovieCategory");
+                });
+
+            modelBuilder.Entity("Demo.Models.OneTimePasswords", b =>
+                {
+                    b.HasOne("Demo.Models.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Person");
                 });
 
             modelBuilder.Entity("Demo.Models.Payment", b =>
