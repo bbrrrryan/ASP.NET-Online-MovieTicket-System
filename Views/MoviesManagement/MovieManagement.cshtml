@@ -136,7 +136,7 @@
 		<span asp-validation-for="Poster"></span>
 
 		<label asp-for="ReleaseDate">ReleaseDate</label>
-		<input asp-for="ReleaseDate" type="date">
+		<input asp-for="ReleaseDate" type="date" id="releaseDate" />
 		<span asp-validation-for="ReleaseDate"></span>
 
 		<button type="submit" class="btn btn-success">Save</button>
@@ -147,6 +147,18 @@
 <div class="chart-row" style="display: flex;">
 
 	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; ">
+
+		<form data-ajax="true"
+			  data-ajax-update="#movieTableBody"
+			  data-ajax-loading="#loader"
+			  id="f">
+			<div class="search-container">
+				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
+				<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
+			</div>
+		</form>
+
+
 		<div id="movieTableBody">
 			<partial name="_MoviesTablePartial">
 		</div>
@@ -179,13 +191,17 @@
 
 @section foot {
 	<script>
-		// Search form input handling with debounce
-		let timer = null;
+		// 防抖处理输入事件
+		let debounceTimer = null;
 
-		$('#name').on('input', e => {
-			clearTimeout(timer);
-			timer = setTimeout(() => $(e.target.form).submit(), 500);
+		$('#name').on('input', function () {
+			clearTimeout(debounceTimer);
+			debounceTimer = setTimeout(() => {
+				// 触发表单提交
+				$('#f').submit();
+			}, 500); // 延迟500ms执行
 		});
+
 
 		document.addEventListener('DOMContentLoaded', function () {
 			const movieNames = @Html.Raw(Json.Serialize(ViewBag.MovieNames));
@@ -266,6 +282,24 @@
 					}
 				}
 			});
+		});
+
+		document.addEventListener('DOMContentLoaded', function() {
+			// 获取今天的日期
+			const today = new Date().toISOString().split('T')[0];
+
+			// 获取30天后的日期
+			const thirtyDaysLater = new Date();
+			thirtyDaysLater.setDate(thirtyDaysLater.getDate() + 30);
+			const maxDate = thirtyDaysLater.toISOString().split('T')[0];
+
+			// 设置min和max属性
+			const releaseDateInput = document.getElementById('releaseDate');
+			releaseDateInput.min = today;
+			releaseDateInput.max = maxDate;
+
+			// 默认选择今天的日期
+			releaseDateInput.value = today;
 		});
 
 	</script>

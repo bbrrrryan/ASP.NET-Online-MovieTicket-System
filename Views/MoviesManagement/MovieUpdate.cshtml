@@ -141,8 +141,14 @@
 
             <div class="nice-form-group">
                 <label asp-for="Duration">Duration</label>
-                <input asp-for="Duration" type="time" class="icon-left" />
+                <input asp-for="Duration" class="icon-left" />
                 <span asp-validation-for="Duration"></span>
+            </div>
+
+            <div class="nice-form-group">
+                <label asp-for="ReleaseDate">Release Date</label>
+                <input asp-for="ReleaseDate" type="date" id="releaseDate" class="icon-left" />
+                <span asp-validation-for="ReleaseDate"></span>
             </div>
 
             <div class="nice-form-group">
@@ -181,7 +187,7 @@
             </div>
 
             <div class="nice-form-group">
-                <label asp-for="BannerURL">Upload New Image</label>
+                <label asp-for="BannerURL">Upload New Banner</label>
                 <label class="upload">
                     <input asp-for="BannerURL" accept="image/jpeg,image/png" hidden />
                     <img src="/banner/@(string.IsNullOrEmpty(Model.ExistingBannerPath) ? "default-image.jpg" : Model.ExistingBannerPath)" alt="Current Image" />
@@ -190,7 +196,7 @@
             </div>
 
             <div class="nice-form-group">
-                <label asp-for="PosterURL">Upload New Image</label>
+                <label asp-for="PosterURL">Upload New Poster</label>
                 <label class="upload">
                     <input asp-for="PosterURL" accept="image/jpeg,image/png" hidden />
                     <img src="/poster/@(string.IsNullOrEmpty(Model.ExistingPosterPath) ? "default-image.jpg" : Model.ExistingPosterPath)" alt="Current Image" />
@@ -207,3 +213,23 @@
         </form>
     </div>
 </div>
+
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+        // 获取今天的日期
+        const today = new Date().toISOString().split('T')[0];
+
+        // 获取30天后的日期
+        const thirtyDaysLater = new Date();
+        thirtyDaysLater.setDate(thirtyDaysLater.getDate() + 30);
+        const maxDate = thirtyDaysLater.toISOString().split('T')[0];
+
+        // 设置min和max属性
+        const releaseDateInput = document.getElementById('releaseDate');
+        releaseDateInput.min = today;
+        releaseDateInput.max = maxDate;
+
+        // 默认选择今天的日期
+        releaseDateInput.value = today;
+    });
+</script>

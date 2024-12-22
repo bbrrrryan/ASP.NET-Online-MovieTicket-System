@@ -77,16 +77,7 @@
 </style>
 
 <table>
-    <form data-ajax="true"
-          data-ajax-update="#movieTableBody"
-          data-ajax-loading="#loader"
-          id="f">
-        <div class="search-container">
-            @Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "autofocus", placeholder = "Search movies..." })
 
-            <button type="submit" class="search-button"><i class="fas fa-search"></i></button>
-        </div>
-    </form>
     <thead>
         <tr>
             @foreach (var f in fields)

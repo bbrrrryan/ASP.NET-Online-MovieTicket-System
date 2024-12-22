@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Demo.Migrations
 {
     /// <inheritdoc />
-    public partial class DBCreate : Migration
+    public partial class CreateDB : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -62,7 +62,7 @@ namespace Demo.Migrations
                     AdminRole = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     RoleDescription = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     AdminPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: true)
-
+                    
                 },
                 constraints: table =>
                 {
@@ -119,7 +119,7 @@ namespace Demo.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "EmailActivation",
+                name: "OneTimePasswords",
                 columns: table => new
                 {
                     ActivationId = table.Column<int>(type: "int", nullable: false)
@@ -134,9 +134,9 @@ namespace Demo.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_EmailActivation", x => x.ActivationId);
+                    table.PrimaryKey("PK_OneTimePasswords", x => x.ActivationId);
                     table.ForeignKey(
-                        name: "FK_EmailActivation_Persons_PersonId",
+                        name: "FK_OneTimePasswords_Persons_PersonId",
                         column: x => x.PersonId,
                         principalTable: "Persons",
                         principalColumn: "PersonId",
@@ -290,14 +290,14 @@ namespace Demo.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_EmailActivation_PersonId",
-                table: "EmailActivation",
-                column: "PersonId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Movies_MovieCategoryId",
                 table: "Movies",
                 column: "MovieCategoryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OneTimePasswords_PersonId",
+                table: "OneTimePasswords",
+                column: "PersonId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Payments_TicketId",
@@ -349,7 +349,7 @@ namespace Demo.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "EmailActivation");
+                name: "OneTimePasswords");
 
             migrationBuilder.DropTable(
                 name: "Payments");
