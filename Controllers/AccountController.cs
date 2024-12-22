@@ -168,7 +168,7 @@ public class AccountController : Controller
                 Purpose = "Account Activation"
             };
 
-            db.Otp.Add(emailActivation);
+            db.Otps.Add(emailActivation);
             db.SaveChanges();
 
             SendActivationEmail(vm.Name, vm.Email, otp);
@@ -316,7 +316,7 @@ public class AccountController : Controller
         }
 
         // Retrieve the active OTP for the email
-        var oneTimePassword = db.OneTimePasswords
+        var oneTimePassword = db.Otps
             .FirstOrDefault(e => e.Email == email && e.ExpiryTime > DateTime.Now);
 
 
@@ -330,7 +330,7 @@ public class AccountController : Controller
     public IActionResult VerifyEmail(VerifyEmailVM vm)
     {
         // Retrieve the email activation record for the provided email and check if the OTP is valid
-        var oneTimePasswords = db.OneTimePasswords
+        var oneTimePasswords = db.Otps
             .FirstOrDefault(e => e.Email == vm.Email && e.OTP == vm.OTP && e.ExpiryTime > DateTime.Now && !e.IsActivated);
 
         if (oneTimePasswords == null)
@@ -369,7 +369,7 @@ public class AccountController : Controller
         }
 
         // Mark the old OTP as used
-        var oldOtp = db.OneTimePasswords
+        var oldOtp = db.Otps
             .FirstOrDefault(e => e.Email == email && !e.IsActivated && e.ExpiryTime > DateTime.Now);
 
         if (oldOtp != null)
@@ -380,7 +380,7 @@ public class AccountController : Controller
 
         // Generate and save a new OTP
         string otp = new Random().Next(100000, 999999).ToString();
-        var oneTimePasswords = new OneTimePasswords
+        var oneTimePasswords = new Otp
         {
             PersonId = user.PersonId,
             Email = email,
@@ -391,7 +391,7 @@ public class AccountController : Controller
             Purpose = "Account Activation"
         };
 
-        db.OneTimePasswords.Add(oneTimePasswords);
+        db.Otps.Add(oneTimePasswords);
         db.SaveChanges();
 
         // Send the new OTP email
@@ -434,7 +434,7 @@ public class AccountController : Controller
                 string otp = new Random().Next(100000, 999999).ToString();
 
                 // Save OTP in the database
-                var oneTimePassword = new OneTimePasswords
+                var oneTimePassword = new Otp
                 {
                     PersonId = user.PersonId, // Correctly reference the PersonId
                     Email = vm.Email,
@@ -444,7 +444,7 @@ public class AccountController : Controller
                     Purpose = "Reset Password",
                 };
 
-                db.OneTimePasswords.Add(oneTimePassword);
+                db.Otps.Add(oneTimePassword);
                 db.SaveChanges();
 
                 // Send the OTP via email
@@ -479,7 +479,7 @@ public class AccountController : Controller
         if (ModelState.IsValid)
         {
             // Fetch OTP entry based on email and OTP from the form
-            var otpEntry = db.OneTimePasswords
+            var otpEntry = db.Otps
                 .FirstOrDefault(otp => otp.Email == vm.Email && otp.OTP == vm.OTP && otp.Purpose == "Reset Password");
 
             // Check if the OTP is valid, exists, and has not expired
@@ -510,7 +510,7 @@ public class AccountController : Controller
     public IActionResult SetNewPassword(string email)
     {
         // Fetch the latest OTP entry from the database for this email
-        var otpEntry = db.OneTimePasswords
+        var otpEntry = db.Otps
       .FirstOrDefault(otp => otp.Email == email && otp.Purpose == "Reset Password");
 
         // If OTP does not exist, is expired, or already activated, redirect to ResetPassword
@@ -550,7 +550,7 @@ public class AccountController : Controller
             db.SaveChanges();
 
             // Mark the OTP as used (set IsActivated to true)
-            var otpEntry = db.OneTimePasswords
+            var otpEntry = db.Otps
                 .FirstOrDefault(otp => otp.Email == model.Email && otp.Purpose == "Reset Password");
 
             if (otpEntry != null)
