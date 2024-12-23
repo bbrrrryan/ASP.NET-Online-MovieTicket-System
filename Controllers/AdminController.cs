@@ -22,25 +22,7 @@ public class AdminController : Controller
     // GET: Home/Index
     public IActionResult Index()
     {
-        var students = db.Students.ToList();
-        return View(students);
-    }
-
-    // GET: Home/Detail
-    public IActionResult Detail(string? id)
-    {
-        if (string.IsNullOrWhiteSpace(id))
-        {
-            return RedirectToAction("Index");
-        }
-
-        var student = db.Students.Find(id);
-        if (student == null)
-        {
-            return RedirectToAction("Index");
-        }
-
-        return View(student);
+        return RedirectToAction("HallManagement");
     }
 
     public IActionResult HallManagement(string? name, string? sort, string? dir, int page = 1)
@@ -188,6 +170,45 @@ public class AdminController : Controller
 
         return RedirectToAction("HallManagement");
     }
+
+    public IActionResult HallAvailability()
+    {
+        var currentDateTime = DateTime.Now;
+
+        // Get all showtimes for today
+        var showtimes = db.ShowTimes
+            .Include(s => s.Movie)
+            .Include(s => s.Hall)
+            .Where(s => s.ShowDate == currentDateTime.Date)
+            .ToList();
+
+        var hallAvailability = new List<HallAvailabilityVM>();
+
+        var halls = db.Halls.ToList();
+
+        foreach (var hall in halls)
+        {
+            var overlappingShowtime = showtimes.FirstOrDefault(st =>
+            {
+                var movieDuration = TimeSpan.Parse(st.Movie.Duration);
+                var showEndTime = st.ShowTimeSpan + movieDuration;
+                return st.HallId == hall.HallId &&
+                       currentDateTime.TimeOfDay >= st.ShowTimeSpan &&
+                       currentDateTime.TimeOfDay <= showEndTime;
+            });
+
+            hallAvailability.Add(new HallAvailabilityVM
+            {
+                HallId = hall.HallId,
+                HallName = hall.Name,
+                IsAvailable = overlappingShowtime == null
+            });
+        }
+
+        // Pass hall availability data to the view
+        return View("Hall/HallAvailability", hallAvailability); // Full page load for non-AJAX requests
+    }
+
 
     public IActionResult ShowTimeManagement(string? name, string? sort, string? dir, int page = 1)
     {
