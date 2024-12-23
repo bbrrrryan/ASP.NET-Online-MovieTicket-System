@@ -7,6 +7,7 @@ using System.Net;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using static System.Net.Mime.MediaTypeNames;
+using Microsoft.AspNetCore.Http;
 
 namespace Demo;
 
@@ -184,4 +185,52 @@ public class Helper
     }
 
 
+    // ------------------------------------------------------------------------
+    // Shopping Cart Helper Functions
+    // ------------------------------------------------------------------------
+
+    public Dictionary<string, int> GetCart()
+    {
+        // TODO
+        return ct.HttpContext!.Session.Get<Dictionary<string, int>>("Cart") ?? [];
+    }
+
+    public void SetCart(Dictionary<string, int>? dict = null)
+    {
+        if (dict == null)
+        {
+            // TODO
+            ct.HttpContext!.Session.Remove("Cart");
+        }
+        else
+        {
+            // TODO
+            ct.HttpContext!.Session.Set("Cart", dict);
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // Email Helper Functions
+    // ------------------------------------------------------------------------
+
+    public void SendEmail(MailMessage mail)
+    {
+        string user = cf["Smtp:User"] ?? "";
+        string pass = cf["Smtp:Pass"] ?? "";
+        string name = cf["Smtp:Name"] ?? "";
+        string host = cf["Smtp:Host"] ?? "";
+        int port = cf.GetValue<int>("Smtp:Port");
+
+        mail.From = new MailAddress(user, name);
+
+        using var smtp = new SmtpClient
+        {
+            Host = host,
+            Port = port,
+            EnableSsl = true,
+            Credentials = new NetworkCredential(user, pass),
+        };
+
+        smtp.Send(mail);
+    }
 }

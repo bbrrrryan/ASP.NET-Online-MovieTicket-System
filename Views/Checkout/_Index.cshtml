@@ -1,0 +1,72 @@
+﻿@model IEnumerable<Snack>
+
+@{
+    Dictionary<string, int> cart = ViewBag.Cart;
+}
+
+
+
+<!-- Header Section -->
+<header class="header">
+    <div class="header-container">
+        <img src="gsc-logo.png" alt="GSC Logo" class="logo">
+        <span class="location">Putrajaya - IOI City Mall 2 (East)</span>
+        <nav class="nav">
+            <a href="#" class="history">History</a>
+            <a href="#" class="cart">
+                <img src="cart-icon.png" alt="Cart">
+            </a>
+        </nav>
+    </div>
+</header>
+
+<!-- User Info Section -->
+<section class="user-info">
+    <div class="user-details">
+        <span class="user-name">bryan</span>
+        <span class="user-phone">+60178852143</span>
+    </div>
+</section>
+<!-- Menu Section -->
+<section class="menu">
+    <h2 class="menu-title">Menu (Showing @Model.Count() items)</h2>
+    <div class="menu-items">
+        @foreach (var snack in Model)
+        {
+            <div class="menu-item">
+                <img src="@snack.SnackPhotoURL" alt="@snack.SnackName" class="item-image">
+                <div class="item-details">
+                    <h3 class="item-title">@snack.SnackName</h3>
+                    <p class="item-description">1 x @snack.SnackName</p>
+                    <p class="item-price">PRICE: RM @snack.SnackPrice</p>
+                </div>
+               @*  <form data-ajax="true" method="post" data-ajax-update="#target" action="/CheckOut/UpdateCart">
+                    @{
+                        var quantity = cart.ContainsKey(snack.SnackId) ? cart[snack.SnackId] : 0;
+                        var selectList = new SelectList(Enumerable.Range(1, 10), quantity);
+                    }
+                    @Html.DropDownList("quantity", selectList, "")
+                    @Html.Hidden("snacksId ", snack.SnackId)
+                    <button type="submit" class="add-to-cart">+</button> 
+                </form> *@
+
+                <form data-ajax="true"
+                      data-ajax-update="#target"
+                      method="post"
+                      action="/CheckOut/UpdateCart">
+                    @{
+                        var quantity = 0;
+                        if (cart.ContainsKey(snack.SnackId))
+                        {
+                            quantity = cart[snack.SnackId];
+                            <span>/</span>
+                        }
+                        var list = new SelectList(Enumerable.Range(1, 10), quantity);
+                    }
+                    @Html.DropDownList("quantity", list, "")
+                    @Html.Hidden("snacksId", snack.SnackId)
+                </form>
+            </div>
+        }
+    </div>
+</section>

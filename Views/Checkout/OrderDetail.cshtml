@@ -1,0 +1,157 @@
+﻿@model SnackOrder
+
+@{
+    ViewBag.Title = "Product | Order Detail";
+}
+
+    <style>
+        td img {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #333;
+            border-radius: 5px;
+            vertical-align: middle;
+        }
+
+        td:nth-child(3),
+        td:nth-child(4),
+        td:nth-child(5) {
+            text-align: right;
+        }
+
+        .bold {
+            font-weight: bold;
+        }
+    </style>
+
+
+
+
+<h2>Order Detail</h2>
+
+<form class="form">
+    <label>Id</label>
+    <span>@Model.SnackOrderId</span>
+    <br>
+
+    <label>Date</label>
+    <span>@Model.Date.ToString("yyyy-MM-dd")</span>
+    <br>
+
+    <label>Paid</label>
+    <span>@(Model.Paid ? "Yes" : "No")</span>
+    <br>
+</form>
+
+@if (!Model.Paid)
+{
+    <p>
+        <form method="post" action="/Product/ReCheckout">
+            <input type="hidden" name="orderId" value="@Model.SnackOrderId" />
+            <button type="submit" class="btn btn-primary">Proceed to Checkout</button>
+        </form>
+    </p>
+}
+
+
+<p>
+    <button data-get="/CheckOut/Order">Back</button>
+</p>
+
+
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var snackItem in Model.SnackItems)
+        {
+            // Assuming SnackItems has a navigation property `Snack` to access the product details
+            decimal subtotal = snackItem.Snack.SnackPrice * snackItem.Quantity;
+
+            <tr>
+                <td>@snackItem.SnackItemId</td>
+                <td>
+                    <img src="@snackItem.Snack.SnackPhotoURL" alt="@snackItem.Snack.SnackName" style="width: 50px; height: 50px; margin-right: 10px;">
+                    @snackItem.Snack.SnackName
+                </td>
+                <td>@snackItem.Snack.SnackPrice.ToString("C")</td>
+                <td>@snackItem.Quantity</td>
+                <td>@subtotal.ToString("C")</td>
+                <td>
+                    @if (Model.Paid)
+                    {
+                        <div class="qr-code" style="margin-top: 20px;">
+                            <h4>QR Code for this Order</h4>
+                            <img src="@ViewBag.QRCodeImageUrl" alt="QR Code" style="width: 150px; height: 150px; border: 1px solid #ccc;">
+                        </div>
+                    }
+                </td>
+            </tr>
+        }
+
+        <tr>
+            <td colspan="3"></td>
+            <td class="bold">Total Quantity</td>
+            <td class="bold">@Model.SnackItems.Sum(ol => ol.Snack.SnackPrice * ol.Quantity).ToString("C")</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Scan QR Code to Claim Order</h2>
+<button id="start-scanner" style="margin-bottom: 10px;">Start QR Code Scanner</button>
+<!-- QR Code Scanner Container -->
+<div id="reader" style="width: 300px; height: 300px;"></div>
+<p id="result" style="color: green; font-weight: bold;"></p>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+    // Success callback when QR code is scanned
+    function onScanSuccess(decodedText, decodedResult) {
+        // Display the scanned result
+        document.getElementById("result").innerText = `QR Code: ${decodedText}`;
+
+        // Send the QR code text to the server to update the order status
+        fetch('/CheckOut/ClaimOrder', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ qrCodeText: decodedText })
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('Order status updated to claimed!');
+                location.reload();
+            } else {
+                alert('Failed to update order status. Please try again.');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+
+    // Failure callback
+    function onScanFailure(error) {
+        console.warn(`QR Code scan error: ${error}`);
+    }
+
+    let html5QrcodeScanner;
+
+    // Event listener for the button
+    document.getElementById("start-scanner").addEventListener("click", function() {
+        // Show the scanner container
+        document.getElementById("reader").style.display = "block";
+
+        // Initialize the scanner
+        html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader", { fps: 10, qrbox: 250 }
+        );
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    });
+</script>
