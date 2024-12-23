@@ -276,9 +276,46 @@ public class ShowTimeUpdate
     public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
 }
 
-public class SnackCategoryInsertVM
+public class SnackInsertVM
 {
-    [Required(ErrorMessage = "Category Name is required")]
-    [StringLength(100, MinimumLength = 2, ErrorMessage = "Category Name must be between 2 and 100 characters")]
-    public string? Name { get; set; }  // Make Name nullable
+    [Required]
+    [MaxLength(100)]
+    public string? SnackName { get; set; }
+
+    [Required]
+    [Range(0, double.MaxValue, ErrorMessage = "Please enter a valid price.")]
+    public double? SnackPrice { get; set; }
+
+    [Required]
+    public bool? IsAvailable { get; set; }
+
+    [DataType(DataType.Upload)]
+    public IFormFile? SnackPhotoURL { get; set; }
+
+    public IPagedList<Snack>? Snacks { get; set; }
+
+    public int? Page { get; set; }
+
+    public int? SnackCategoryId { get; set; }  // Nullable property
+}
+
+public class SnackUpdateVM
+{
+    public int SnackId { get; set; }
+
+    [Required]
+    [MaxLength(100)]
+    public string? SnackName { get; set; }
+
+    [Required]
+    [Range(0, double.MaxValue, ErrorMessage = "Please enter a valid price.")]
+    public double? SnackPrice { get; set; }
+
+    [Required]
+    public bool IsAvailable { get; set; }
+
+    [DataType(DataType.Upload)]
+    public IFormFile? SnackPhotoURL { get; set; }
+
+    
 }

@@ -65,8 +65,6 @@ public class MoviesManagementController : Controller
             "Duration" => m => m.Duration,
             "Price" => m => m.Price,
             "Category" => m => m.MovieCategory.Name,
-            "Description" => m => m.Description,
-            "Trailer" => m => m.Trailer,
             "Num Of Purchase" => m => m.NumOfPurchase,
             "ReleaseDate" => m => m.ReleaseDate,
             _ => m => m.MovieName,

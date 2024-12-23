@@ -160,31 +160,6 @@ namespace Demo.Migrations
                     b.ToTable("Otps");
                 });
 
-            modelBuilder.Entity("Demo.Models.Payment", b =>
-                {
-                    b.Property<string>("PaymentId")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<DateTime>("PaymentDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("PaymentType")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<string>("TicketId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(10)");
-
-                    b.HasKey("PaymentId");
-
-                    b.HasIndex("TicketId");
-
-                    b.ToTable("Payments");
-                });
-
             modelBuilder.Entity("Demo.Models.Person", b =>
                 {
                     b.Property<int>("PersonId")
@@ -340,9 +315,6 @@ namespace Demo.Migrations
                     b.Property<bool>("IsAvailable")
                         .HasColumnType("bit");
 
-                    b.Property<int>("SnackCategoryId")
-                        .HasColumnType("int");
-
                     b.Property<string>("SnackName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -356,27 +328,7 @@ namespace Demo.Migrations
 
                     b.HasKey("SnackId");
 
-                    b.HasIndex("SnackCategoryId");
-
                     b.ToTable("Snacks");
-                });
-
-            modelBuilder.Entity("Demo.Models.SnackCategory", b =>
-                {
-                    b.Property<int>("SnackCategoryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SnackCategoryId"));
-
-                    b.Property<string>("SnackCategoryName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.HasKey("SnackCategoryId");
-
-                    b.ToTable("SnackCategories");
                 });
 
             modelBuilder.Entity("Demo.Models.SnackOrder", b =>
@@ -491,7 +443,7 @@ namespace Demo.Migrations
                     b.Navigation("MovieCategory");
                 });
 
-            modelBuilder.Entity("Demo.Models.Movie", b =>
+            modelBuilder.Entity("Demo.Models.Otp", b =>
                 {
                     b.HasOne("Demo.Models.Person", "Person")
                         .WithMany()
@@ -500,17 +452,6 @@ namespace Demo.Migrations
                         .IsRequired();
 
                     b.Navigation("Person");
-                });
-
-            modelBuilder.Entity("Demo.Models.Payment", b =>
-                {
-                    b.HasOne("Demo.Models.Ticket", "Ticket")
-                        .WithMany()
-                        .HasForeignKey("TicketId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Ticket");
                 });
 
             modelBuilder.Entity("Demo.Models.Seat", b =>
@@ -568,17 +509,6 @@ namespace Demo.Migrations
                     b.Navigation("Hall");
 
                     b.Navigation("Movie");
-                });
-
-            modelBuilder.Entity("Demo.Models.Snack", b =>
-                {
-                    b.HasOne("Demo.Models.SnackCategory", "SnackCategory")
-                        .WithMany()
-                        .HasForeignKey("SnackCategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("SnackCategory");
                 });
 
             modelBuilder.Entity("Demo.Models.SnackOrder", b =>

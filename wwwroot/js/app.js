@@ -112,6 +112,19 @@ document.getElementById("cancelMovieFormButton").addEventListener("click", funct
     document.getElementById("addMovieButton").style.display = "inline-block";
 });
 
+// JavaScript to toggle form visibility
+document.getElementById('addSnackButton').addEventListener('click', function () {
+    const form = document.getElementById('addSnackForm');
+    form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
+});
+
+// JavaScript to hide the form when cancel is clicked
+document.getElementById('cancelSnackFormButton').addEventListener('click', function () {
+    document.getElementById('addSnackForm').style.display = 'none';
+});
+
+
+
 // Preview image logic
 document.getElementById("banner").addEventListener("change", function (event) {
     const input = event.target;

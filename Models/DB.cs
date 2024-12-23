@@ -24,8 +24,6 @@ public class DB : DbContext
     public DbSet<Ticket> Tickets { get; set; }
     public DbSet<SnackOrder> SnackOrders { get; set; }
     public DbSet<Snack> Snacks { get; set; }
-    public DbSet<SnackCategory> SnackCategories { get; set; }
-    public DbSet<Payment> Payments { get; set; }
     public DbSet<SeatReservation> SeatReservations { get; set; }
     public DbSet<Seat> Seats { get; set; }
 }
@@ -243,15 +241,13 @@ public class Snack
     [Key]
     public int SnackId { get; set; }
 
-    public int SnackCategoryId { get; set; }
-
     public string SnackName { get; set; }
 
     public double SnackPrice { get; set; }
 
-    public bool IsAvailable { get; set; }
+    public int SnackCategoryId { get; set; }
 
-    public SnackCategory SnackCategory { get; set; }
+    public bool IsAvailable { get; set; }
 
     public ICollection<SnackOrder> SnackOrders { get; set; }
 
@@ -259,29 +255,7 @@ public class Snack
 
 }
 
-public class SnackCategory
-{
-    [Key]
-    public int SnackCategoryId { get; set; }
 
-    [Required, MaxLength(50)]
-    public string SnackCategoryName { get; set; }
-}
-
-public class Payment
-{
-    [Key, MaxLength(10)]
-    public string PaymentId { get; set; }
-
-    [MaxLength(10)]
-    public string PaymentType { get; set; }
-
-    public DateTime PaymentDate { get; set; }
-
-    public string TicketId { get; set; }
-
-    public Ticket Ticket { get; set; }
-}
 public class SeatReservation
 {
     [Key]

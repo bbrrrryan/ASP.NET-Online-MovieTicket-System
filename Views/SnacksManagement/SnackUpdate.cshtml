@@ -1,0 +1,183 @@
+﻿@model SnackUpdateVM
+
+@{
+    ViewBag.Title = "Update Movie";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    /* 页面背景色 */
+    body {
+        background-color: #f4f4f4; /* 使用你提供的背景颜色 */
+        height: 100vh;
+        margin: 0;
+    }
+
+    /* 表单区域样式 */
+    .form-container {
+        margin-left:400px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        height: 100%;
+        width:100%
+    }
+
+    .form-section {
+        background-color: white; /* 白色背景 */
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        width: 85%; /* 宽度增加 */
+        max-width: 1000px; /* 控制最大宽度 */
+        position: relative; /* 为了定位Cancel按钮 */
+    }
+
+    /* 表单字段和按钮样式 */
+    .nice-form-group {
+        margin-bottom: 20px;
+        margin-right:20px;
+    }
+
+        .nice-form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .nice-form-group input,
+        .nice-form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+            .nice-form-group input:focus,
+            .nice-form-group select:focus {
+                border-color: #4CAF50;
+                outline: none;
+            }
+
+        .nice-form-group img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+    .upload {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        border: 2px dashed #ccc;
+        border-radius: 5px;
+        cursor: pointer;
+        text-align: center;
+        font-size: 16px;
+        margin-top: 10px;
+    }
+
+        .upload:hover {
+            background-color: #f9f9f9;
+        }
+
+    /* 按钮样式 */
+    .btn {
+        padding: 10px 20px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+    /* 设置Cancel按钮定位 */
+    .cancel-btn {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        font-size: 16px;
+        color: #007BFF;
+        text-decoration: none;
+        margin-bottom: 30px;
+    }
+
+        .cancel-btn:hover {
+            text-decoration: underline;
+        }
+</style>
+
+<div class="form-container">
+    <div class="form-section">
+        <div class="href-target" id="icons"></div>
+        <h1>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15.6 11.6L22 7v10l-6.4-4.5v-1zM4 5h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7c0-1.1.9-2 2-2z" />
+            </svg>
+            Update Snack
+        </h1>
+        <p>
+            Welcome to Update Snacks. Here you can Edit the movie details.
+        </p>
+
+        <form asp-action="UpdateMovie" method="post" enctype="multipart/form-data">
+            <!-- 隐藏字段存储MovieId -->
+            <input type="hidden" asp-for="SnackId" />
+
+            <label asp-for="SnackName">Snack Name</label>
+            <input asp-for="SnackName" autofocus data-upper>
+            <span asp-validation-for="SnackName"></span>
+
+            <label asp-for="SnackPrice">Price</label>
+            <input asp-for="SnackPrice" type="number">
+            <span asp-validation-for="SnackPrice"></span>
+
+            <label asp-for="IsAvailable">IsAvailable</label>
+            <input asp-for="IsAvailable">
+            <span asp-validation-for="IsAvailable"></span>
+
+            <label asp-for="SnackPhotoURL"></label>
+            <label class="upload">
+                <input asp-for="SnackPhotoURL" accept="image/jpeg,image/png" hidden>
+                <img src="/poster/photo.jpg">
+            </label>
+            <span asp-validation-for="SnackPhotoURL"></span>
+
+            <div class="toggle-code">
+                <button type="submit" class="btn btn-success">Update</button>
+            </div>
+
+            <!-- Cancel按钮放置到右下角 -->
+            <a href="javascript:history.back()" class="cancel-btn">Cancel</a>
+        </form>
+    </div>
+</div>
+
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+        // 获取今天的日期
+        const today = new Date().toISOString().split('T')[0];
+
+        // 获取30天后的日期
+        const thirtyDaysLater = new Date();
+        thirtyDaysLater.setDate(thirtyDaysLater.getDate() + 30);
+        const maxDate = thirtyDaysLater.toISOString().split('T')[0];
+
+        // 设置min和max属性
+        const releaseDateInput = document.getElementById('releaseDate');
+        releaseDateInput.min = today;
+        releaseDateInput.max = maxDate;
+
+        // 默认选择今天的日期
+        releaseDateInput.value = today;
+    });
+</script>
