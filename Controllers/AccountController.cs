@@ -44,14 +44,17 @@ public class AccountController : Controller
         // (2) Check if user exists and is active
         if (u == null)
         {
+            TempData["Info"] = "Login credentials not matched.";
             ModelState.AddModelError("", "Login credentials not matched.");
         }
         else if (!u.IsActive) // Check if the user's account is inactive
         {
+            TempData["Info"] = "Your account is not activated. Please activate your email to continue.";
             ModelState.AddModelError("", "Your account is not activated. Please activate your email to continue.");
         }
         else if (!hp.VerifyPassword(u.Password, vm.Password)) // Verify password
         {
+            TempData["Info"] = "Login credentials not matched.";
             ModelState.AddModelError("", "Login credentials not matched.");
         }
 
@@ -62,7 +65,7 @@ public class AccountController : Controller
 
             // (4) Sign in
             hp.SignIn(u.Email, u.Role, vm.RememberMe);
-
+            HttpContext.Session.SetInt32("PersonId", u.PersonId);
             // (5) Handle return URL
             if (String.IsNullOrEmpty(returnURL))
             {
@@ -92,7 +95,7 @@ public class AccountController : Controller
 
         // Sign out
         hp.SignOut();
-
+        HttpContext.Session.Remove("PersonId");
         return RedirectToAction("Index", "Home");
     }
 
@@ -121,15 +124,35 @@ public class AccountController : Controller
         ViewBag.HideLayout = true;
         // Get the reCAPTCHA response from the form
         var recaptchaResponse = Request.Form["recaptchaResponse"];
+        var Email = Request.Form["Email"];
+        var Password = Request.Form["Password"];
+        var Name = Request.Form["Name"];
 
         // Debug: Check if the reCAPTCHA response is null or empty
         if (string.IsNullOrEmpty(recaptchaResponse))
         {
+            TempData["Info"] = "reCAPTCHA response is missing.";
+            ModelState.AddModelError("", "reCAPTCHA response is missing.");
+        }
+        if (string.IsNullOrEmpty(Email))
+        {
+            TempData["Info"] = "Email is missing.";
+            ModelState.AddModelError("", "reCAPTCHA response is missing.");
+        }
+        if (string.IsNullOrEmpty(Password))
+        {
+            TempData["Info"] = "Password is missing.";
+            ModelState.AddModelError("", "reCAPTCHA response is missing.");
+        }
+        if (string.IsNullOrEmpty(Name))
+        {
+            TempData["Info"] = "Name is missing.";
             ModelState.AddModelError("", "reCAPTCHA response is missing.");
         }
         // Check if the email is already registered
         if (db.Persons.Any(u => u.Email == vm.Email))
         {
+            TempData["Info"] = "Email is already registered.";
             ModelState.AddModelError("Email", "Email is already registered.");
         }
 
@@ -176,7 +199,7 @@ public class AccountController : Controller
             return RedirectToAction("ActivateEmail", "Account", new { email = vm.Email });
         }
 
-        return RedirectToAction("ActivateEmail", "Account", new { email = vm.Email });
+        return RedirectToAction("sign_in", "Account", new { email = vm.Email });
     }
 
     private void SendActivationEmail(string name, string email, string otp)
@@ -184,11 +207,14 @@ public class AccountController : Controller
         string activationLink = Url.Action("ActivateEmail", "Account", new { email = email }, Request.Scheme);
 
         string emailBody = $@"
-     <p>Hello {name},</p>
-     <p>Here is your OTP for email activation: <strong>{otp}</strong></p>
-     <p>If you were redirected or navigated away, click the link below to return to the activation page:</p>
-     <p><a href='{activationLink}'>{activationLink}</a></p>
-     <p>This OTP will expire in 5 minutes.</p>";
+        <p>Hello {name},</p>
+<p>We received a request for email activation. Use the OTP below to reset your password:</p>
+<h3>{otp}</h3>
+
+<p>Alternatively, you can verify your OTP by clicking the link below:</p>
+<p><a href='{activationLink}'>{activationLink}</a></p>
+<p>Please note: This OTP will expire in 5 minutes.</p>
+<p>Thank you,<br>From GSB Team</p>";
 
         hp.SendEmail(email, "Activate Your Account", emailBody);
     }
@@ -251,6 +277,7 @@ public class AccountController : Controller
         // Check if the phone number is already taken by another member
         if (db.Members.Any(member => member.Phone == vm.Phone && member.Email != m.Email))
         {
+            TempData["Info"] = "The phone number is already in use.";
             ModelState.AddModelError("Phone", "The phone number is already in use.");
         }
 
@@ -311,18 +338,31 @@ public class AccountController : Controller
         // Validate the email parameter
         if (string.IsNullOrEmpty(email))
         {
-            TempData["Error"] = "Invalid activation request.";
+            TempData["Info"] = "Invalid activation request.";
             return RedirectToAction("sign_in"); // Redirect to SignIn or another appropriate action
         }
 
-        // Retrieve the active OTP for the email
-        var oneTimePassword = db.Otps
-            .FirstOrDefault(e => e.Email == email && e.ExpiryTime > DateTime.Now);
+        // Check if the email exists in the database
+        var person = db.Persons.FirstOrDefault(p => p.Email == email);
+        if (person == null)
+        {
+            TempData["Info"] = "Email not found. Please register first.";
+            return RedirectToAction("sign_in"); // Redirect to sign-in or registration
+        }
 
+        // Retrieve the active OTP for the email (not expired)
+        var oneTimePassword = db.Otps
+            .FirstOrDefault(e => e.Email == email && e.ExpiryTime > DateTime.Now && !e.IsActivated);
+
+        if (oneTimePassword == null)
+        {
+            TempData["Info"] = "No valid OTP found for this email. Please request a new OTP.";
+            return RedirectToAction("RequestNewOtp", "Account", new { email = email });
+        }
 
         // Prepare the view model for OTP verification
         var vm = new VerifyEmailVM { Email = email };
-        return View(vm); // Render the view for OTP verification
+        return View(vm);
     }
 
     // POST: Account/VerifyEmail
@@ -335,7 +375,7 @@ public class AccountController : Controller
 
         if (oneTimePasswords == null)
         {
-            TempData["Error"] = "Invalid or expired OTP.";
+            TempData["Info"] = "Invalid or expired OTP.";
             return RedirectToAction("ActivateEmail", "Account", new { email = vm.Email });
         }
 
@@ -350,7 +390,7 @@ public class AccountController : Controller
         oneTimePasswords.IsActivated = true;  // Mark the OTP as used
         db.SaveChanges();
 
-        TempData["Success"] = "Your account has been activated successfully.";
+        TempData["Info"] = "Your account has been activated successfully.";
 
         // After successful activation, redirect to the login page
         return RedirectToAction("Login", "Account");
@@ -364,7 +404,7 @@ public class AccountController : Controller
 
         if (user == null)
         {
-            TempData["Error"] = "Email not found. Please register first.";
+            TempData["Info"] = "Email not found. Please register first.";
             return RedirectToAction("sign_in"); // Redirect to SignIn or another appropriate action
         }
 
@@ -380,7 +420,7 @@ public class AccountController : Controller
 
         // Generate and save a new OTP
         string otp = new Random().Next(100000, 999999).ToString();
-        var oneTimePasswords = new Otp
+        var newOtp = new Otp
         {
             PersonId = user.PersonId,
             Email = email,
@@ -391,14 +431,14 @@ public class AccountController : Controller
             Purpose = "Account Activation"
         };
 
-        db.Otps.Add(oneTimePasswords);
+        db.Otps.Add(newOtp);
         db.SaveChanges();
 
         // Send the new OTP email
         SendActivationEmail(user.Name, email, otp);
 
         TempData["Info"] = "A new OTP has been sent to your email. Please use it to activate your account.";
-    return RedirectToAction("ActivateEmail", new { email = email });
+        return RedirectToAction("ActivateEmail", new { email = email });
     }
 
     // ------------------------------------------------------------------------
@@ -412,7 +452,6 @@ public class AccountController : Controller
         return View();
     }
 
-    // POST: Account/ResetPassword
     [HttpPost]
     public IActionResult ResetPassword(ResetPasswordVM vm)
     {
@@ -422,159 +461,208 @@ public class AccountController : Controller
 
         if (user == null)
         {
+            TempData["Info"] = "Email not found.";
             ModelState.AddModelError("Email", "Email not found.");
             return View(vm);
         }
 
         if (ModelState.IsValid)
         {
-            try
+            // Generate OTP
+            string otp = new Random().Next(100000, 999999).ToString();
+
+            // Save OTP in the database
+            var oneTimePassword = new Otp
             {
-                // Generate OTP
-                string otp = new Random().Next(100000, 999999).ToString();
+                PersonId = user.PersonId, // Correctly reference the PersonId
+                Email = vm.Email,
+                OTP = otp,
+                GeneratedTime = DateTime.Now,
+                ExpiryTime = DateTime.Now.AddMinutes(5), // 5 minutes validity
+                Purpose = "Reset Password",
+            };
 
-                // Save OTP in the database
-                var oneTimePassword = new Otp
-                {
-                    PersonId = user.PersonId, // Correctly reference the PersonId
-                    Email = vm.Email,
-                    OTP = otp,
-                    GeneratedTime = DateTime.Now,
-                    ExpiryTime = DateTime.Now.AddMinutes(5), // 5 minutes validity
-                    Purpose = "Reset Password",
-                };
+            db.Otps.Add(oneTimePassword);
+            db.SaveChanges();
 
-                db.Otps.Add(oneTimePassword);
-                db.SaveChanges();
-
-                // Send the OTP via email
-                string emailBody = $@"
-            <p>Hello {user.Name},</p>
-            <p>We received a request to reset your password. Here is your OTP: <strong>{otp}</strong></p>
-            <p>This OTP is valid for 5 minutes. Please use it to reset your password.</p>";
-
-                hp.SendEmail(user.Email, "Password Reset OTP", emailBody);
-
-                TempData["Info"] = "An OTP has been sent to your email. Please use it to reset your password.";
-                return RedirectToAction("VerifyResetPassword", new { email = vm.Email });
-            }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError("", "An error occurred while processing your request.");
-            }
+            // Send the new OTP email
+            SendResetEmail(user.Name, vm.Email, otp);
+            return RedirectToAction("VerifyResetPassword", new { email = vm.Email });
         }
+
+        ModelState.AddModelError("", "An error occurred while processing your request.");
 
         return View(vm);
     }
-
+    // GET: Account/VerifyResetPassword
     public IActionResult VerifyResetPassword(string email)
     {
+        if (string.IsNullOrEmpty(email))
+        {
+            TempData["Info"] = "Invalid or missing email. Please try again.";
+            return RedirectToAction("ResetPassword");
+        }
+
+
         var vm = new VerifyPasswordOTP { Email = email };
         return View(vm);
     }
 
+    // POST: Account/VerifyResetPassword
     [HttpPost]
     public IActionResult VerifyResetPassword(VerifyPasswordOTP vm)
     {
         if (ModelState.IsValid)
         {
-            // Fetch OTP entry based on email and OTP from the form
-            var otpEntry = db.Otps
-                .FirstOrDefault(otp => otp.Email == vm.Email && otp.OTP == vm.OTP && otp.Purpose == "Reset Password");
+            var oneTimePasswords = db.Otps
+                .FirstOrDefault(otp => otp.Email == vm.Email && otp.OTP == vm.OTP && otp.Purpose == "Reset Password" && !otp.IsActivated);
 
-            // Check if the OTP is valid, exists, and has not expired
-            if (otpEntry == null)
+            if (oneTimePasswords == null)
             {
-                ModelState.AddModelError("OTP", "Invalid OTP.");
+                TempData["Info"] = "OTP not matched.";
+                return RedirectToAction("VerifyResetPassword", "Account", new { email = vm.Email });
             }
-            else if (otpEntry.ExpiryTime < DateTime.Now)
+
+            if (DateTime.Now > oneTimePasswords.ExpiryTime)
             {
-                ModelState.AddModelError("OTP", "The OTP has expired.");
+                TempData["Info"] = "Expired OTP. Request a new OTP.";
+                return RedirectToAction("VerifyResetPassword", "Account", new { email = vm.Email });
             }
-            else if (otpEntry.IsActivated)
-            {
-                ModelState.AddModelError("OTP", "This OTP has already been used.");
-            }
-            else
-            {
-                // OTP is valid, not expired, and not activated
-                TempData["Info"] = "OTP verified. Please reset your password.";
-                return RedirectToAction("SetNewPassword", new { email = vm.Email });
-            }
+
+            // OTP is valid and not expired
+            TempData["Info"] = "OTP verified. Please reset your password.";
+            return RedirectToAction("SetNewPassword", new { email = vm.Email });
         }
 
-        // If the OTP is invalid, expired, or already used, return to the view with the error
-        return View(vm);
+        TempData["Info"] = "Invalid OTP format.";
+        return RedirectToAction("VerifyResetPassword", "Account", new { email = vm.Email });
     }
 
+
+    // GET: Account/SetNewPassword
     public IActionResult SetNewPassword(string email)
     {
-        // Fetch the latest OTP entry from the database for this email
+        // Fetch the latest OTP entry that is valid and unactivated
         var otpEntry = db.Otps
-      .FirstOrDefault(otp => otp.Email == email && otp.Purpose == "Reset Password");
+            .Where(otp => otp.Email == email && otp.Purpose == "Reset Password" && !otp.IsActivated && DateTime.Now <= otp.ExpiryTime)
+            .OrderByDescending(otp => otp.GeneratedTime)
+            .FirstOrDefault();
 
         // If OTP does not exist, is expired, or already activated, redirect to ResetPassword
         if (otpEntry == null)
         {
-            TempData["Error"] = "No OTP found for this email. Please request a new one.";
-            return RedirectToAction("ResetPassword", "Account");
-        }
-        else if (otpEntry.IsActivated)
-        {
-            TempData["Error"] = "This OTP has already been used. Please request a new one.";
+            TempData["Info"] = "Invalid or expired OTP. Please request a new one.";
             return RedirectToAction("ResetPassword", "Account");
         }
 
-        // If OTP is valid, not expired, and not used
+        // If OTP is valid, pass email to the view for setting a new password
         var vm = new NewPasswordVM { Email = email };
         return View(vm);
     }
 
-    // POST: Account/SetNewPassword
+
     [HttpPost]
-    public IActionResult SetNewPassword(NewPasswordVM model)
+    public IActionResult SetNewPassword(NewPasswordVM vm)
     {
-        // Find the user by email
-        var user = db.Persons.FirstOrDefault(p => p.Email == model.Email);
-
-        if (user == null)
-        {
-            // Redirect to ResetPassword page if user not found
-            return RedirectToAction("ResetPassword", "Account");
-        }
-
         if (ModelState.IsValid)
         {
-            // Update the password for the user (you should hash the password here for security)
-            user.Password = model.NewPassword;  // Hashing logic should be added here
-            db.SaveChanges();
-
-            // Mark the OTP as used (set IsActivated to true)
+            // Fetch the latest unactivated and valid OTP entry for the given email
             var otpEntry = db.Otps
-                .FirstOrDefault(otp => otp.Email == model.Email && otp.Purpose == "Reset Password");
+                .Where(otp => otp.Email == vm.Email && otp.Purpose == "Reset Password" && !otp.IsActivated && DateTime.Now <= otp.ExpiryTime)
+                .OrderByDescending(otp => otp.GeneratedTime) // Ensure we're getting the latest one
+                .FirstOrDefault();
 
-            if (otpEntry != null)
+            if (otpEntry == null)
             {
-                otpEntry.IsActivated = true;  // Set OTP as used
+                TempData["Info"] = "Invalid or expired OTP. Please request a new one.";
+                return RedirectToAction("VerifyResetPassword", "Account", new { email = vm.Email });
+            }
+
+            // Update the password 
+            string hashedPassword = hp.HashPassword(vm.NewPassword);
+            var user = db.Persons.FirstOrDefault(p => p.Email == vm.Email);
+            if (user != null)
+            {
+                user.Password = hashedPassword;
                 db.SaveChanges();
             }
 
-            // Set a success flag for password reset
-            TempData["PasswordResetSuccess"] = "Your password has been successfully reset.";
+            // Mark the OTP as used
+            otpEntry.IsActivated = true;
+            db.SaveChanges();
 
-            // Redirect to a confirmation page
-            return RedirectToAction("PasswordResetConfirmation");
+            TempData["Info"] = "Password reset successfully.";
+            return RedirectToAction("sign_in", "Account");
         }
 
-        // If model is invalid, return the view with the error message
-        return View(model);
+        TempData["Info"] = "Invalid input. Please try again.";
+        return View(vm);
     }
 
-    // GET: Account/PasswordResetConfirmation
-    public IActionResult ResetPasswordConfirmation()
+    [HttpPost]
+    public IActionResult RequestNewOtpPW(string email)
     {
-        var message = TempData["PasswordResetSuccess"]?.ToString();
-        return View("ResetPasswordConfirmation", message);
+        // Check if the user exists
+        var user = db.Persons.FirstOrDefault(p => p.Email == email);
+        if (user == null)
+        {
+            TempData["Info"] = "Email not found. Please register first.";
+            return RedirectToAction("sign_in");
+        }
+
+        // Check if there is an unactivated OTP for the user
+        var lastOtp = db.Otps
+            .Where(e => e.Email == email && e.Purpose == "Reset Password" && !e.IsActivated && e.ExpiryTime > DateTime.Now)
+            .OrderByDescending(e => e.GeneratedTime)
+            .FirstOrDefault();
+
+        if (lastOtp != null)
+        {
+            // Mark the old OTP as used if it's valid and not expired
+            lastOtp.IsActivated = true; // Mark the old OTP as used
+            db.SaveChanges();
+        }
+
+        // Generate a new OTP
+        string otp = new Random().Next(100000, 999999).ToString();
+        var newOtp = new Otp
+        {
+            PersonId = user.PersonId,
+            Email = email,
+            OTP = otp,
+            GeneratedTime = DateTime.Now,
+            ExpiryTime = DateTime.Now.AddMinutes(5), // New OTP valid for 5 minutes
+            IsActivated = false,
+            Purpose = "Reset Password"
+        };
+
+        // Save the new OTP
+        db.Otps.Add(newOtp);
+        db.SaveChanges();
+
+        // Send the new OTP via email
+        SendResetEmail(user.Name, email, otp);
+
+
+        TempData["Info"] = "A new OTP has been sent to your email. Please use it to activate your account.";
+        return RedirectToAction("VerifyResetPassword", new { email });
+    }
+
+    private void SendResetEmail(string name, string email, string otp)
+    {
+        string resetLink = Url.Action("VerifyResetPassword", "Account", new { email = email }, Request.Scheme);
+
+        string emailBody = $@"
+<p>Hello {name},</p>
+<p>We received a request to reset your password. Use the OTP below to reset your password:</p>
+<h3>{otp}</h3>
+<p>If you did not request this, you can safely ignore this email.</p>
+<p>Alternatively, you can verify your OTP by clicking the link below:</p>
+<p><a href='{resetLink}'>{resetLink}</a></p>
+<p>Please note: This OTP will expire in 5 minutes.</p>
+<p>Thank you,<br>From GSB Team</p>";
+
+        hp.SendEmail(email, "Reset Your Password", emailBody);
     }
 
 
