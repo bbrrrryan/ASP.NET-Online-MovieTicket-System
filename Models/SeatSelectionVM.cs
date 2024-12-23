@@ -3,6 +3,8 @@
 public class SeatSelectionVM
 {
     public ShowTime ShowTime { get; set; }
+
+    public Person Person { get; set; }
     public List<SeatViewModel> SeatLayout { get; set; }
 }
 

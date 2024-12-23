@@ -606,3 +606,22 @@ footer {
     color: white;
     margin-top: 20px;
 }
+
+.Abheader {
+    background: url('../banner/ab.jpg') no-repeat center center;
+    background-size: cover;
+    height: 250px; /* Adjust the height as needed */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: white;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+    .Abheader h1 {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin: 0;
+    }
+
