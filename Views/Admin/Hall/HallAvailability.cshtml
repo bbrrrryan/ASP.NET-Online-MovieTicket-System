@@ -1,0 +1,26 @@
+﻿@model List<HallAvailabilityVM>
+@{
+    ViewBag.Title = "Hall Availability";
+    Layout = "_AdminLayout";
+}
+<h1>Hall Availability at @DateTime.Now.ToString("hh:mm tt")</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Hall</th>
+            <th>Availability</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var hall in Model)
+        {
+            <tr>
+                <td>@hall.HallName</td>
+                <td>@(hall.IsAvailable ? "Available" : "Unavailable")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="@Url.Action("HallManagement", "Admin")" class="btn btn-primary">Back to Hall Management</a>

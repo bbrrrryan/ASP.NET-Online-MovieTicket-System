@@ -1,38 +1,6 @@
-﻿
-
-@{
+﻿@{
     ViewBag.Title = "Hall Availability";
     Layout = "_AdminLayout";
-
 }
 
 <h1>Hall Availability at @DateTime.Now.ToString("hh:mm tt")</h1>
-
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Hall ID</th>
-            <th>Hall Name</th>
-            <th>Availability</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var hall in Model)
-        {
-            <tr>
-                <td>@hall.HallId</td>
-                <td>@hall.Name</td>
-                <td>
-                    @if (hall.IsAvailable)
-                    {
-                        <span class="badge badge-success">Available</span>
-                    }
-                    else
-                    {
-                        <span class="badge badge-danger">In Use</span>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
