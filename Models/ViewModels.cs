@@ -107,6 +107,13 @@ namespace Demo.Models
 
     }
 
+    public class HallAvailabilityViewModel
+    {
+        public int HallId { get; set; }
+        public string HallName { get; set; }
+        public bool IsAvailable { get; set; }
+    }
+
     public class ShowTimeManagementVM
     {
         public IPagedList<ShowTime> ShowTimes { get; set; } // Update to IPagedList
