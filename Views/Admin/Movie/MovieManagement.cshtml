@@ -48,8 +48,8 @@
 			<input asp-for="MovieName" autofocus data-upper>
 			<span asp-validation-for="MovieName"></span>
 
-			<label asp-for="Duration">Duration (in hours)</label>
-			<input asp-for="Duration" type="number" min="1" max="24" step="1" placeholder="Enter duration in hours">
+			<label asp-for="Duration">Duration</label>
+			<input asp-for="Duration" type="time">
 			<span asp-validation-for="Duration"></span>
 
 			<label asp-for="Description">Description</label>
