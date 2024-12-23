@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
-    [Migration("20241219085915_CreateDB")]
-    partial class CreateDB
+    [Migration("20241223212507_createDB")]
+    partial class createDB
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -56,15 +56,15 @@ namespace Demo.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Duration")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("Image")
+                    b.Property<string>("MovieBanner")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -72,9 +72,25 @@ namespace Demo.Migrations
                     b.Property<int>("MovieCategoryId")
                         .HasColumnType("int");
 
-                    b.Property<string>("MoviePhotoURL")
+                    b.Property<string>("MovieName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("MoviePoster")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("NumOfPurchase")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<DateOnly>("ReleaseDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("Trailer")
                         .IsRequired()
@@ -106,7 +122,7 @@ namespace Demo.Migrations
                     b.ToTable("MovieCategories");
                 });
 
-            modelBuilder.Entity("Demo.Models.OneTimePasswords", b =>
+            modelBuilder.Entity("Demo.Models.Otp", b =>
                 {
                     b.Property<int>("ActivationId")
                         .ValueGeneratedOnAdd()
@@ -144,32 +160,7 @@ namespace Demo.Migrations
 
                     b.HasIndex("PersonId");
 
-                    b.ToTable("OneTimePasswords");
-                });
-
-            modelBuilder.Entity("Demo.Models.Payment", b =>
-                {
-                    b.Property<string>("PaymentId")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<DateTime>("PaymentDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("PaymentType")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<string>("TicketId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(10)");
-
-                    b.HasKey("PaymentId");
-
-                    b.HasIndex("TicketId");
-
-                    b.ToTable("Payments");
+                    b.ToTable("Otps");
                 });
 
             modelBuilder.Entity("Demo.Models.Person", b =>
@@ -226,20 +217,62 @@ namespace Demo.Migrations
                     b.UseTphMappingStrategy();
                 });
 
-            modelBuilder.Entity("Demo.Models.Program", b =>
+            modelBuilder.Entity("Demo.Models.Seat", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasMaxLength(3)
-                        .HasColumnType("nvarchar(3)");
+                    b.Property<int>("SeatId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SeatId"));
 
-                    b.HasKey("Id");
+                    b.Property<int>("HallId")
+                        .HasColumnType("int");
 
-                    b.ToTable("Programs");
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SeatColumn")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SeatRow")
+                        .HasColumnType("int");
+
+                    b.HasKey("SeatId");
+
+                    b.HasIndex("HallId");
+
+                    b.ToTable("Seats");
+                });
+
+            modelBuilder.Entity("Demo.Models.SeatReservation", b =>
+                {
+                    b.Property<int>("ReservationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReservationId"));
+
+                    b.Property<int>("PersonId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ReservationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SeatId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ShowTimeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ReservationId");
+
+                    b.HasIndex("PersonId");
+
+                    b.HasIndex("SeatId");
+
+                    b.HasIndex("ShowTimeId");
+
+                    b.ToTable("SeatReservations");
                 });
 
             modelBuilder.Entity("Demo.Models.ShowTime", b =>
@@ -276,17 +309,11 @@ namespace Demo.Migrations
 
             modelBuilder.Entity("Demo.Models.Snack", b =>
                 {
-                    b.Property<int>("SnackId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SnackId"));
+                    b.Property<string>("SnackId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<bool>("IsAvailable")
                         .HasColumnType("bit");
-
-                    b.Property<int>("SnackCategoryId")
-                        .HasColumnType("int");
 
                     b.Property<string>("SnackName")
                         .IsRequired()
@@ -296,32 +323,44 @@ namespace Demo.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("SnackPrice")
-                        .HasColumnType("float");
+                    b.Property<decimal>("SnackPrice")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
 
                     b.HasKey("SnackId");
-
-                    b.HasIndex("SnackCategoryId");
 
                     b.ToTable("Snacks");
                 });
 
-            modelBuilder.Entity("Demo.Models.SnackCategory", b =>
+            modelBuilder.Entity("Demo.Models.SnackItem", b =>
                 {
-                    b.Property<int>("SnackCategoryId")
+                    b.Property<int>("SnackItemId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SnackCategoryId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SnackItemId"));
 
-                    b.Property<string>("SnackCategoryName")
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SnackId")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(450)");
 
-                    b.HasKey("SnackCategoryId");
+                    b.Property<int>("SnackOrderId")
+                        .HasColumnType("int");
 
-                    b.ToTable("SnackCategories");
+                    b.Property<decimal>("totalprice")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.HasKey("SnackItemId");
+
+                    b.HasIndex("SnackId");
+
+                    b.HasIndex("SnackOrderId");
+
+                    b.ToTable("SnackItems");
                 });
 
             modelBuilder.Entity("Demo.Models.SnackOrder", b =>
@@ -332,50 +371,44 @@ namespace Demo.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SnackOrderId"));
 
-                    b.Property<int>("Quantity")
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("MemberEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Paid")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PersonId")
                         .HasColumnType("int");
 
-                    b.Property<int>("SnackId")
+                    b.Property<string>("ReservationId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SeatReservationReservationId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StripeSessionId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TicketId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(10)");
 
                     b.HasKey("SnackOrderId");
 
-                    b.HasIndex("SnackId");
+                    b.HasIndex("PersonId");
+
+                    b.HasIndex("SeatReservationReservationId");
 
                     b.HasIndex("TicketId");
 
                     b.ToTable("SnackOrders");
-                });
-
-            modelBuilder.Entity("Demo.Models.Student", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<string>("Gender")
-                        .IsRequired()
-                        .HasMaxLength(1)
-                        .HasColumnType("nvarchar(1)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("ProgramId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(3)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProgramId");
-
-                    b.ToTable("Students");
                 });
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
@@ -387,20 +420,20 @@ namespace Demo.Migrations
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ShowTimeId")
+                    b.Property<int>("SnackOrderId")
                         .HasColumnType("int");
 
                     b.Property<double>("TicketPrice")
-                        .HasColumnType("float");
+                        .HasPrecision(6, 2)
+                        .HasColumnType("float(6)");
 
                     b.Property<double>("TotalPrice")
-                        .HasColumnType("float");
+                        .HasPrecision(6, 2)
+                        .HasColumnType("float(6)");
 
                     b.HasKey("TicketId");
 
                     b.HasIndex("PersonId");
-
-                    b.HasIndex("ShowTimeId");
 
                     b.ToTable("Tickets");
                 });
@@ -463,7 +496,7 @@ namespace Demo.Migrations
                     b.Navigation("MovieCategory");
                 });
 
-            modelBuilder.Entity("Demo.Models.OneTimePasswords", b =>
+            modelBuilder.Entity("Demo.Models.Otp", b =>
                 {
                     b.HasOne("Demo.Models.Person", "Person")
                         .WithMany()
@@ -474,15 +507,42 @@ namespace Demo.Migrations
                     b.Navigation("Person");
                 });
 
-            modelBuilder.Entity("Demo.Models.Payment", b =>
+            modelBuilder.Entity("Demo.Models.Seat", b =>
                 {
-                    b.HasOne("Demo.Models.Ticket", "Ticket")
-                        .WithMany()
-                        .HasForeignKey("TicketId")
+                    b.HasOne("Demo.Models.Hall", "Hall")
+                        .WithMany("Seats")
+                        .HasForeignKey("HallId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Ticket");
+                    b.Navigation("Hall");
+                });
+
+            modelBuilder.Entity("Demo.Models.SeatReservation", b =>
+                {
+                    b.HasOne("Demo.Models.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Demo.Models.Seat", "Seat")
+                        .WithMany()
+                        .HasForeignKey("SeatId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Demo.Models.ShowTime", "ShowTime")
+                        .WithMany()
+                        .HasForeignKey("ShowTimeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Seat");
+
+                    b.Navigation("ShowTime");
                 });
 
             modelBuilder.Entity("Demo.Models.ShowTime", b =>
@@ -504,45 +564,46 @@ namespace Demo.Migrations
                     b.Navigation("Movie");
                 });
 
-            modelBuilder.Entity("Demo.Models.Snack", b =>
-                {
-                    b.HasOne("Demo.Models.SnackCategory", "SnackCategory")
-                        .WithMany()
-                        .HasForeignKey("SnackCategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("SnackCategory");
-                });
-
-            modelBuilder.Entity("Demo.Models.SnackOrder", b =>
+            modelBuilder.Entity("Demo.Models.SnackItem", b =>
                 {
                     b.HasOne("Demo.Models.Snack", "Snack")
-                        .WithMany("SnackOrders")
+                        .WithMany("SnackItems")
                         .HasForeignKey("SnackId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Demo.Models.Ticket", "Ticket")
-                        .WithMany("SnackOrders")
-                        .HasForeignKey("TicketId")
+                    b.HasOne("Demo.Models.SnackOrder", "SnackOrder")
+                        .WithMany("SnackItems")
+                        .HasForeignKey("SnackOrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Snack");
 
-                    b.Navigation("Ticket");
+                    b.Navigation("SnackOrder");
                 });
 
-            modelBuilder.Entity("Demo.Models.Student", b =>
+            modelBuilder.Entity("Demo.Models.SnackOrder", b =>
                 {
-                    b.HasOne("Demo.Models.Program", "Program")
-                        .WithMany("Students")
-                        .HasForeignKey("ProgramId")
+                    b.HasOne("Demo.Models.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Program");
+                    b.HasOne("Demo.Models.SeatReservation", "SeatReservation")
+                        .WithMany()
+                        .HasForeignKey("SeatReservationReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Demo.Models.Ticket", null)
+                        .WithMany("SnackOrders")
+                        .HasForeignKey("TicketId");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("SeatReservation");
                 });
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
@@ -553,19 +614,13 @@ namespace Demo.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Demo.Models.ShowTime", "ShowTime")
-                        .WithMany()
-                        .HasForeignKey("ShowTimeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("Person");
-
-                    b.Navigation("ShowTime");
                 });
 
             modelBuilder.Entity("Demo.Models.Hall", b =>
                 {
+                    b.Navigation("Seats");
+
                     b.Navigation("ShowTimes");
                 });
 
@@ -574,14 +629,14 @@ namespace Demo.Migrations
                     b.Navigation("ShowTimes");
                 });
 
-            modelBuilder.Entity("Demo.Models.Program", b =>
-                {
-                    b.Navigation("Students");
-                });
-
             modelBuilder.Entity("Demo.Models.Snack", b =>
                 {
-                    b.Navigation("SnackOrders");
+                    b.Navigation("SnackItems");
+                });
+
+            modelBuilder.Entity("Demo.Models.SnackOrder", b =>
+                {
+                    b.Navigation("SnackItems");
                 });
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
