@@ -12,8 +12,13 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
+<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.Designer.cs
     [Migration("20241223213610_createDB-v1")]
     partial class createDBv1
+========
+    [Migration("20241223201827_CreateDB")]
+    partial class CreateDB
+>>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.Designer.cs
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -324,8 +329,12 @@ namespace Demo.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("SnackPrice")
+<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.Designer.cs
                         .HasPrecision(6, 2)
                         .HasColumnType("decimal(6,2)");
+========
+                        .HasColumnType("decimal(18,2)");
+>>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.Designer.cs
 
                     b.HasKey("SnackId");
 
@@ -350,10 +359,13 @@ namespace Demo.Migrations
                     b.Property<int>("SnackOrderId")
                         .HasColumnType("int");
 
+<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.Designer.cs
                     b.Property<decimal>("totalprice")
                         .HasPrecision(6, 2)
                         .HasColumnType("decimal(6,2)");
 
+========
+>>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.Designer.cs
                     b.HasKey("SnackItemId");
 
                     b.HasIndex("SnackId");
@@ -384,11 +396,20 @@ namespace Demo.Migrations
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
 
+<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.Designer.cs
                     b.Property<string>("ReservationId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("SeatReservationReservationId")
                         .HasColumnType("int");
+========
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StripeSessionId")
+                        .HasColumnType("nvarchar(max)");
+>>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.Designer.cs
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -403,8 +424,11 @@ namespace Demo.Migrations
                     b.HasKey("SnackOrderId");
 
                     b.HasIndex("PersonId");
+<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.Designer.cs
 
                     b.HasIndex("SeatReservationReservationId");
+========
+>>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.Designer.cs
 
                     b.HasIndex("TicketId");
 
@@ -433,7 +457,11 @@ namespace Demo.Migrations
 
                     b.HasKey("TicketId");
 
+<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.Designer.cs
                     b.HasIndex("PersonId");
+========
+                    b.HasIndex("ShowTimeId");
+>>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.Designer.cs
 
                     b.ToTable("Tickets");
                 });
@@ -581,6 +609,7 @@ namespace Demo.Migrations
                     b.Navigation("Snack");
 
                     b.Navigation("SnackOrder");
+<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.Designer.cs
                 });
 
             modelBuilder.Entity("Demo.Models.SnackOrder", b =>
@@ -604,9 +633,11 @@ namespace Demo.Migrations
                     b.Navigation("Person");
 
                     b.Navigation("SeatReservation");
+========
+>>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.Designer.cs
                 });
 
-            modelBuilder.Entity("Demo.Models.Ticket", b =>
+            modelBuilder.Entity("Demo.Models.SnackOrder", b =>
                 {
                     b.HasOne("Demo.Models.Person", "Person")
                         .WithMany()
@@ -614,7 +645,28 @@ namespace Demo.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.Designer.cs
                     b.Navigation("Person");
+========
+                    b.HasOne("Demo.Models.Ticket", "Ticket")
+                        .WithMany("SnackOrders")
+                        .HasForeignKey("TicketId");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Ticket");
+                });
+
+            modelBuilder.Entity("Demo.Models.Ticket", b =>
+                {
+                    b.HasOne("Demo.Models.ShowTime", "ShowTime")
+                        .WithMany()
+                        .HasForeignKey("ShowTimeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ShowTime");
+>>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.Designer.cs
                 });
 
             modelBuilder.Entity("Demo.Models.Hall", b =>
