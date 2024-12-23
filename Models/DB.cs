@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Stripe.Climate;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -11,7 +12,7 @@ namespace Demo.Models;
 public class DB : DbContext
 {
     public DB(DbContextOptions<DB> options) : base(options) { }
-   
+
     // DbSet
     public DbSet<Person> Persons { get; set; }
     public DbSet<Member> Members { get; set; }
@@ -24,10 +25,10 @@ public class DB : DbContext
     public DbSet<Ticket> Tickets { get; set; }
     public DbSet<SnackOrder> SnackOrders { get; set; }
     public DbSet<Snack> Snacks { get; set; }
-    public DbSet<SnackCategory> SnackCategories { get; set; }
-    public DbSet<Payment> Payments { get; set; }
+    public DbSet<SnackItem> SnackItems { get; set; }
     public DbSet<SeatReservation> SeatReservations { get; set; }
     public DbSet<Seat> Seats { get; set; }
+
 }
 
 public class Person
@@ -129,8 +130,8 @@ public class Movie
     [MaxLength(500)]
     public string Description { get; set; }
 
-    [Precision(6,2)]
-    public decimal Price {  get; set; }
+    [Precision(6, 2)]
+    public decimal Price { get; set; }
 
     [MaxLength(500)]
     public string Trailer { get; set; }
@@ -138,7 +139,7 @@ public class Movie
     [Required]
     public DateOnly ReleaseDate { get; set; }
 
-    public int NumOfPurchase {  get; set; }
+    public int NumOfPurchase { get; set; }
 
     [ForeignKey("MovieCategory")]
     public int MovieCategoryId { get; set; }
@@ -179,19 +180,17 @@ public class Ticket
     [Key, MaxLength(10)]
     public string TicketId { get; set; }
 
-    [ForeignKey("ShowTime")]
-    public int ShowTimeId { get; set; }
+    [ForeignKey("SnackOrder")]
+    public int SnackOrderId { get; set; }
 
     [ForeignKey("Person")]
     public int PersonId { get; set; }
 
-    [Required]
+    [Precision(6, 2)]
     public double TicketPrice { get; set; }
 
-    [Required]
+    [Precision(6, 2)]
     public double TotalPrice { get; set; }
-
-    public ShowTime ShowTime { get; set; }
 
     public Person Person { get; set; }
 
@@ -226,62 +225,54 @@ public class SnackOrder
 {
     [Key]
     public int SnackOrderId { get; set; }
+    public string? ReservationId { get; set; }
+    public DateOnly Date { get; set; }
+    public bool Paid { get; set; }
+    public int PersonId { get; set; }
+    public string Status { get; set; } // e.g., "not claimed", "claimed"
+    public string MemberEmail { get; set; }
+    public string? StripeSessionId { get; set; }
 
-    public string TicketId { get; set; }
-
-    public int SnackId { get; set; }
-
-    public int Quantity { get; set; }
-
-    public Ticket Ticket { get; set; }
-
-    public Snack Snack { get; set; }
+    public SeatReservation SeatReservation { get; set; }
+    public Person Person { get; set; }
+    public List<SnackItem> SnackItems { get; set; }
 }
 
 public class Snack
 {
     [Key]
-    public int SnackId { get; set; }
-
-    public int SnackCategoryId { get; set; }
+    public string SnackId { get; set; }
 
     public string SnackName { get; set; }
 
-    public double SnackPrice { get; set; }
+    [Precision(6, 2)]
+    public decimal SnackPrice { get; set; }
 
     public bool IsAvailable { get; set; }
 
-    public SnackCategory SnackCategory { get; set; }
-
-    public ICollection<SnackOrder> SnackOrders { get; set; }
-
     public string SnackPhotoURL { get; set; }
 
+    // Navigation properties
+    public List<SnackItem> SnackItems { get; set; }
 }
 
-public class SnackCategory
+public class SnackItem
 {
     [Key]
-    public int SnackCategoryId { get; set; }
+    public int SnackItemId { get; set; }
 
-    [Required, MaxLength(50)]
-    public string SnackCategoryName { get; set; }
+    public int SnackOrderId { get; set; } // Foreign Key to SnackOrder
+    public string SnackId { get; set; }  // Foreign Key to Snack
+
+    public int Quantity { get; set; } // Quantity of the specific snack item
+
+    [Precision(6, 2)]
+    public decimal totalprice { get; set; }
+
+    public SnackOrder SnackOrder { get; set; }
+    public Snack Snack { get; set; }
 }
 
-public class Payment
-{
-    [Key, MaxLength(10)]
-    public string PaymentId { get; set; }
-
-    [MaxLength(10)]
-    public string PaymentType { get; set; }
-
-    public DateTime PaymentDate { get; set; }
-
-    public string TicketId { get; set; }
-
-    public Ticket Ticket { get; set; }
-}
 public class SeatReservation
 {
     [Key]
@@ -318,3 +309,6 @@ public class Seat
 
     public Hall Hall { get; set; }
 }
+
+
+

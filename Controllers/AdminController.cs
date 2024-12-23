@@ -504,35 +504,35 @@ public class AdminController : Controller
 
 
 
-    public IActionResult SnackManagement()
-    {
-        var categories = db.SnackCategories.ToList();
-        return View("Snack/SnackManagement", categories);
-    }
+    //public IActionResult SnackManagement()
+    //{
+    //    var categories = db.SnackCategories.ToList();
+    //    return View("Snack/SnackManagement", categories);
+    //}
 
-    public IActionResult SnackCategoryInsert()
-    {
-        var vm = new SnackCategoryInsertVM
-        {
-            Name = ""
-        };
+    //public IActionResult SnackCategoryInsert()
+    //{
+    //    var vm = new SnackCategoryInsertVM
+    //    {
+    //        Name = ""
+    //    };
 
-        return View("Snack/SnackCategoryInsert", vm);
-    }
+    //    return View("Snack/SnackCategoryInsert", vm);
+    //}
 
-    [HttpPost]
-    public IActionResult SnackCategoryInsert(SnackCategoryInsertVM vm)
-    {
-        if (ModelState.IsValid)
-        {
-            db.SnackCategories.Add(new SnackCategory { SnackCategoryName = vm.Name });
-            db.SaveChanges();
+    //[HttpPost]
+    //public IActionResult SnackCategoryInsert(SnackCategoryInsertVM vm)
+    //{
+    //    if (ModelState.IsValid)
+    //    {
+    //        db.SnackCategories.Add(new SnackCategory { SnackCategoryName = vm.Name });
+    //        db.SaveChanges();
 
-            TempData["Info"] = "Category inserted.";
-            return RedirectToAction("Index");
-        }
+    //        TempData["Info"] = "Category inserted.";
+    //        return RedirectToAction("Index");
+    //    }
 
-        return View("Snack/SnackCategoryInsert", vm);
-    }
+    //    return View("Snack/SnackCategoryInsert", vm);
+    //}
 
 }
