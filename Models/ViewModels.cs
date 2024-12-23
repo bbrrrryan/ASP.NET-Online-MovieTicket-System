@@ -107,7 +107,7 @@ namespace Demo.Models
 
     }
 
-    public class HallAvailabilityViewModel
+    public class HallAvailabilityVM
     {
         public int HallId { get; set; }
         public string HallName { get; set; }
