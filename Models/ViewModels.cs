@@ -168,27 +168,11 @@ namespace Demo.Models
 
 
     public class SnackCategoryInsertVM
-        {
-            [Required(ErrorMessage = "Category Name is required")]
-            [StringLength(100, MinimumLength = 2, ErrorMessage = "Category Name must be between 2 and 100 characters")]
-            public string? Name { get; set; }  // Make Name nullable
-        }
-
-    public class SeatManagementVM
     {
-        public int ShowTimeId { get; set; }
-        public string MovieName { get; set; }
-        public string HallName { get; set; }
-        public List<SeatVM> Seats { get; set; }
+        [Required(ErrorMessage = "Category Name is required")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Category Name must be between 2 and 100 characters")]
+        public string? Name { get; set; }  // Make Name nullable
     }
 
-    public class SeatVM
-    {
-        public int SeatId { get; set; }
-        public int ShowTimeId { get; set; }
-        public string SeatNumber { get; set; }
-        public bool IsAvailable { get; set; }
 
-        public virtual ShowTime ShowTime { get; set; }
-    }
 }
