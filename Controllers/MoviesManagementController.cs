@@ -273,25 +273,4 @@ public class MoviesManagementController : Controller
     }
 
 
-
-    [HttpPost]
-    public IActionResult MovieCategoryInsert(string Name)
-    {
-        if (string.IsNullOrWhiteSpace(Name))
-        {
-            TempData["Error"] = "Category name is required.";
-            return RedirectToAction("MovieManagement");
-        }
-
-        var category = new MovieCategory
-        {
-            Name = Name
-        };
-
-        db.MovieCategories.Add(category);
-        db.SaveChanges();
-
-        TempData["Info"] = "Category added successfully.";
-        return RedirectToAction("MovieManagement");
-    }
 }

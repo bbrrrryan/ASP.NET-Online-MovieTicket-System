@@ -66,20 +66,10 @@
 
 
 
-<!-- Add Category Button -->
-<button id="addCategoryButton" class="btn btn-primary">Add Category</button>
 
-<!-- Hidden Form for Adding Category -->
-<div id="addCategoryForm" style="display: none; margin-top: 20px;">
-	<form asp-action="MovieCategoryInsert" method="post">
-		<div class="form-group">
-			<label for="Name">Category Name</label>
-			<input type="text" id="Name" name="Name" class="form-control" required />
-		</div>
-		<button type="submit" class="btn btn-success">Save</button>
-		<button type="button" id="cancelCategoryFormButton" class="btn btn-secondary">Cancel</button>
-	</form>
-</div>
+
+<!-- Edit Category Button -->
+<a href="/CategoryManagement" id="editCategoryButton" class="btn btn-warning" style="margin-top: 20px;">Manage Category</a>
 
 <!-- Add Movie Button -->
 <button id="addMovieButton" class="btn btn-primary" style="margin-top: 20px;">Add Movie</button>

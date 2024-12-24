@@ -757,6 +757,99 @@ table img {
             border-radius: 5px;
         }
 
+/* General styles for the Edit Category button */
+#EditCategoryButton {
+    margin: 20px 0;
+    background: #0056b3; /* Dark blue */
+    border-radius: 5px;
+    padding: 10px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+    width: 130px;
+}
+
+    /* Hover effect for the Edit Category button */
+    #EditCategoryButton:hover {
+        background: #1e40af; /* Darker blue on hover */
+        transform: scale(1.05); /* Slight zoom effect */
+    }
+
+/* Popup table styling for Category List */
+#categoryListTable {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    width: 500px;
+    display: none;
+    overflow-y: auto;
+    max-height: 90%; /* Prevent table from exceeding viewport height */
+}
+
+    /* Table styling */
+    #categoryListTable table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    #categoryListTable th,
+    #categoryListTable td {
+        text-align: left;
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    #categoryListTable th {
+        background-color: #f4f4f4;
+        font-weight: bold;
+    }
+
+    #categoryListTable tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    /* Button styles inside the table */
+    #categoryListTable .btn-action {
+        background-color: #0056b3;
+        border: none;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s;
+    }
+
+        #categoryListTable .btn-action:hover {
+            background-color: #1e40af;
+        }
+
+
+/* Styling for the close button (cross symbol) */
+#closeCategoryListTable {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: #000;
+    font-size: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+    #closeCategoryListTable:hover {
+        color: #dc3545; /* Red color on hover */
+    }
+
+
 
 th {
     text-decoration: none;
