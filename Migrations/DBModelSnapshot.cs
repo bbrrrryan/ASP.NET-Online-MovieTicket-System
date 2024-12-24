@@ -223,16 +223,13 @@ namespace Demo.Migrations
 
                     b.HasIndex("HallId");
 
-                    b.ToTable("Seat");
+                    b.ToTable("Seats");
                 });
 
             modelBuilder.Entity("Demo.Models.SeatReservation", b =>
                 {
-                    b.Property<int>("ReservationId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReservationId"));
+                    b.Property<string>("ReservationId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
@@ -254,7 +251,7 @@ namespace Demo.Migrations
 
                     b.HasIndex("ShowTimeId");
 
-                    b.ToTable("SeatReservation");
+                    b.ToTable("SeatsReservation");
                 });
 
             modelBuilder.Entity("Demo.Models.ShowTime", b =>
@@ -488,13 +485,13 @@ namespace Demo.Migrations
 
             modelBuilder.Entity("Demo.Models.Seat", b =>
                 {
-                    b.HasOne("Demo.Models.Hall", "Hall")
+                    b.HasOne("Demo.Models.Hall", "Halls")
                         .WithMany()
                         .HasForeignKey("HallId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Hall");
+                    b.Navigation("Halls");
                 });
 
             modelBuilder.Entity("Demo.Models.SeatReservation", b =>

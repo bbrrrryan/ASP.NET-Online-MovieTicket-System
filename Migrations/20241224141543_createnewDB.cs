@@ -6,54 +6,63 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Demo.Migrations
 {
     /// <inheritdoc />
-    public partial class UpdateDB : Migration
+    public partial class createnewDB : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Hall",
+                name: "Halls",
                 columns: table => new
                 {
                     HallId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     NumberOfSeats = table.Column<int>(type: "int", nullable: false),
-                    HallName = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false)
+                    Name = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Hall", x => x.HallId);
+                    table.PrimaryKey("PK_Halls", x => x.HallId);
                 });
 
             migrationBuilder.CreateTable(
-                name: "MovieCategory",
+                name: "MovieCategories",
                 columns: table => new
                 {
                     MovieCategoryId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    MovieCategoryName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_MovieCategory", x => x.MovieCategoryId);
+                    table.PrimaryKey("PK_MovieCategories", x => x.MovieCategoryId);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Person",
+                name: "Persons",
                 columns: table => new
                 {
                     PersonId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Password = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Password = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
                     Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Role = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                    Address = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
+                    Address = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Discriminator = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: false),
+                    AdminId = table.Column<int>(type: "int", nullable: true),
+                    AdminRole = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    RoleDescription = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    AdminPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    MemberId = table.Column<int>(type: "int", nullable: true),
+                    MemberRegistrationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    MembershipType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    MemberPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Person", x => x.PersonId);
+                    table.PrimaryKey("PK_Persons", x => x.PersonId);
                 });
 
             migrationBuilder.CreateTable(
@@ -69,80 +78,62 @@ namespace Demo.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "SnackCategory",
+                name: "SnackCategories",
                 columns: table => new
                 {
                     SnackCategoryId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    SnackCategoryName = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    SnackCategoryName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_SnackCategory", x => x.SnackCategoryId);
+                    table.PrimaryKey("PK_SnackCategories", x => x.SnackCategoryId);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Movie",
+                name: "Seats",
+                columns: table => new
+                {
+                    SeatId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    HallId = table.Column<int>(type: "int", nullable: false),
+                    SeatRow = table.Column<int>(type: "int", nullable: false),
+                    SeatColumn = table.Column<int>(type: "int", nullable: false),
+                    IsAvailable = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Seats", x => x.SeatId);
+                    table.ForeignKey(
+                        name: "FK_Seats_Halls_HallId",
+                        column: x => x.HallId,
+                        principalTable: "Halls",
+                        principalColumn: "HallId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Movies",
                 columns: table => new
                 {
                     MovieId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    MovieName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Duration = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Image = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    MovieDescription = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    MovieTrailer = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Price = table.Column<decimal>(type: "decimal(6,2)", precision: 6, scale: 2, nullable: false),
+                    Trailer = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
                     MovieCategoryId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Movie", x => x.MovieId);
+                    table.PrimaryKey("PK_Movies", x => x.MovieId);
                     table.ForeignKey(
-                        name: "FK_Movie_MovieCategory_MovieCategoryId",
+                        name: "FK_Movies_MovieCategories_MovieCategoryId",
                         column: x => x.MovieCategoryId,
-                        principalTable: "MovieCategory",
+                        principalTable: "MovieCategories",
                         principalColumn: "MovieCategoryId",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Admin",
-                columns: table => new
-                {
-                    AdminId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    AdminRole = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    RoleDescription = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    PersonId = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Admin", x => x.AdminId);
-                    table.ForeignKey(
-                        name: "FK_Admin_Person_PersonId",
-                        column: x => x.PersonId,
-                        principalTable: "Person",
-                        principalColumn: "PersonId",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Member",
-                columns: table => new
-                {
-                    MemberId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    MemberRegistrationDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    MembershipType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    PersonId = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Member", x => x.MemberId);
-                    table.ForeignKey(
-                        name: "FK_Member_Person_PersonId",
-                        column: x => x.PersonId,
-                        principalTable: "Person",
-                        principalColumn: "PersonId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -167,7 +158,7 @@ namespace Demo.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Snack",
+                name: "Snacks",
                 columns: table => new
                 {
                     SnackId = table.Column<int>(type: "int", nullable: false)
@@ -175,50 +166,81 @@ namespace Demo.Migrations
                     SnackCategoryId = table.Column<int>(type: "int", nullable: false),
                     SnackName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     SnackPrice = table.Column<double>(type: "float", nullable: false),
-                    isAvailable = table.Column<bool>(type: "bit", nullable: false)
+                    IsAvailable = table.Column<bool>(type: "bit", nullable: false),
+                    SnackPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Snack", x => x.SnackId);
+                    table.PrimaryKey("PK_Snacks", x => x.SnackId);
                     table.ForeignKey(
-                        name: "FK_Snack_SnackCategory_SnackCategoryId",
+                        name: "FK_Snacks_SnackCategories_SnackCategoryId",
                         column: x => x.SnackCategoryId,
-                        principalTable: "SnackCategory",
+                        principalTable: "SnackCategories",
                         principalColumn: "SnackCategoryId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "ShowTime",
+                name: "ShowTimes",
                 columns: table => new
                 {
                     ShowTimeId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     MovieId = table.Column<int>(type: "int", nullable: false),
                     HallId = table.Column<int>(type: "int", nullable: false),
-                    Showdate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Showtime = table.Column<TimeSpan>(type: "time", nullable: false),
+                    ShowDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ShowTimeSpan = table.Column<TimeSpan>(type: "time", nullable: false),
                     SeatsAvailable = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ShowTime", x => x.ShowTimeId);
+                    table.PrimaryKey("PK_ShowTimes", x => x.ShowTimeId);
                     table.ForeignKey(
-                        name: "FK_ShowTime_Hall_HallId",
+                        name: "FK_ShowTimes_Halls_HallId",
                         column: x => x.HallId,
-                        principalTable: "Hall",
+                        principalTable: "Halls",
                         principalColumn: "HallId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_ShowTime_Movie_MovieId",
+                        name: "FK_ShowTimes_Movies_MovieId",
                         column: x => x.MovieId,
-                        principalTable: "Movie",
+                        principalTable: "Movies",
                         principalColumn: "MovieId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Ticket",
+                name: "SeatsReservation",
+                columns: table => new
+                {
+                    ReservationId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    SeatId = table.Column<int>(type: "int", nullable: false),
+                    ShowTimeId = table.Column<int>(type: "int", nullable: false),
+                    PersonId = table.Column<int>(type: "int", nullable: false),
+                    ReservationDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SeatsReservation", x => x.ReservationId);
+                    table.ForeignKey(
+                        name: "FK_SeatsReservation_Persons_PersonId",
+                        column: x => x.PersonId,
+                        principalTable: "Persons",
+                        principalColumn: "PersonId");
+                    table.ForeignKey(
+                        name: "FK_SeatsReservation_Seats_SeatId",
+                        column: x => x.SeatId,
+                        principalTable: "Seats",
+                        principalColumn: "SeatId");
+                    table.ForeignKey(
+                        name: "FK_SeatsReservation_ShowTimes_ShowTimeId",
+                        column: x => x.ShowTimeId,
+                        principalTable: "ShowTimes",
+                        principalColumn: "ShowTimeId");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Tickets",
                 columns: table => new
                 {
                     TicketId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
@@ -229,23 +251,23 @@ namespace Demo.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Ticket", x => x.TicketId);
+                    table.PrimaryKey("PK_Tickets", x => x.TicketId);
                     table.ForeignKey(
-                        name: "FK_Ticket_Person_PersonId",
+                        name: "FK_Tickets_Persons_PersonId",
                         column: x => x.PersonId,
-                        principalTable: "Person",
+                        principalTable: "Persons",
                         principalColumn: "PersonId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Ticket_ShowTime_ShowTimeId",
+                        name: "FK_Tickets_ShowTimes_ShowTimeId",
                         column: x => x.ShowTimeId,
-                        principalTable: "ShowTime",
+                        principalTable: "ShowTimes",
                         principalColumn: "ShowTimeId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Payment",
+                name: "Payments",
                 columns: table => new
                 {
                     PaymentId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
@@ -255,17 +277,17 @@ namespace Demo.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Payment", x => x.PaymentId);
+                    table.PrimaryKey("PK_Payments", x => x.PaymentId);
                     table.ForeignKey(
-                        name: "FK_Payment_Ticket_TicketId",
+                        name: "FK_Payments_Tickets_TicketId",
                         column: x => x.TicketId,
-                        principalTable: "Ticket",
+                        principalTable: "Tickets",
                         principalColumn: "TicketId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "SnackOrder",
+                name: "SnackOrders",
                 columns: table => new
                 {
                     SnackOrderId = table.Column<int>(type: "int", nullable: false)
@@ -276,65 +298,75 @@ namespace Demo.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_SnackOrder", x => x.SnackOrderId);
+                    table.PrimaryKey("PK_SnackOrders", x => x.SnackOrderId);
                     table.ForeignKey(
-                        name: "FK_SnackOrder_Snack_SnackId",
+                        name: "FK_SnackOrders_Snacks_SnackId",
                         column: x => x.SnackId,
-                        principalTable: "Snack",
+                        principalTable: "Snacks",
                         principalColumn: "SnackId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_SnackOrder_Ticket_TicketId",
+                        name: "FK_SnackOrders_Tickets_TicketId",
                         column: x => x.TicketId,
-                        principalTable: "Ticket",
+                        principalTable: "Tickets",
                         principalColumn: "TicketId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Admin_PersonId",
-                table: "Admin",
-                column: "PersonId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Member_PersonId",
-                table: "Member",
-                column: "PersonId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Movie_MovieCategoryId",
-                table: "Movie",
+                name: "IX_Movies_MovieCategoryId",
+                table: "Movies",
                 column: "MovieCategoryId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Payment_TicketId",
-                table: "Payment",
+                name: "IX_Payments_TicketId",
+                table: "Payments",
                 column: "TicketId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ShowTime_HallId",
-                table: "ShowTime",
+                name: "IX_Seats_HallId",
+                table: "Seats",
                 column: "HallId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ShowTime_MovieId",
-                table: "ShowTime",
+                name: "IX_SeatsReservation_PersonId",
+                table: "SeatsReservation",
+                column: "PersonId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SeatsReservation_SeatId",
+                table: "SeatsReservation",
+                column: "SeatId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SeatsReservation_ShowTimeId",
+                table: "SeatsReservation",
+                column: "ShowTimeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ShowTimes_HallId",
+                table: "ShowTimes",
+                column: "HallId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ShowTimes_MovieId",
+                table: "ShowTimes",
                 column: "MovieId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Snack_SnackCategoryId",
-                table: "Snack",
-                column: "SnackCategoryId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SnackOrder_SnackId",
-                table: "SnackOrder",
+                name: "IX_SnackOrders_SnackId",
+                table: "SnackOrders",
                 column: "SnackId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_SnackOrder_TicketId",
-                table: "SnackOrder",
+                name: "IX_SnackOrders_TicketId",
+                table: "SnackOrders",
                 column: "TicketId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Snacks_SnackCategoryId",
+                table: "Snacks",
+                column: "SnackCategoryId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Students_ProgramId",
@@ -342,13 +374,13 @@ namespace Demo.Migrations
                 column: "ProgramId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Ticket_PersonId",
-                table: "Ticket",
+                name: "IX_Tickets_PersonId",
+                table: "Tickets",
                 column: "PersonId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Ticket_ShowTimeId",
-                table: "Ticket",
+                name: "IX_Tickets_ShowTimeId",
+                table: "Tickets",
                 column: "ShowTimeId");
         }
 
@@ -356,46 +388,46 @@ namespace Demo.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Admin");
+                name: "Payments");
 
             migrationBuilder.DropTable(
-                name: "Member");
+                name: "SeatsReservation");
 
             migrationBuilder.DropTable(
-                name: "Payment");
-
-            migrationBuilder.DropTable(
-                name: "SnackOrder");
+                name: "SnackOrders");
 
             migrationBuilder.DropTable(
                 name: "Students");
 
             migrationBuilder.DropTable(
-                name: "Snack");
+                name: "Seats");
 
             migrationBuilder.DropTable(
-                name: "Ticket");
+                name: "Snacks");
+
+            migrationBuilder.DropTable(
+                name: "Tickets");
 
             migrationBuilder.DropTable(
                 name: "Programs");
 
             migrationBuilder.DropTable(
-                name: "SnackCategory");
+                name: "SnackCategories");
 
             migrationBuilder.DropTable(
-                name: "Person");
+                name: "Persons");
 
             migrationBuilder.DropTable(
-                name: "ShowTime");
+                name: "ShowTimes");
 
             migrationBuilder.DropTable(
-                name: "Hall");
+                name: "Halls");
 
             migrationBuilder.DropTable(
-                name: "Movie");
+                name: "Movies");
 
             migrationBuilder.DropTable(
-                name: "MovieCategory");
+                name: "MovieCategories");
         }
     }
 }

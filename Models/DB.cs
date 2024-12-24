@@ -10,29 +10,6 @@ namespace Demo.Models;
 
 public class DB : DbContext
 {
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-
-        modelBuilder.Entity<SeatReservation>()
-            .HasOne(sr => sr.Seat)
-            .WithMany()
-            .HasForeignKey(sr => sr.SeatId)
-            .OnDelete(DeleteBehavior.NoAction);
-
-        modelBuilder.Entity<SeatReservation>()
-            .HasOne(sr => sr.ShowTime)
-            .WithMany()
-            .HasForeignKey(sr => sr.ShowTimeId)
-            .OnDelete(DeleteBehavior.NoAction);
-
-        modelBuilder.Entity<SeatReservation>()
-            .HasOne(sr => sr.Person)
-            .WithMany()
-            .HasForeignKey(sr => sr.PersonId)
-            .OnDelete(DeleteBehavior.NoAction);
-    }
-
     public DB(DbContextOptions<DB> options) : base(options) { }
 
     // DbSet
@@ -50,7 +27,8 @@ public class DB : DbContext
     public DbSet<Snack> Snacks { get; set; }
     public DbSet<SnackCategory> SnackCategories { get; set; }
     public DbSet<Payment> Payments { get; set; }
-
+    public DbSet<Seat> Seats { get; set; }
+    public DbSet<SeatReservation> SeatsReservation { get; set; }
 }
 
 // Entity Classes -------------------------------------------------------------
@@ -298,7 +276,8 @@ public class Payment
 public class SeatReservation
 {
     [Key]
-    public int ReservationId { get; set; }
+    public string ReservationId { get; set; }
+
     public int SeatId { get; set; }
     public int ShowTimeId { get; set; }
     public int PersonId { get; set; }
@@ -329,5 +308,5 @@ public class Seat
 
     public bool IsAvailable { get; set; }
 
-    public Hall Hall { get; set; }
+    public Hall Halls { get; set; }
 }
