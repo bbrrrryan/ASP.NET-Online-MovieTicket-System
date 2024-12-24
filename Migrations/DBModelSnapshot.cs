@@ -381,8 +381,8 @@ namespace Demo.Migrations
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
 
-                    b.Property<string>("ReservationId")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("ReservationId")
+                        .HasColumnType("int");
 
                     b.Property<int>("SeatReservationReservationId")
                         .HasColumnType("int");

@@ -6,11 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Demo.Migrations
 {
     /// <inheritdoc />
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
-    public partial class createDBv1 : Migration
-========
     public partial class CreateDB : Migration
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -78,11 +74,7 @@ namespace Demo.Migrations
                 {
                     SnackId = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     SnackName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
                     SnackPrice = table.Column<decimal>(type: "decimal(6,2)", precision: 6, scale: 2, nullable: false),
-========
-                    SnackPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
                     IsAvailable = table.Column<bool>(type: "bit", nullable: false),
                     SnackPhotoURL = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
@@ -167,7 +159,6 @@ namespace Demo.Migrations
                 });
 
             migrationBuilder.CreateTable(
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
                 name: "Tickets",
                 columns: table => new
                 {
@@ -189,8 +180,6 @@ namespace Demo.Migrations
                 });
 
             migrationBuilder.CreateTable(
-========
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
                 name: "ShowTimes",
                 columns: table => new
                 {
@@ -251,52 +240,20 @@ namespace Demo.Migrations
                 });
 
             migrationBuilder.CreateTable(
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
-========
-                name: "Tickets",
-                columns: table => new
-                {
-                    TicketId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                    ShowTimeId = table.Column<int>(type: "int", nullable: false),
-                    PersonId = table.Column<int>(type: "int", nullable: false),
-                    TicketPrice = table.Column<double>(type: "float", nullable: false),
-                    TotalPrice = table.Column<double>(type: "float", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Tickets", x => x.TicketId);
-                    table.ForeignKey(
-                        name: "FK_Tickets_ShowTimes_ShowTimeId",
-                        column: x => x.ShowTimeId,
-                        principalTable: "ShowTimes",
-                        principalColumn: "ShowTimeId",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
                 name: "SnackOrders",
                 columns: table => new
                 {
                     SnackOrderId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
-                    ReservationId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-========
-                    TicketId = table.Column<string>(type: "nvarchar(10)", nullable: true),
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
+                    ReservationId = table.Column<int>(type: "int", nullable: true),
                     Date = table.Column<DateOnly>(type: "date", nullable: false),
                     Paid = table.Column<bool>(type: "bit", nullable: false),
                     PersonId = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     MemberEmail = table.Column<string>(type: "nvarchar(max)", nullable: false),
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
                     StripeSessionId = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     SeatReservationReservationId = table.Column<int>(type: "int", nullable: false),
                     TicketId = table.Column<string>(type: "nvarchar(10)", nullable: true)
-========
-                    StripeSessionId = table.Column<string>(type: "nvarchar(max)", nullable: true)
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
                 },
                 constraints: table =>
                 {
@@ -306,15 +263,12 @@ namespace Demo.Migrations
                         column: x => x.PersonId,
                         principalTable: "Persons",
                         principalColumn: "PersonId",
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_SnackOrders_SeatReservations_SeatReservationReservationId",
                         column: x => x.SeatReservationReservationId,
                         principalTable: "SeatReservations",
                         principalColumn: "ReservationId",
-========
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_SnackOrders_Tickets_TicketId",
@@ -331,12 +285,8 @@ namespace Demo.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     SnackOrderId = table.Column<int>(type: "int", nullable: false),
                     SnackId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
                     Quantity = table.Column<int>(type: "int", nullable: false),
                     totalprice = table.Column<decimal>(type: "decimal(6,2)", precision: 6, scale: 2, nullable: false)
-========
-                    Quantity = table.Column<int>(type: "int", nullable: false)
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
                 },
                 constraints: table =>
                 {
@@ -411,28 +361,19 @@ namespace Demo.Migrations
                 column: "PersonId");
 
             migrationBuilder.CreateIndex(
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
                 name: "IX_SnackOrders_SeatReservationReservationId",
                 table: "SnackOrders",
                 column: "SeatReservationReservationId");
 
             migrationBuilder.CreateIndex(
-========
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
                 name: "IX_SnackOrders_TicketId",
                 table: "SnackOrders",
                 column: "TicketId");
 
             migrationBuilder.CreateIndex(
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
                 name: "IX_Tickets_PersonId",
                 table: "Tickets",
                 column: "PersonId");
-========
-                name: "IX_Tickets_ShowTimeId",
-                table: "Tickets",
-                column: "ShowTimeId");
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
         }
 
         /// <inheritdoc />
@@ -442,20 +383,15 @@ namespace Demo.Migrations
                 name: "Otps");
 
             migrationBuilder.DropTable(
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
                 name: "SnackItems");
-========
-                name: "SeatReservations");
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
 
             migrationBuilder.DropTable(
-                name: "SnackItems");
+                name: "SnackOrders");
 
             migrationBuilder.DropTable(
                 name: "Snacks");
 
             migrationBuilder.DropTable(
-<<<<<<<< HEAD:Migrations/20241223213610_createDB-v1.cs
                 name: "SeatReservations");
 
             migrationBuilder.DropTable(
@@ -463,18 +399,6 @@ namespace Demo.Migrations
 
             migrationBuilder.DropTable(
                 name: "Seats");
-========
-                name: "SnackOrders");
-
-            migrationBuilder.DropTable(
-                name: "Snacks");
-
-            migrationBuilder.DropTable(
-                name: "Persons");
->>>>>>>> origin/bryan:Migrations/20241223201827_CreateDB.cs
-
-            migrationBuilder.DropTable(
-                name: "Tickets");
 
             migrationBuilder.DropTable(
                 name: "ShowTimes");
