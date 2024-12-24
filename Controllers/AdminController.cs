@@ -537,7 +537,6 @@ public class AdminController : Controller
 
     public IActionResult ShowTimeDetails(int hallId)
     {
-        hallId = 2;
         // Validate hallId
         if (hallId <= 0)
         {
