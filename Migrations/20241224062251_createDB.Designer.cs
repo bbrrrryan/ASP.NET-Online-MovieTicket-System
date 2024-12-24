@@ -12,13 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
-<<<<<<<< HEAD:Migrations/20241224062251_createDB.Designer.cs
     [Migration("20241224062251_createDB")]
     partial class createDB
-========
-    [Migration("20241224061644_CreateDB")]
-    partial class CreateDB
->>>>>>>> origin/bryan:Migrations/20241224061644_CreateDB.Designer.cs
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

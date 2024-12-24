@@ -5,12 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Demo.Migrations
 {
-    /// <inheritdoc />
-<<<<<<<< HEAD:Migrations/20241224062251_createDB.cs
     public partial class createDB : Migration
-========
-    public partial class CreateDB : Migration
->>>>>>>> origin/bryan:Migrations/20241224061644_CreateDB.cs
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -378,7 +373,6 @@ namespace Demo.Migrations
                 column: "PersonId");
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
