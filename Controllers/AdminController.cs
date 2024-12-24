@@ -757,6 +757,12 @@ public class AdminController : Controller
         // Fetch all seats for the hall
         var seats = db.Seats.Where(s => s.HallId == hallId).ToList();
 
+        if (seats == null || seats.Count == 0)
+        {
+            TempData["Error"] = "No seats found for this hall.";
+            return RedirectToAction("ShowTimeManagement");
+        }
+
         // Map seats to SeatViewModel
         var seatLayout = seats.Select(s => new SeatViewModel
         {
@@ -769,11 +775,12 @@ public class AdminController : Controller
         var viewModel = new SeatSelectionVM
         {
             ShowTime = showTime,
-            SeatLayout = seatLayout
+            SeatLayout = seatLayout ?? new List<SeatViewModel>()
         };
 
-        return View(viewModel);
+        return View("SeatManagement", viewModel);
     }
+
 
     [HttpPost]
     public IActionResult UpdateSeatAvailability(int showTimeId, List<SeatViewModel> seats)
