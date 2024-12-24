@@ -111,13 +111,8 @@ namespace Demo.Models
         public int HallId { get; set; }
         public string HallName { get; set; }
         public bool IsAvailable { get; set; }
-
-        // Add ShowTimeId or other related properties
-        public int? ShowTimeId { get; set; }
-        public string MovieName { get; set; }
-        public DateTime ShowTimeSpan { get; set; }
+        public string CurrentMovie { get; set; } // New property for the currently showing movie
     }
-
 
     public class ShowTimeManagementVM
     {
