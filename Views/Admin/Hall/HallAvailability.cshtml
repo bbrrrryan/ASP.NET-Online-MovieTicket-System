@@ -16,7 +16,7 @@
                 <!-- Wrap the circle in a link if not available -->
                 @if (!hall.IsAvailable)
                 {
-                    <a href="@Url.Action("ShowtimeDetails", "Admin", new { hallId = hall.HallId })"
+                    <a href="@Url.Action("ShowTimeDetails", "Admin", new { hallId = hall.HallId})"
                        style="text-decoration: none;">
                         <div style="
                                 width: 100px;

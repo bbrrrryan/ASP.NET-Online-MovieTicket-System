@@ -1,28 +1,20 @@
-﻿@{
-    ViewBag.Title = "Admin | Showtime Details";
+﻿@model ShowTime
+
+@{
+    ViewBag.Title = "Showtime Details";
     Layout = "_AdminLayout";
 }
 
-<h1>Showtime Details</h1>
+<h1>Showtime Details for @Model.Hall.Name</h1>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Movie</th>
-            <th>Start Time</th>
-            <th>End Time</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var showtime in Model)
-        {
-            <tr>
-                <td>@showtime.Movie.MovieName</td>
-                <td>@showtime.ShowTimeSpan</td>
-                <td>@(showtime.ShowTimeSpan + TimeSpan.Parse(showtime.Movie.Duration))</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div>
+    <strong>Movie:</strong> @Model.Movie.MovieName
+</div>
+<div>
+    <strong>Start Time:</strong> @Model.ShowTimeSpan.ToString("hh:mm tt")
+</div>
+<div>
+    <strong>End Time:</strong> @(Model.ShowTimeSpan + TimeSpan.Parse(Model.Movie.Duration)).ToString("hh:mm tt")
+</div>
 
 <a href="@Url.Action("Index", "HallAndShowtime")" class="btn btn-primary mt-3">Back to Hall Availability</a>

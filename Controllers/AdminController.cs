@@ -535,27 +535,39 @@ public class AdminController : Controller
         return RedirectToAction("ShowTimeManagement");
     }
 
-    public IActionResult ShowtimeDetails(int hallId)
+    public IActionResult ShowTimeDetails(int hallId)
     {
+        hallId = 2;
         // Validate hallId
         if (hallId <= 0)
         {
             return NotFound("Invalid hall ID.");
         }
 
-        // Fetch the showtime details for the given hall ID
+        // Get the current date and time
+        var currentDateTime = DateTime.Now;
+
+        // Fetch the showtime details for the given hallId at the current time
         var showtimes = db.ShowTimes
             .Include(s => s.Movie)
             .Include(s => s.Hall)
-            .Where(s => s.HallId == hallId && s.ShowDate == DateTime.Now.Date)
-            .ToList();
+            .Where(s =>
+                s.HallId == hallId &&
+                s.ShowDate.Date == currentDateTime.Date // Fetch all showtimes for today
+            )
+            .AsEnumerable() // Move to client-side evaluation after this point
+            .FirstOrDefault(s =>
+                currentDateTime.TimeOfDay >= s.ShowTimeSpan &&
+                currentDateTime.TimeOfDay <= s.ShowTimeSpan + TimeSpan.Parse(s.Movie.Duration)
+            );
 
-        if (!showtimes.Any())
+        // If no matching showtime found, return NotFound
+        if (showtimes == null)
         {
-            return NotFound("No showtimes found for this hall today.");
+            return NotFound("No showtime found for this hall at the current time.");
         }
 
-        // Return a view with the showtime details
+        // Return the showtime details view with the showtime object
         return View(showtimes);
     }
 

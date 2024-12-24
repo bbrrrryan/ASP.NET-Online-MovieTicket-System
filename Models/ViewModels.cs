@@ -104,7 +104,6 @@ namespace Demo.Models
         [Range(1, int.MaxValue, ErrorMessage = "Number of seats must be at least 1")]
         public int NumberOfSeats { get; set; }  // Number of seats
         public List<Hall> Halls { get; set; } = new List<Hall>();
-
     }
 
     public class HallAvailabilityVM
@@ -112,7 +111,13 @@ namespace Demo.Models
         public int HallId { get; set; }
         public string HallName { get; set; }
         public bool IsAvailable { get; set; }
+
+        // Add ShowTimeId or other related properties
+        public int? ShowTimeId { get; set; }
+        public string MovieName { get; set; }
+        public DateTime ShowTimeSpan { get; set; }
     }
+
 
     public class ShowTimeManagementVM
     {
@@ -159,6 +164,13 @@ namespace Demo.Models
         public List<SelectListItem> Movies { get; set; } = new List<SelectListItem>();
         public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
     }
+
+    public class ShowTimeDetailsVM
+    {
+        public string HallName { get; set; }
+        public ShowTime ShowTimeDetails { get; set; }
+    }
+
 
     public class SnackCategoryInsertVM
         {
