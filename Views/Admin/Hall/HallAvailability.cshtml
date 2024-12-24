@@ -1,26 +1,60 @@
 ﻿@model List<HallAvailabilityVM>
+
 @{
     ViewBag.Title = "Hall Availability";
     Layout = "_AdminLayout";
 }
-<h1>Hall Availability at @DateTime.Now.ToString("hh:mm tt")</h1>
+<div style="margin-left: 50px; margin-right: 50px;">
+    <!-- Adjust margin as needed -->
+    <h1 class="text-center">Hall Availability at @DateTime.Now.ToString("hh:mm tt")</h1>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Hall</th>
-            <th>Availability</th>
-        </tr>
-    </thead>
-    <tbody>
+    <!-- Flex container for horizontal alignment -->
+    <div style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap;">
         @foreach (var hall in Model)
         {
-            <tr>
-                <td>@hall.HallName</td>
-                <td>@(hall.IsAvailable ? "Available" : "Unavailable")</td>
-            </tr>
+            <div style="text-align: center;">
+                <!-- Wrap the circle in a link if not available -->
+                @if (!hall.IsAvailable)
+                {
+                    <a href="@Url.Action("ShowtimeDetails", "Admin", new { hallId = hall.HallId })"
+                       style="text-decoration: none;">
+                        <div style="
+                                width: 100px;
+                                height: 100px;
+                                border-radius: 50%;
+                                background-color: red;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                color: white;
+                                font-size: 14px;
+                                font-weight: bold;
+                                margin: auto;">
+                            @hall.HallName
+                        </div>
+                    </a>
+                }
+                else
+                {
+                    <!-- Circle without link for available halls -->
+                    <div style="
+                            width: 100px;
+                            height: 100px;
+                            border-radius: 50%;
+                            background-color: green;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            color: white;
+                            font-size: 14px;
+                            font-weight: bold;
+                            margin: auto;">
+                        @hall.HallName
+                    </div>
+                }
+            </div>
         }
-    </tbody>
-</table>
+    </div>
 
-<a href="@Url.Action("HallManagement", "Admin")" class="btn btn-primary">Back to Hall Management</a>
+    <a href="@Url.Action("HallManagement", "Admin")" class="btn btn-primary mt-3">Back to Hall Management</a>
+</div>
