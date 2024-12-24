@@ -212,8 +212,7 @@ namespace Demo.Migrations
                 name: "SeatReservations",
                 columns: table => new
                 {
-                    ReservationId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReservationId = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     SeatId = table.Column<int>(type: "int", nullable: false),
                     ShowTimeId = table.Column<int>(type: "int", nullable: false),
                     PersonId = table.Column<int>(type: "int", nullable: false),
@@ -245,14 +244,14 @@ namespace Demo.Migrations
                 {
                     SnackOrderId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    ReservationId = table.Column<int>(type: "int", nullable: true),
+                    ReservationId = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Date = table.Column<DateOnly>(type: "date", nullable: false),
                     Paid = table.Column<bool>(type: "bit", nullable: false),
                     PersonId = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     MemberEmail = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     StripeSessionId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    SeatReservationReservationId = table.Column<int>(type: "int", nullable: false),
+                    SeatReservationReservationId = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     TicketId = table.Column<string>(type: "nvarchar(10)", nullable: true)
                 },
                 constraints: table =>
@@ -268,8 +267,7 @@ namespace Demo.Migrations
                         name: "FK_SnackOrders_SeatReservations_SeatReservationReservationId",
                         column: x => x.SeatReservationReservationId,
                         principalTable: "SeatReservations",
-                        principalColumn: "ReservationId",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "ReservationId");
                     table.ForeignKey(
                         name: "FK_SnackOrders_Tickets_TicketId",
                         column: x => x.TicketId,
