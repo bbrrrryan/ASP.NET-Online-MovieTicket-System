@@ -276,6 +276,30 @@ public class ShowTimeUpdate
     public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
 }
 
+public class SnackInsertVM
+{
+    [Required]
+    [MaxLength(100)]
+    public string? SnackName { get; set; }
+
+    [Required]
+    [Range(0, double.MaxValue, ErrorMessage = "Please enter a valid price.")]
+    public double? SnackPrice { get; set; }
+
+    [Required]
+    public bool? IsAvailable { get; set; }
+
+    [DataType(DataType.Upload)]
+    public IFormFile? SnackPhotoURL { get; set; }
+
+    public IPagedList<Snack>? Snacks { get; set; }
+
+    public int? Page { get; set; }
+
+    public int? SnackCategoryId { get; set; }  // Nullable property
+}
+
+public class SnackUpdateVM
 
 
 
@@ -308,6 +332,25 @@ public class EmailVM
 // Model for the request
 public class ClaimOrderRequest
 {
+    public int SnackId { get; set; }
+
+    [Required]
+    [MaxLength(100)]
+    public string SnackName { get; set; }
+
+    [Required]
+    [Range(0, double.MaxValue, ErrorMessage = "Please enter a valid price.")]
+    public double SnackPrice { get; set; }
+
+    [Required]
+    public bool IsAvailable { get; set; }
+
+    public string? ExistingSnackPath { get; set; } // Current image path
+
+    public string? Snack { get; set; }
+
+    public IFormFile? SnackURL { get; set; } // For uploading new image
+    public int SnackCategoryId { get; set; }  // Nullable property
     public string QrCodeText { get; set; }
 }
 
