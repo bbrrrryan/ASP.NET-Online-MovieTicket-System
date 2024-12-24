@@ -27,6 +27,8 @@ public class DB : DbContext
     public DbSet<Snack> Snacks { get; set; }
     public DbSet<SnackCategory> SnackCategories { get; set; }
     public DbSet<Payment> Payments { get; set; }
+    public DbSet<SeatReservation> SeatReservations { get; set; }
+    public DbSet<Seat> Seats { get; set; }
 }
 
 // Entity Classes -------------------------------------------------------------
@@ -269,4 +271,40 @@ public class Payment
     public string TicketId { get; set; }
 
     public Ticket Ticket { get; set; }
+}
+public class Seat
+{
+    [Key]
+    public int SeatId { get; set; }
+
+    [ForeignKey("Hall")]
+    public int HallId { get; set; }
+
+    public int SeatRow { get; set; }
+
+    public int SeatColumn { get; set; }
+
+    public bool IsAvailable { get; set; }
+
+    public Hall Hall { get; set; }
+}
+
+public class SeatReservation
+{
+    [Key]
+    public int ReservationId { get; set; }
+    public int SeatId { get; set; }
+    public int ShowTimeId { get; set; }
+    public int PersonId { get; set; }
+
+    public DateTime ReservationDate { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public Seat Seat { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public ShowTime ShowTime { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public Person Person { get; set; }
 }
