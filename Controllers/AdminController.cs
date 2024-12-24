@@ -752,11 +752,21 @@ public class AdminController : Controller
             return RedirectToAction("ShowTimeManagement");
         }
 
+        // Check if the hall is null or if the hallId does not match the showtime hallId
         var hall = showTime.Hall;
+        if (hall == null || hall.HallId != hallId)
+        {
+            TempData["Error"] = "Hall not found or mismatch.";
+            return RedirectToAction("ShowTimeManagement");
+        }
 
-        // Fetch all seats for the hall
+        // Fetch all seats for the given hall
         var seats = db.Seats.Where(s => s.HallId == hallId).ToList();
 
+        // Log seat data for debugging
+        Console.WriteLine($"Fetched {seats.Count} seats for HallId {hallId}");
+
+        // If no seats are found, display an error message
         if (seats == null || seats.Count == 0)
         {
             TempData["Error"] = "No seats found for this hall.";
@@ -772,12 +782,20 @@ public class AdminController : Controller
             IsAvailable = s.IsAvailable
         }).ToList();
 
+        // Log the seatLayout for debugging
+        Console.WriteLine($"Mapped {seatLayout.Count} seats.");
+
+        // Prepare the view model
         var viewModel = new SeatSelectionVM
         {
             ShowTime = showTime,
-            SeatLayout = seatLayout ?? new List<SeatViewModel>()
+            SeatLayout = seatLayout
         };
 
+        // Log the final view model for debugging
+        Console.WriteLine($"ViewModel contains ShowTime: {viewModel.ShowTime?.ShowTimeId}, {viewModel.SeatLayout?.Count} seats.");
+
+        // Return the view with the seat layout
         return View("SeatManagement", viewModel);
     }
 
