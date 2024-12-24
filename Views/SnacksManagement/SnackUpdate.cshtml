@@ -129,7 +129,7 @@
             Welcome to Update Snacks. Here you can Edit the movie details.
         </p>
 
-        <form asp-action="UpdateMovie" method="post" enctype="multipart/form-data">
+        <form asp-action="UpdateSnack" method="post" enctype="multipart/form-data">
             <!-- 隐藏字段存储MovieId -->
             <input type="hidden" asp-for="SnackId" />
 
@@ -145,12 +145,14 @@
             <input asp-for="IsAvailable">
             <span asp-validation-for="IsAvailable"></span>
 
-            <label asp-for="SnackPhotoURL"></label>
-            <label class="upload">
-                <input asp-for="SnackPhotoURL" accept="image/jpeg,image/png" hidden>
-                <img src="/poster/photo.jpg">
-            </label>
-            <span asp-validation-for="SnackPhotoURL"></span>
+            <div class="nice-form-group">
+                <label asp-for="SnackURL">Upload New Banner</label>
+                <label class="upload">
+                    <input asp-for="SnackURL" accept="image/jpeg,image/png" hidden />
+                    <img src="/snack/@(string.IsNullOrEmpty(Model.ExistingSnackPath) ? "default-image.jpg" : Model.ExistingSnackPath)" alt="Current Image" />
+                </label>
+                <span asp-validation-for="ExistingSnackPath" class="text-danger"></span>
+            </div>
 
             <div class="toggle-code">
                 <button type="submit" class="btn btn-success">Update</button>
