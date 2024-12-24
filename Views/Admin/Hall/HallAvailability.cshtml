@@ -4,51 +4,27 @@
     ViewBag.Title = "Hall Availability";
     Layout = "_AdminLayout";
 }
+
 <div style="margin-left: 50px; margin-right: 50px;">
-    <!-- Adjust margin as needed -->
     <h1 class="text-center">Hall Availability at @DateTime.Now.ToString("hh:mm tt")</h1>
 
-    <!-- Flex container for horizontal alignment -->
     <div style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap;">
         @foreach (var hall in Model)
         {
             <div style="text-align: center;">
-                <!-- Wrap the circle in a link if not available -->
                 @if (!hall.IsAvailable)
                 {
-                    <a href="@Url.Action("ShowTimeDetails", "Admin", new { hallId = hall.HallId})"
-                       style="text-decoration: none;">
-                        <div style="
-                                width: 100px;
-                                height: 100px;
-                                border-radius: 50%;
-                                background-color: red;
-                                display: flex;
-                                align-items: center;
-                                justify-content: center;
-                                color: white;
-                                font-size: 14px;
-                                font-weight: bold;
-                                margin: auto;">
+                        <div style="width: 100px; height: 100px; border-radius: 50%; background-color: red; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold; margin: auto;">
                             @hall.HallName
                         </div>
-                    </a>
+                    <!-- Display the current movie for non-available halls -->
+                    <div style="color: black; font-size: 14px; font-weight: bold; margin-top: 5px;">
+                        Now Showing: @hall.CurrentMovie
+                    </div>
                 }
                 else
                 {
-                    <!-- Circle without link for available halls -->
-                    <div style="
-                            width: 100px;
-                            height: 100px;
-                            border-radius: 50%;
-                            background-color: green;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            color: white;
-                            font-size: 14px;
-                            font-weight: bold;
-                            margin: auto;">
+                    <div style="width: 100px; height: 100px; border-radius: 50%; background-color: green; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold; margin: auto;">
                         @hall.HallName
                     </div>
                 }

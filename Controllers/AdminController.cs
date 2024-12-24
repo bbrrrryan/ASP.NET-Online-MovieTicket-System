@@ -188,7 +188,8 @@ public class AdminController : Controller
 
         foreach (var hall in halls)
         {
-            var overlappingShowtime = showtimes.FirstOrDefault(st =>
+            // Find if the hall is currently showing a movie
+            var currentShowtime = showtimes.FirstOrDefault(st =>
             {
                 var movieDuration = TimeSpan.Parse(st.Movie.Duration);
                 var showEndTime = st.ShowTimeSpan + movieDuration;
@@ -201,13 +202,15 @@ public class AdminController : Controller
             {
                 HallId = hall.HallId,
                 HallName = hall.Name,
-                IsAvailable = overlappingShowtime == null
+                IsAvailable = currentShowtime == null,
+                CurrentMovie = currentShowtime?.Movie?.MovieName // Store the current movie name
             });
         }
 
         // Pass hall availability data to the view
         return View("Hall/HallAvailability", hallAvailability); // Full page load for non-AJAX requests
     }
+
 
 
     public IActionResult ShowTimeManagement(string? name, string? sort, string? dir, int page = 1)
