@@ -216,10 +216,6 @@ namespace Demo.Migrations
                     b.Property<int>("SeatColumn")
                         .HasColumnType("int");
 
-                    b.Property<string>("SeatNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int>("SeatRow")
                         .HasColumnType("int");
 
@@ -227,7 +223,7 @@ namespace Demo.Migrations
 
                     b.HasIndex("HallId");
 
-                    b.ToTable("Seats");
+                    b.ToTable("Seat");
                 });
 
             modelBuilder.Entity("Demo.Models.SeatReservation", b =>
@@ -258,7 +254,7 @@ namespace Demo.Migrations
 
                     b.HasIndex("ShowTimeId");
 
-                    b.ToTable("SeatReservations");
+                    b.ToTable("SeatReservation");
                 });
 
             modelBuilder.Entity("Demo.Models.ShowTime", b =>
@@ -506,19 +502,19 @@ namespace Demo.Migrations
                     b.HasOne("Demo.Models.Person", "Person")
                         .WithMany()
                         .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("Demo.Models.Seat", "Seat")
                         .WithMany()
                         .HasForeignKey("SeatId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("Demo.Models.ShowTime", "ShowTime")
                         .WithMany()
                         .HasForeignKey("ShowTimeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Person");
