@@ -61,7 +61,7 @@
     }
 
     .seat {
-        width: 55px;
+        width: 50px;
         height: 45px;
         line-height: 45px;
         border-radius: 50%;
@@ -146,9 +146,6 @@
         gap: 15px; /* Space between buttons */
     }
 
-
-
-
     .go-backs a {
         text-decoration: none;
         color: #fdd835;
@@ -159,51 +156,6 @@
         font-weight: 600;
     }
 </style>
-
-<script>
-    $(document).ready(function() {
-        let selectedSeats = [];
-
-        // When a seat is clicked
-        $('.seat.available').click(function() {
-            const seatId = $(this).data('seat-id');  // Get the seat ID
-
-            // Toggle seat selection
-            if ($(this).hasClass('selected')) {
-                $(this).removeClass('selected').css('background-color', '#4CAF50'); // Reset the color
-                selectedSeats = selectedSeats.filter(seat => seat !== seatId); // Remove from selected seats array
-            } else {
-                $(this).addClass('selected').css('background-color', '#ff9800'); // Change color to selected
-                selectedSeats.push(seatId); // Add to selected seats array
-            }
-
-            // Update the hidden input for seatIds (as JSON array)
-            $('#seatIds').val(JSON.stringify(selectedSeats)); // Convert array to string format
-
-            // Update the confirm button text
-            $('.confirm-button').text(`Confirm - ${selectedSeats.length} ticket(s)`);
-
-        });
-
-        // Cancel button logic
-        $('.cancel-button').click(function() {
-            // Reset selected seats array
-            selectedSeats = [];
-
-            // Reset the seat colors and 'selected' class
-            $('.seat.selected').removeClass('selected').css('background-color', '#4CAF50');
-
-            // Clear the hidden input for seatIds
-            $('#seatIds').val('[]');
-
-            // Reset the confirm button text
-            $('.confirm-button').text('Confirm - 0 ticket(s)');
-
-        });
-
-    });
-</script>
-
 
 @if (Model?.ShowTime != null && Model?.SeatLayout != null && Model.SeatLayout.Any())
 {
@@ -241,7 +193,7 @@
             {
                 <div class="seat-row d-flex align-items-center">
                     <!-- Display Row Label -->
-                    <span class="row-label">R-@row.Key</span>
+                    <span class="row-label">R @row.Key</span>
 
                     <!-- Display Seats in the Row -->
                     @foreach (var seat in row)

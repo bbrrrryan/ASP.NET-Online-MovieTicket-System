@@ -276,7 +276,7 @@ public class SnackItem
 public class SeatReservation
 {
     [Key]
-    public int ReservationId { get; set; }
+    public String ReservationId { get; set; }
     public int SeatId { get; set; }
     public int ShowTimeId { get; set; }
     public int PersonId { get; set; }

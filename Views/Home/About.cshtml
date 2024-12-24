@@ -1,4 +1,42 @@
-﻿<div class="about-section">
+﻿@{
+    ViewBag.Title = "GSB | About Us";
+}
+<style>
+    .about-details, .location-info {
+        max-width: 95%;
+    }
+    .about-details p, .location-info p {
+        text-align:left;
+        font-size: 1.1rem;
+        line-height: 1.8;
+        margin: 15px 0;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+        .about-details p:first-child, .location-info p:first-child {
+            margin-top: 0;
+        }
+
+        .about-details p:last-child, .location-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        .about-details p:hover, .location-info p:hover {
+            background-color: #666;
+            transition: background-color 0.3s ease;
+        }
+
+    .location-info h2, .location-info h3 {
+        text-align: left;
+        padding-bottom: 5px;
+        margin-bottom: 15px;
+        font-weight:600;
+    }
+</style>
+
+<div class="about-section">
     <div class="Abheader">
         <h1>About Us</h1>
     </div>
