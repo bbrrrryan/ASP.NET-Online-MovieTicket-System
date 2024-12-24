@@ -92,6 +92,7 @@ public class AccountController : Controller
     public IActionResult Logout(string? returnURL)
     {
         TempData["Info"] = "Logout successfully.";
+        HttpContext.Session.Remove("PersonId");
 
         // Sign out
         hp.SignOut();

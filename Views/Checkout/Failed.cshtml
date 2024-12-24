@@ -1,0 +1,106 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Failed</title>
+  <style>
+    body {
+      
+      font-family: Arial, sans-serif;
+      
+      
+      align-items: center;
+      
+      background-color: #ff4d4d;
+    }
+    .card {
+      background-color: #fff;
+      width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      text-align: center;
+    }
+    .icon {
+      font-size: 50px;
+      color: #ff4d4d;
+      margin-bottom: 20px;
+    }
+    .card h1 {
+      font-size: 24px;
+      margin: 10px 0;
+      color: #333;
+    }
+    .card p {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+    .button {
+      display: inline-block;
+      background-color: #333;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    .button:hover {
+      background-color: #444;
+    }
+    .support {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+    .support a {
+      color: #007bff;
+      text-decoration: none;
+    }
+    .support a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">⚠️</div>
+    <h1>Payment Failed</h1>
+    <p>Hey there. We tried to charge your card but something went wrong. Please update your payment method below to continue.</p>
+        <a href="/Product/Index" class="button" id="actionButton">Try Again (<span id="counter">10</span>)</a>
+    <div class="support">
+      Have a question? <a href="#">Contact Support</a>
+    </div>
+  </div>
+    <script>
+        let countdown = 10; // Countdown time in seconds
+
+        function startCountdown() {
+            const counterElement = document.getElementById('counter');
+            const interval = setInterval(() => {
+                countdown--;
+                counterElement.textContent = countdown;
+                if (countdown <= 0) {
+                    clearInterval(interval);
+                    redirectToIndex();
+                }
+            }, 1000);
+        }
+
+        function redirectToIndex() {
+            // Redirect the user to the index page
+            window.location.href = '/Product/Index';
+        }
+
+        document.getElementById('actionButton').addEventListener('click', () => {
+            // Reset the countdown if the button is clicked
+            countdown = 10;
+        });
+
+        // Start the countdown
+        startCountdown();
+    </script>
+</body>
+</html>

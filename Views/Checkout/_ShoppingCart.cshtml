@@ -1,0 +1,61 @@
+﻿@model IEnumerable<CartItem>
+
+<table class="table">
+    <tr>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Subtotal</th>
+    </tr>
+
+    @foreach (CartItem i in Model)
+    {
+        // TODO
+        var list = new SelectList(Enumerable.Range(1, 10), i.Quantity);
+
+        <tr>
+            <td>
+                <img src="/products/@i.Snack.SnackPhotoURL">
+                @i.Snack.SnackId - @i.Snack.SnackName
+            </td>
+            <td>@i.Snack.SnackPrice</td>
+            <td>
+                @* AJAX Form *@
+                <form data-ajax="true"
+                      data-ajax-update="#target"
+                      method="post"
+                      action="/CheckOut/UpdateCart">
+                    @Html.DropDownList("quantity", list, "")
+                    @Html.Hidden("snacksId", i.Snack.SnackId)
+                </form>
+            </td>
+            <td>@i.Subtotal</td>
+        </tr>
+    }
+
+    <tr>
+        <td></td>
+        <td></td>
+        <td class="bold">@Model.Sum(i => i.Quantity)</td>
+        <td class="bold">@Model.Sum(i => i.Subtotal)</td>
+
+    </tr>
+</table>
+
+<br>
+
+<button data-post="/CheckOut/Checkout" >Checkout</button>
+
+<script>
+        // Initiate POST request (AJAX-supported)
+    $(document).on('click', '[data-post]', e => {
+        e.preventDefault();
+        const url = e.target.dataset.post;
+        const f = $('<form>').appendTo(document.body)[0];
+        f.method = 'post';
+        f.action = url || location;
+        f.submit();
+    });
+</script>
+
+

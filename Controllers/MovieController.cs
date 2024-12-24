@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using Stripe;
 
 namespace Demo.Controllers;
@@ -152,6 +153,60 @@ public class MovieController : Controller
             SeatLayout = seatLayout
         });
     }
+
+
+    [HttpPost]
+    public ActionResult Reserve(string seatIds, int showTimeId )
+    {
+        if (string.IsNullOrEmpty(seatIds))
+        {
+            return RedirectToAction("Movies");
+        }
+        var seatIdsList = JsonConvert.DeserializeObject<List<int>>(seatIds);
+
+        int personId = GetCurrentPersonId();
+        try
+        {
+            foreach (var seatId in seatIdsList)
+            {
+                var seatReservation = new SeatReservation
+                {
+                    SeatId = seatId,
+                    ShowTimeId = showTimeId,
+                    PersonId = personId,
+                    ReservationDate = DateTime.Now
+                };
+
+                // Save the reservation
+                db.SeatReservations.Add(seatReservation);
+            }
+
+            db.SaveChanges();
+            TempData["Info"] = "Successfully Make a Reservation";
+            return RedirectToAction("Movies"); // Redirect to confirmation page after successful reservation
+        }
+        catch (InvalidOperationException) 
+        {
+            TempData["Info"] = "Please log in to continue.";
+            return RedirectToAction("Login", "Account");
+        }
+
+        
+    }
+
+
+    private int GetCurrentPersonId()
+    {
+        var personId = HttpContext.Session.GetInt32("PersonId");
+        if (personId.HasValue)
+        {
+            return personId.Value;
+        }
+
+        // If session does not contain PersonId, handle the case (e.g., redirect to login)
+        throw new InvalidOperationException("PersonId is not available. Please log in.");
+    }
+
 
 
 

@@ -276,9 +276,38 @@ public class ShowTimeUpdate
     public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
 }
 
-public class SnackCategoryInsertVM
+
+
+
+public class CartItem
 {
-    [Required(ErrorMessage = "Category Name is required")]
-    [StringLength(100, MinimumLength = 2, ErrorMessage = "Category Name must be between 2 and 100 characters")]
-    public string? Name { get; set; }  // Make Name nullable
+    public Snack Snack { get; set; }
+    public int Quantity { get; set; }
+    public decimal Subtotal { get; set; }
 }
+
+public class GenerateQRCodeViewModel
+{
+    public string QRCodeImageUrl { get; set; }
+}
+
+
+public class EmailVM
+{
+    [StringLength(100)]
+    [EmailAddress]
+    public string Email { get; set; }
+
+    public string Subject { get; set; }
+
+    public string Body { get; set; }
+
+    public bool IsBodyHtml { get; set; }
+}
+
+// Model for the request
+public class ClaimOrderRequest
+{
+    public string QrCodeText { get; set; }
+}
+

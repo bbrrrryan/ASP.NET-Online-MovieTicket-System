@@ -1,6 +1,8 @@
 global using Demo.Models;
 global using Demo;
 using Stripe;
+using QRCodeGeneratorHelper.Helper.QRCodeGeneratorHelper;
+using s = QRCodeGeneratorHelper.Helper.QRCodeGeneratorHelper;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +32,11 @@ builder.Services.AddAuthentication().AddCookie();
 
 // HTTP Context Accessor
 builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<IQRCodeGeneratorHelper, s.QRCodeGeneratorHelper>();
+// Add session
+builder.Services.AddSession();
+// TODO
 
 var app = builder.Build();
 
