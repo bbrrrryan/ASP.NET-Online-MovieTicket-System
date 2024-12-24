@@ -272,6 +272,7 @@ public class Payment
 
     public Ticket Ticket { get; set; }
 }
+
 public class Seat
 {
     [Key]
@@ -284,27 +285,31 @@ public class Seat
 
     public int SeatColumn { get; set; }
 
+    public string SeatNumber { get; set; } // Add SeatNumber
+
     public bool IsAvailable { get; set; }
 
     public Hall Hall { get; set; }
 }
 
+
 public class SeatReservation
 {
     [Key]
     public int ReservationId { get; set; }
+
+    [ForeignKey("Seat")]
     public int SeatId { get; set; }
+
+    [ForeignKey("ShowTime")]
     public int ShowTimeId { get; set; }
+
+    [ForeignKey("Person")]
     public int PersonId { get; set; }
 
     public DateTime ReservationDate { get; set; }
 
-    [DeleteBehavior(DeleteBehavior.NoAction)]
     public Seat Seat { get; set; }
-
-    [DeleteBehavior(DeleteBehavior.NoAction)]
     public ShowTime ShowTime { get; set; }
-
-    [DeleteBehavior(DeleteBehavior.NoAction)]
     public Person Person { get; set; }
 }

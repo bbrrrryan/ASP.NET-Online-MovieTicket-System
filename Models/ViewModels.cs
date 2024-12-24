@@ -174,17 +174,21 @@ namespace Demo.Models
             public string? Name { get; set; }  // Make Name nullable
         }
 
-    public class SeatSelectionVM
+    public class SeatManagementVM
     {
-        public ShowTime ShowTime { get; set; }
-        public List<SeatViewModel> SeatLayout { get; set; }
+        public int ShowTimeId { get; set; }
+        public string MovieName { get; set; }
+        public string HallName { get; set; }
+        public List<SeatVM> Seats { get; set; }
     }
 
-    public class SeatViewModel
+    public class SeatVM
     {
         public int SeatId { get; set; }
-        public int SeatRow { get; set; }
-        public int SeatColumn { get; set; }
+        public int ShowTimeId { get; set; }
+        public string SeatNumber { get; set; }
         public bool IsAvailable { get; set; }
+
+        public virtual ShowTime ShowTime { get; set; }
     }
 }

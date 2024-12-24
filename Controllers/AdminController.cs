@@ -573,6 +573,75 @@ public class AdminController : Controller
         return View(showtimes);
     }
 
+    public IActionResult SeatManagement(int showTimeId)
+    {
+        // Fetch showtime details for the specific showtime
+        var showTime = db.ShowTimes
+            .Include(st => st.Movie)
+            .Include(st => st.Hall)
+            .FirstOrDefault(st => st.ShowTimeId == showTimeId);
+
+        if (showTime == null)
+        {
+            return NotFound("Showtime not found.");
+        }
+
+        // Get seats for the hall (or generate them if not already created)
+        var seats = db.Seats
+            .Where(s => s.HallId == showTime.HallId) // Ensure the hall ID matches
+            .ToList();
+
+        // If no seats are present, generate and add them
+        if (!seats.Any())
+        {
+            var generatedSeats = GenerateSeatsForShowTime(showTimeId, showTime.HallId, 10, 10); // 10 rows, 10 columns
+            db.Seats.AddRange(generatedSeats);
+            db.SaveChanges();
+            seats.AddRange(generatedSeats);
+        }
+
+        // Prepare data for Seat Selection ViewModel
+        var seatLayout = seats.Select(s => new SeatVM
+        {
+            SeatId = s.SeatId,
+            ShowTimeId = showTimeId,
+            SeatNumber = s.SeatNumber,
+            IsAvailable = s.IsAvailable
+        }).ToList();
+
+        var model = new SeatManagementVM
+        {
+            ShowTimeId = showTimeId,
+            MovieName = showTime.Movie.MovieName,
+            HallName = showTime.Hall.Name,
+            Seats = seatLayout
+        };
+
+        return View(model);
+    }
+
+    private List<Seat> GenerateSeatsForShowTime(int showTimeId, int hallId, int rows, int seatsPerRow)
+    {
+        var seats = new List<Seat>();
+
+        for (int row = 1; row <= rows; row++)
+        {
+            for (int seat = 1; seat <= seatsPerRow; seat++)
+            {
+                var seatNumber = $"{(char)('A' + row - 1)}{seat}"; // Generate SeatNumber (e.g., A1, B2)
+                seats.Add(new Seat
+                {
+                    HallId = hallId,
+                    SeatRow = row,
+                    SeatColumn = seat,
+                    SeatNumber = seatNumber,
+                    IsAvailable = true
+                });
+            }
+        }
+
+        return seats;
+    }
 
     public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
     {
