@@ -1,0 +1,94 @@
+﻿@{
+    ViewBag.Title = "GSB | About Us";
+}
+<style>
+    .about-details, .location-info {
+        max-width: 95%;
+    }
+    .about-details p, .location-info p {
+        text-align:left;
+        font-size: 1.1rem;
+        line-height: 1.8;
+        margin: 15px 0;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+        .about-details p:first-child, .location-info p:first-child {
+            margin-top: 0;
+        }
+
+        .about-details p:last-child, .location-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        .about-details p:hover, .location-info p:hover {
+            background-color: #666;
+            transition: background-color 0.3s ease;
+        }
+
+    .location-info h2, .location-info h3 {
+        text-align: left;
+        padding-bottom: 5px;
+        margin-bottom: 15px;
+        font-weight:600;
+    }
+</style>
+
+<div class="about-section">
+    <div class="Abheader">
+        <h1>About Us</h1>
+    </div>
+
+    <div class="about-details">
+        <p>
+            At TGV Cinemas, we strive to bring the magic of movies to life for audiences of all ages.
+            As one of the pioneers in the Malaysian cinema industry, TGV Cinemas has established itself
+            as a household name, offering a wide variety of movie experiences that cater to every preference
+            and taste. From the latest Hollywood blockbusters to local Malaysian productions, we aim to deliver
+            an unparalleled entertainment journey.
+        </p>
+        <p>
+            Over the years, we have grown to become more than just a cinema. We have introduced innovative
+            concepts such as IMAX, LUXE, and Beanieplex seating to redefine how you enjoy your favorite films.
+            Our state-of-the-art facilities and commitment to exceptional customer service ensure that every visit
+            is memorable and enjoyable.
+        </p>
+    </div>
+
+    <div class="map">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3976.847388585876!2d101.7097136152302!3d3.1366549537890913!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31cc49b7e4129b77%3A0x77694be374a68ee6!2sMaxis%20Tower!5e0!3m2!1sen!2smy!4v1678054605084!5m2!1sen!2smy"
+                width="100%"
+                height="500"
+                style="border:0;"
+                allowfullscreen=""
+                loading="lazy">
+        </iframe>
+    </div>
+
+    <div class="location-info">
+        <h2>Where are we located?</h2>
+        <p>
+            We are located at 40 locations with 325 screens and more than 53,000 seats all over Malaysia,
+            including major shopping centres in Kuala Lumpur, Selangor, Negeri Sembilan, Perak, Penang, Johor,
+            Terengganu, and Sarawak. Each location is designed to offer a unique movie experience, whether you’re
+            looking for premium comfort or the latest in cinematic technology.
+        </p>
+
+        <h3>HEAD OFFICE</h3>
+        <p>
+            TGV Cinemas Sdn Bhd<br>
+            199401019919 (305598-W)<br>
+            Level 28, Menara Maxis,<br>
+            Kuala Lumpur City Centre,<br>
+            50088 Kuala Lumpur
+        </p>
+
+        <h3>CUSTOMER SERVICE</h3>
+        <p>
+            Have questions or need assistance? Reach out to our customer service team for prompt and friendly support. <br>
+            <a href="mailto:feedback@tgv.com.my">feedback@tgv.com.my</a>
+        </p>
+    </div>
+</div>

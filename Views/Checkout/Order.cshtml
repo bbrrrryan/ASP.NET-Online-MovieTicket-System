@@ -1,0 +1,103 @@
+﻿@model IEnumerable<SnackOrder>
+
+@{
+    ViewBag.Title = "Product | Order";
+}
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #2f2f2f;
+        color: #fff;
+        margin: 20px 0;
+    }
+
+    table th, table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+
+        table th {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+
+    .button {
+        display: inline-block;
+        padding: 10px 20px;
+        font-size: 1em;
+        color: #fff;
+        background-color: #e91e63;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+        .button:hover {
+            background-color: #c2185b;
+        }
+
+   
+
+</style>
+
+<table class="table">
+    <tr>
+        <th>Id</th>
+        <th>Date</th>
+      
+        <th>Count</th>
+        <th>Total</th>
+        <th>Payment Status</th>
+        <th>Details</th>
+    </tr>
+    @foreach (SnackOrder o in Model)
+    {
+        <tr>
+            <td>@o.SnackOrderId</td>
+            <td>@o.Date.ToString("yyyy-MM-dd")</td>
+           
+            <td>@o.SnackItems.Sum(ol => ol.Quantity)</td>
+            <td>@o.SnackItems.Sum(ol => ol.Snack.SnackPrice * ol.Quantity)</td>
+            
+            <td>@(o.Paid ? "Paid" : "Unpaid")</td>
+            <td>
+                <button class="button" data-get="/CheckOut/OrderDetail/@o.SnackOrderId">Detail</button>
+
+            </td>
+        </tr>
+    }
+</table>
+
+
+
+<script>
+    function showModal(imageUrl) {
+        const modal = document.getElementById("photoModal");
+        const modalImage = document.getElementById("modalImage");
+        modalImage.src = imageUrl;
+        modal.style.display = "block";
+    }
+
+    function closeModal() {
+        const modal = document.getElementById("photoModal");
+        modal.style.display = "none";
+    }
+
+    window.onclick = function (event) {
+        const modal = document.getElementById("photoModal");
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>

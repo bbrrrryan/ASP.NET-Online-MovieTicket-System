@@ -1,0 +1,151 @@
+﻿@model Demo.Models.GenerateQRCodeViewModel
+@{
+    ViewBag.Title = "Payment Success";
+    string QRCodeImageUrl = Model?.QRCodeImageUrl ?? "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Success</title>
+
+    
+
+
+</head>
+<body>
+    <div class="card">
+        <div class="icon">✅</div>
+        <h1>Payment Success</h1>
+        <p>Thank you! Your payment was successful. You can now continue using our services.</p>
+        
+
+        <!-- Hidden form for automatic submission -->
+        <form id="autoSubmitForm" asp-action="QRgenerator" asp-controller="CheckOut" method="post" style="display: none;">
+            <textarea name="text" required>@ViewBag.Id</textarea>
+        </form>
+
+        <!-- Display the QR Code if it is generated -->
+        @if (!string.IsNullOrEmpty(QRCodeImageUrl))
+        {
+            <div class="w-50">
+                <img id="qrCodeImage"  src="@Model.QRCodeImageUrl" class="img-fluid w-100 h-100 mb-3" />
+                <a href="@Model.QRCodeImageUrl" class="btn btn-primary w-100" download="QRCode.png">Download</a>
+            </div>
+        }
+
+        <a href="/CheckOut/Index" class="button" id="actionButton">Go to Dashboard (<span id="counter">10</span>)</a>
+        <div class="support">
+            Need help? <a href="#">Contact Support</a>
+        </div>
+    </div>
+</body>
+</html>
+
+
+<script>
+    window.onload = function () {
+        const form = document.getElementById('autoSubmitForm');
+        const qrCodeImage = document.getElementById('qrCodeImage');
+
+        // Submit the form only if QR code is not already displayed
+        if (form && !qrCodeImage) {
+            form.submit();
+        }
+    };
+
+
+    let countdown = 10; // Countdown time in seconds
+
+    function startCountdown() {
+        const counterElement = document.getElementById('counter');
+        const interval = setInterval(() => {
+            countdown--;
+            counterElement.textContent = countdown;
+            if (countdown <= 0) {
+                clearInterval(interval);
+                redirectToIndex();
+            }
+        }, 1000);
+    }
+
+    function redirectToIndex() {
+        // Redirect the user to the index page
+        window.location.href = '/CheckOut/Index';
+    }
+
+    document.getElementById('actionButton').addEventListener('click', () => {
+        // Reset the countdown if the button is clicked
+        countdown = 10;
+    });
+
+    // Start the countdown
+    startCountdown();
+</script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        align-items: center;
+        background-color: #4caf50;
+    }
+
+    .card {
+        background-color: #fff;
+        margin-left: auto;
+        margin-right: auto;
+        width: 600px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        text-align: center;
+    }
+
+    .icon {
+        font-size: 50px;
+        color: #4caf50;
+        margin-bottom: 20px;
+    }
+
+    .card h1 {
+        font-size: 24px;
+        margin: 10px 0;
+        color: #333;
+    }
+
+    .card p {
+        font-size: 16px;
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .button {
+        display: inline-block;
+        background-color: #333;
+        color: #fff;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+
+        .button:hover {
+            background-color: #444;
+        }
+
+    .support {
+        margin-top: 15px;
+        font-size: 14px;
+    }
+
+        .support a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+            .support a:hover {
+                text-decoration: underline;
+            }
+</style>

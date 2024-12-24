@@ -63,6 +63,8 @@ public class AccountController : Controller
             // (4) Sign in
             hp.SignIn(u.Email, u.Role, vm.RememberMe);
 
+            HttpContext.Session.SetInt32("PersonId", u.PersonId);
+
             // (5) Handle return URL
             if (String.IsNullOrEmpty(returnURL))
             {
@@ -89,6 +91,7 @@ public class AccountController : Controller
     public IActionResult Logout(string? returnURL)
     {
         TempData["Info"] = "Logout successfully.";
+        HttpContext.Session.Remove("PersonId");
 
         // Sign out
         hp.SignOut();

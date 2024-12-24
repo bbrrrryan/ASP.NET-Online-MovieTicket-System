@@ -1,4 +1,9 @@
 ﻿@model IEnumerable<Movie>
+@{
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    string selectedCategory = ViewBag.SelectedCategory as string ?? "All";
+}
 
 @if (Model.Any())
 {
@@ -33,6 +38,26 @@
             </div>
         }
     </div>
+    <div class="paging">
+        @if (totalPages > 1)
+        {
+            for (int i = 1; i <= totalPages; i++)
+            {
+                <button class="page-button" data-category="@selectedCategory" data-page="@i"
+                        style="background: none;
+                           color: @(i == currentPage ? "#FFEE00" : "white");
+                           border: none;
+                           padding: 5px 10px;
+                           margin: 5px;
+                           cursor: pointer;
+                           text-decoration: @(i == currentPage ? "underline" : "none");
+                           outline: none;">
+                    @i
+                </button>
+            }
+        }
+    </div>
+
 }
 else
 {

@@ -276,49 +276,38 @@ public class ShowTimeUpdate
     public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
 }
 
-public class SnackInsertVM
+
+
+
+public class CartItem
 {
-    [Required]
-    [MaxLength(100)]
-    public string? SnackName { get; set; }
-
-    [Required]
-    [Range(0, double.MaxValue, ErrorMessage = "Please enter a valid price.")]
-    public double? SnackPrice { get; set; }
-
-    [Required]
-    public bool? IsAvailable { get; set; }
-
-    [DataType(DataType.Upload)]
-    public IFormFile? SnackPhotoURL { get; set; }
-
-    public IPagedList<Snack>? Snacks { get; set; }
-
-    public int? Page { get; set; }
-
-    public int? SnackCategoryId { get; set; }  // Nullable property
+    public Snack Snack { get; set; }
+    public int Quantity { get; set; }
+    public decimal Subtotal { get; set; }
 }
 
-public class SnackUpdateVM
+public class GenerateQRCodeViewModel
 {
-    public int SnackId { get; set; }
+    public string QRCodeImageUrl { get; set; }
+}
 
-    [Required]
-    [MaxLength(100)]
-    public string SnackName { get; set; }
 
-    [Required]
-    [Range(0, double.MaxValue, ErrorMessage = "Please enter a valid price.")]
-    public double SnackPrice { get; set; }
+public class EmailVM
+{
+    [StringLength(100)]
+    [EmailAddress]
+    public string Email { get; set; }
 
-    [Required]
-    public bool IsAvailable { get; set; }
+    public string Subject { get; set; }
 
-    public string? ExistingSnackPath { get; set; } // Current image path
+    public string Body { get; set; }
 
-    public string? Snack { get; set; }
+    public bool IsBodyHtml { get; set; }
+}
 
-    public IFormFile? SnackURL { get; set; } // For uploading new image
-    public int SnackCategoryId { get; set; }  // Nullable property
+// Model for the request
+public class ClaimOrderRequest
+{
+    public string QrCodeText { get; set; }
 }
 

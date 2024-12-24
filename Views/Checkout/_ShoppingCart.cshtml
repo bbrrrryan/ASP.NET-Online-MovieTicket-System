@@ -1,0 +1,131 @@
+﻿@model IEnumerable<CartItem>
+
+<style>
+    /* General Table Styling */
+    .cart-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #2f2f2f;
+        color: #fff;
+        margin: 20px 0;
+    }
+
+        .cart-table th, .cart-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+
+        .cart-table th {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .cart-table td img {
+            max-height: 50px;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+    .cart-summary {
+        background-color: #2f2f2f;
+        color: #fff;
+        padding: 20px;
+        border-radius: 5px;
+        margin-top: 20px;
+    }
+
+        .cart-summary .bold {
+            font-weight: bold;
+        }
+
+    /* Button Styling */
+    .checkout-button {
+        display: inline-block;
+        padding: 10px 20px;
+        font-size: 1em;
+        color: #fff;
+        background-color: #e91e63;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+        .checkout-button:hover {
+            background-color: #c2185b;
+        }
+
+    /* Dropdown Styling */
+    select {
+        padding: 8px;
+        background-color: #444;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+    }
+
+    
+
+    }
+</style>
+
+<div>
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (CartItem i in Model)
+            {
+                var list = new SelectList(Enumerable.Range(1, 10), i.Quantity);
+                <tr>
+                    <td>
+                        <img src="/products/@i.Snack.SnackPhotoURL" alt="@i.Snack.SnackName">
+                        @i.Snack.SnackId - @i.Snack.SnackName
+                    </td>
+                    <td>RM @i.Snack.SnackPrice.ToString("F2")</td>
+                    <td>
+                        <form data-ajax="true"
+                              data-ajax-update="#target"
+                              method="post"
+                              action="/CheckOut/UpdateCart">
+                            @Html.DropDownList("quantity", list, new { @class = "dropdown-quantity" })
+                            @Html.Hidden("snacksId", i.Snack.SnackId)
+                        </form>
+                    </td>
+                    <td>RM @i.Subtotal.ToString("F2")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2"></td>
+                <td class="bold">Total Quantity</td>
+                <td class="bold">RM @Model.Sum(i => i.Subtotal).ToString("F2")</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="cart-summary">
+        <p><span class="bold">Grand Total: </span>RM @Model.Sum(i => i.Subtotal).ToString("F2")</p>
+        <button class="checkout-button" data-post="/CheckOut/Checkout">Confirm Order</button>
+    </div>
+</div>
+
+<script>
+    $(document).on('click', '[data-post]', function (e) {
+        e.preventDefault();
+        const url = e.target.dataset.post;
+        const f = $('<form>').appendTo(document.body)[0];
+        f.method = 'post';
+        f.action = url || location;
+        f.submit();
+    });
+</script>
