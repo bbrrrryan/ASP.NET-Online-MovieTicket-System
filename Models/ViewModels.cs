@@ -223,19 +223,19 @@ public class HallUpdateVM
     [StringLength(100, MinimumLength = 2, ErrorMessage = "Hall Name must be between 2 and 100 characters")]
     public string HallName { get; set; }  // Hall Name
 
-        [Required(ErrorMessage = "Number of seats is required")]
-        [Range(1, int.MaxValue, ErrorMessage = "Number of seats must be at least 1")]
-        public int NumberOfSeats { get; set; }  // Number of seats
-        public List<Hall> Halls { get; set; } = new List<Hall>();
-    }
+    [Required(ErrorMessage = "Number of seats is required")]
+    [Range(1, int.MaxValue, ErrorMessage = "Number of seats must be at least 1")]
+    public int NumberOfSeats { get; set; }  // Number of seats
+    public List<Hall> Halls { get; set; } = new List<Hall>();
+}
 
-    public class HallAvailabilityVM
-    {
-        public int HallId { get; set; }
-        public string HallName { get; set; }
-        public bool IsAvailable { get; set; }
-        public string CurrentMovie { get; set; } // New property for the currently showing movie
-    }
+public class HallAvailabilityVM
+{
+    public int HallId { get; set; }
+    public string HallName { get; set; }
+    public bool IsAvailable { get; set; }
+    public string CurrentMovie { get; set; } // New property for the currently showing movie
+}
 
 public class ShowTimeManagementVM
 {

@@ -25,15 +25,9 @@ public class DB : DbContext
     public DbSet<Ticket> Tickets { get; set; }
     public DbSet<SnackOrder> SnackOrders { get; set; }
     public DbSet<Snack> Snacks { get; set; }
-    public DbSet<SnackCategory> SnackCategories { get; set; }
-    public DbSet<Payment> Payments { get; set; }
     public DbSet<Seat> Seats { get; set; }
-    public DbSet<SeatReservation> SeatsReservation { get; set; }
+    public DbSet<SeatReservation> SeatReservations { get; set; }
     public DbSet<SnackItem> SnackItems { get; set; }
-}
-
-
-
 }
 
 public class Person
