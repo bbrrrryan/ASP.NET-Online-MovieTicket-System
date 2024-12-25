@@ -362,3 +362,5 @@ FodyWeavers.xsd
 /DB_log.ldf
 /DB.mdf
 /DB_log.ldf
+/Migrations/20241225091018_createNewDB.cs
+/Migrations/20241225091018_createNewDB.Designer.cs

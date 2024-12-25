@@ -803,6 +803,7 @@ public class AdminController : Controller
             return RedirectToAction("ShowTimeManagement");
         }
 
+        // Update seat availability
         foreach (var seat in seats)
         {
             var existingSeat = db.Seats.FirstOrDefault(s => s.SeatId == seat.SeatId);
@@ -811,6 +812,12 @@ public class AdminController : Controller
                 existingSeat.IsAvailable = seat.IsAvailable;
             }
         }
+
+        // Recalculate available seats for the showtime
+        int availableSeats = db.Seats.Count(s => s.HallId == showTime.HallId && s.IsAvailable);
+
+        // Update SeatsAvailable in ShowTime
+        showTime.SeatsAvailable = availableSeats;
 
         db.SaveChanges();
 
@@ -830,7 +837,18 @@ public class AdminController : Controller
         // Update seat availability
         seat.IsAvailable = isAvailable;
 
-        db.SaveChanges();
+        // Find the corresponding ShowTime
+        var showTime = db.ShowTimes.FirstOrDefault(st => st.HallId == seat.HallId);
+        if (showTime != null)
+        {
+            // Recalculate available seats for the showtime
+            int availableSeats = db.Seats.Count(s => s.HallId == showTime.HallId && s.IsAvailable);
+
+            // Update SeatsAvailable in ShowTime
+            showTime.SeatsAvailable = availableSeats;
+
+            db.SaveChanges();
+        }
 
         return Json(new { success = true });
     }

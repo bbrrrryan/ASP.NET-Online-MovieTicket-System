@@ -1,7 +1,7 @@
 ﻿@using X.PagedList
 @using X.PagedList.Mvc.Core
 @model ShowTimeManagementVM
-
+<script src="~/js/ShowTime.js"></script>
 @{
     string[] fields = ["Movie", "Hall", "ShowDate", "ShowTime", "Seats"];
 }
@@ -81,3 +81,4 @@
             p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
             PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
         )
+
