@@ -67,13 +67,17 @@ public class AccountController : Controller
             hp.SignIn(u.Email, u.Role, vm.RememberMe);
             HttpContext.Session.SetInt32("PersonId", u.PersonId);
             // (5) Handle return URL
-            if (String.IsNullOrEmpty(returnURL))
+            if (u.Role == "Admin")
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Admin"); // Redirect to Admin page
+            }
+            else if (!string.IsNullOrEmpty(returnURL)) // Handle return URL
+            {
+                return Redirect(returnURL); // Redirect to the given return URL.
             }
             else
             {
-                return Redirect(returnURL); // Redirect to the given return URL.
+                return RedirectToAction("Index", "Home"); // Default redirect for other users
             }
         }
 

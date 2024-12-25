@@ -311,3 +311,5 @@ public class ClaimOrderRequest
     public string QrCodeText { get; set; }
 }
 
+
+
