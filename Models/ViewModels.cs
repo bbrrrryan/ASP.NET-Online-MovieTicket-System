@@ -176,8 +176,8 @@ namespace Demo.Models
 
     public class SeatSelectionVM
     {
-        public ShowTime ShowTime { get; set; }
-        public List<SeatViewModel> SeatLayout { get; set; }
+        public ShowTime? ShowTime { get; set; }
+        public List<SeatViewModel>? SeatLayout { get; set; }
     }
 
     public class SeatViewModel

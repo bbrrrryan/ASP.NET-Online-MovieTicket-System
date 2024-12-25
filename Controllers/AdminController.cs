@@ -741,6 +741,7 @@ public class AdminController : Controller
         return View(showtimes);
     }
 
+    [HttpGet]
     public IActionResult SeatManagement(int hallId, int showTimeId)
     {
         // Fetch the showtime and the corresponding hall
@@ -763,9 +764,6 @@ public class AdminController : Controller
         // Fetch all seats for the given hall
         var seats = db.Seats.Where(s => s.HallId == hallId).ToList();
 
-        // Log seat data for debugging
-        Console.WriteLine($"Fetched {seats.Count} seats for HallId {hallId}");
-
         // If no seats are found, display an error message
         if (seats == null || seats.Count == 0)
         {
@@ -774,31 +772,23 @@ public class AdminController : Controller
         }
 
         // Map seats to SeatViewModel
-        var seatLayout = seats.Select(s => new SeatViewModel
+        var seatLayout = seats?.Select(s => new SeatViewModel
         {
             SeatId = s.SeatId,
             SeatRow = s.SeatRow,
             SeatColumn = s.SeatColumn,
             IsAvailable = s.IsAvailable
-        }).ToList();
+        }).ToList() ?? new List<SeatViewModel>();
 
-        // Log the seatLayout for debugging
-        Console.WriteLine($"Mapped {seatLayout.Count} seats.");
-
-        // Prepare the view model
         var viewModel = new SeatSelectionVM
         {
             ShowTime = showTime,
             SeatLayout = seatLayout
         };
 
-        // Log the final view model for debugging
-        Console.WriteLine($"ViewModel contains ShowTime: {viewModel.ShowTime?.ShowTimeId}, {viewModel.SeatLayout?.Count} seats.");
-
         // Return the view with the seat layout
         return View("SeatManagement", viewModel);
     }
-
 
     [HttpPost]
     public IActionResult UpdateSeatAvailability(int showTimeId, List<SeatViewModel> seats)

@@ -5,9 +5,9 @@
     Layout = "_AdminLayout";
 }
 
-@if (Model.SeatLayout != null && Model.SeatLayout.Count > 0)
+@if (Model?.SeatLayout != null && Model.SeatLayout.Count > 0)
 {
-    @foreach (var seat in Model.SeatLayout)
+    foreach (var seat in Model.SeatLayout)
     {
         <div class="seat">
             Seat @seat.SeatRow-@seat.SeatColumn:
