@@ -12,13 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
-<<<<<<<< HEAD:Migrations/20241224062251_createDB.Designer.cs
-    [Migration("20241224062251_createDB")]
+    [Migration("20241225173938_createDB")]
     partial class createDB
-========
-    [Migration("20241224141543_createnewDB")]
-    partial class createnewDB
->>>>>>>> Adam:Migrations/20241224141543_createnewDB.Designer.cs
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -254,6 +249,9 @@ namespace Demo.Migrations
                     b.Property<string>("ReservationId")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<bool>("IsReservation")
+                        .HasColumnType("bit");
+
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
 
@@ -275,61 +273,6 @@ namespace Demo.Migrations
                     b.HasIndex("ShowTimeId");
 
                     b.ToTable("SeatReservations");
-                });
-
-            modelBuilder.Entity("Demo.Models.Seat", b =>
-                {
-                    b.Property<int>("SeatId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SeatId"));
-
-                    b.Property<int>("HallId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsAvailable")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("SeatColumn")
-                        .HasColumnType("int");
-
-                    b.Property<int>("SeatRow")
-                        .HasColumnType("int");
-
-                    b.HasKey("SeatId");
-
-                    b.HasIndex("HallId");
-
-                    b.ToTable("Seats");
-                });
-
-            modelBuilder.Entity("Demo.Models.SeatReservation", b =>
-                {
-                    b.Property<string>("ReservationId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("PersonId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("ReservationDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("SeatId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ShowTimeId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ReservationId");
-
-                    b.HasIndex("PersonId");
-
-                    b.HasIndex("SeatId");
-
-                    b.HasIndex("ShowTimeId");
-
-                    b.ToTable("SeatsReservation");
                 });
 
             modelBuilder.Entity("Demo.Models.ShowTime", b =>
@@ -573,44 +516,6 @@ namespace Demo.Migrations
                         .IsRequired();
 
                     b.Navigation("Hall");
-                });
-
-            modelBuilder.Entity("Demo.Models.SeatReservation", b =>
-                {
-                    b.HasOne("Demo.Models.Person", "Person")
-                        .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("Demo.Models.Seat", "Seat")
-                        .WithMany()
-                        .HasForeignKey("SeatId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("Demo.Models.ShowTime", "ShowTime")
-                        .WithMany()
-                        .HasForeignKey("ShowTimeId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Person");
-
-                    b.Navigation("Seat");
-
-                    b.Navigation("ShowTime");
-                });
-
-            modelBuilder.Entity("Demo.Models.Seat", b =>
-                {
-                    b.HasOne("Demo.Models.Hall", "Halls")
-                        .WithMany()
-                        .HasForeignKey("HallId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Halls");
                 });
 
             modelBuilder.Entity("Demo.Models.SeatReservation", b =>

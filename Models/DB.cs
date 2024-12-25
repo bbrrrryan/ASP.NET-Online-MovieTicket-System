@@ -279,6 +279,7 @@ public class SeatReservation
     public int SeatId { get; set; }
     public int ShowTimeId { get; set; }
     public int PersonId { get; set; }
+    public bool IsReservation { get; set; }
 
     public DateTime ReservationDate { get; set; }
 

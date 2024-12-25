@@ -153,7 +153,7 @@ public class MovieController : Controller
 
         // Get reserved seats for the selected showtime
         var reservedSeats = await db.SeatReservations
-            .Where(r => r.ShowTimeId == id)
+            .Where(r => r.ShowTimeId == id && r.IsReservation)
             .Select(r => r.SeatId)
             .ToListAsync();
 
@@ -164,7 +164,7 @@ public class MovieController : Controller
                 SeatId = seat.SeatId,
                 SeatRow = seat.SeatRow,
                 SeatColumn = seat.SeatColumn,
-                IsAvailable = !reservedSeats.Contains(seat.SeatId)
+                IsAvailable = seat.IsAvailable && !reservedSeats.Contains(seat.SeatId)
             })
             .OrderBy(s => s.SeatRow)
             .ThenBy(s => s.SeatColumn)
@@ -183,10 +183,17 @@ public class MovieController : Controller
     {
         if (string.IsNullOrEmpty(seatIds))
         {
+            TempData["Info"] = "No seats selected for reservation.";
             return RedirectToAction("Movies");
         }
 
         var seatIdsList = JsonConvert.DeserializeObject<List<int>>(seatIds);
+        if (seatIdsList == null || !seatIdsList.Any())
+        {
+            TempData["Info"] = "Invalid seat selection.";
+            return RedirectToAction("Movies");
+        }
+
         int personId = GetCurrentPersonId();
 
         // Track the next numeric value for ReservationId locally
@@ -198,11 +205,20 @@ public class MovieController : Controller
             ? int.Parse(lastReservation.ReservationId.Substring(1))
             : 0;
 
+        var newReservations = new List<SeatReservation>();
+
         foreach (var seatId in seatIdsList)
         {
+            // Check if the seat is already reserved for the showtime
+            if (db.SeatReservations.Any(r => r.SeatId == seatId && r.ShowTimeId == showTimeId))
+            {
+                TempData["Info"] = "One or more selected seats are already reserved.";
+                return RedirectToAction("Movies");
+            }
+
             // Generate a unique ReservationId
             lastIdNumeric++;
-            var reservationId = $"R{lastIdNumeric.ToString("D3")}";
+            var reservationId = $"R{lastIdNumeric:D3}";
 
             // Create a new SeatReservation
             var seatReservation = new SeatReservation
@@ -211,16 +227,18 @@ public class MovieController : Controller
                 SeatId = seatId,
                 ShowTimeId = showTimeId,
                 PersonId = personId,
+                IsReservation = true,
                 ReservationDate = DateTime.Now
             };
 
-            // Save the reservation
-            db.SeatReservations.Add(seatReservation);
+            newReservations.Add(seatReservation);
         }
 
+        // Save all reservations at once
+        db.SeatReservations.AddRange(newReservations);
         db.SaveChanges();
 
-        TempData["Info"] = "Successfully made a reservation";
+        TempData["Info"] = "Successfully made a reservation.";
         return RedirectToAction("Movies");
     }
 

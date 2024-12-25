@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Demo.Migrations
 {
+    /// <inheritdoc />
     public partial class createDB : Migration
     {
         /// <inheritdoc />
@@ -215,6 +216,7 @@ namespace Demo.Migrations
                     SeatId = table.Column<int>(type: "int", nullable: false),
                     ShowTimeId = table.Column<int>(type: "int", nullable: false),
                     PersonId = table.Column<int>(type: "int", nullable: false),
+                    IsReservation = table.Column<bool>(type: "bit", nullable: false),
                     ReservationDate = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -373,6 +375,7 @@ namespace Demo.Migrations
                 column: "PersonId");
         }
 
+        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
