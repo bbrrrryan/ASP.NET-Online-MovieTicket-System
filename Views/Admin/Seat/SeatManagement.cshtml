@@ -1,0 +1,10 @@
+﻿@model SeatSelectionVM
+
+@{
+    ViewBag.Title = "Seat Management";
+    Layout = "_AdminLayout";
+}
+
+<h2>@Model.ShowTime?.ShowDate</h2>
+
+@await Html.PartialAsync("Seat/_SeatsPartial", Model.SeatLayout)
