@@ -124,12 +124,12 @@ public class AdminController : Controller
         return View("Hall/HallManagement", vm);
     }
 
-    // Seat generation logic
+    // Seat generation logic with 10 columns per row
     private void GenerateSeatsForHall(Hall hall)
     {
         int totalSeats = hall.NumberOfSeats;
-        int rows = (int)Math.Ceiling(Math.Sqrt(totalSeats));
-        int columns = rows; // Assume square layout for simplicity
+        int rows = (int)Math.Ceiling((double)totalSeats / 10); // Calculate rows based on 10 seats per row
+        int columns = 10; // Fixed to 10 columns per row
 
         var seats = new List<Seat>();
 
@@ -154,7 +154,6 @@ public class AdminController : Controller
         db.Seats.AddRange(seats);
         db.SaveChanges();
     }
-
 
     public IActionResult HallUpdate(int id)
     {
@@ -771,14 +770,17 @@ public class AdminController : Controller
             return RedirectToAction("ShowTimeManagement");
         }
 
-        // Map seats to SeatViewModel
+        // Map seats to SeatViewModel with additional null checks
         var seatLayout = seats?.Select(s => new SeatViewModel
         {
             SeatId = s.SeatId,
             SeatRow = s.SeatRow,
             SeatColumn = s.SeatColumn,
             IsAvailable = s.IsAvailable
-        }).ToList() ?? new List<SeatViewModel>();
+        }).ToList();
+
+        // Ensure seatLayout is not null before assigning to the view model
+        seatLayout = seatLayout ?? new List<SeatViewModel>();
 
         var viewModel = new SeatSelectionVM
         {
@@ -787,8 +789,9 @@ public class AdminController : Controller
         };
 
         // Return the view with the seat layout
-        return View("SeatManagement", viewModel);
+        return View("Seat/SeatManagement", viewModel);
     }
+
 
     [HttpPost]
     public IActionResult UpdateSeatAvailability(int showTimeId, List<SeatViewModel> seats)
@@ -815,6 +818,22 @@ public class AdminController : Controller
         return RedirectToAction("SeatManagement", new { hallId = showTime.HallId, showTimeId });
     }
 
+    [HttpPost]
+    public JsonResult UpdateIndividualSeatAvailability(int seatId, bool isAvailable)
+    {
+        var seat = db.Seats.FirstOrDefault(s => s.SeatId == seatId);
+        if (seat == null)
+        {
+            return Json(new { success = false, message = "Seat not found" });
+        }
+
+        // Update seat availability
+        seat.IsAvailable = isAvailable;
+
+        db.SaveChanges();
+
+        return Json(new { success = true });
+    }
 
 
     public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)

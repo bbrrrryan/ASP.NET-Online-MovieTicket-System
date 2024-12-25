@@ -5,24 +5,6 @@
     Layout = "_AdminLayout";
 }
 
-@if (Model?.SeatLayout != null && Model.SeatLayout.Count > 0)
-{
-    foreach (var seat in Model.SeatLayout)
-    {
-        <div class="seat">
-            Seat @seat.SeatRow-@seat.SeatColumn:
-            @if (seat.IsAvailable)
-            {
-                <span class="available">Available</span>
-            }
-            else
-            {
-                <span class="unavailable">Unavailable</span>
-            }
-        </div>
-    }
-}
-else
-{
-    <p>No seats available for this hall.</p>
-}
+<h2>@Model.ShowTime?.ShowDate</h2>
+
+@await Html.PartialAsync("Seat/_SeatsPartial", Model.SeatLayout)
