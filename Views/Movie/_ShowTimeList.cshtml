@@ -1,6 +1,5 @@
 ﻿@model Movie
 
-<!-- Hall and Time Display -->
 <div class="mt-4">
     @if (Model.ShowTimes.Any())
     {
@@ -10,13 +9,11 @@
 
         @foreach (var hallGroup in selectedShowTimes)
         {
-            <!-- Hall Name -->
             <div class="mb-4">
                 <h4 style="color:#FFEE00">@hallGroup.Key</h4>
                 <div class="d-flex flex-wrap">
                     @foreach (var showTime in hallGroup)
                     {
-                        <!-- Show Time -->
                         <div class="p-4 m-1 border rounded text-center" style="min-width: 80px; background-color: transparent;">
                             <a href="@Url.Action("MovieSeat", "Movie", new { id = showTime.ShowTimeId })" class="text-decoration-none" style="color:#FFEE00">
                                 @DateTime.Today.Add(showTime.ShowTimeSpan).ToString("hh:mm tt")

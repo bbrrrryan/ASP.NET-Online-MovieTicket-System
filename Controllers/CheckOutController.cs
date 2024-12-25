@@ -108,12 +108,20 @@ public class CheckOutController : Controller
         // 3. Add items to SnackItems table
         foreach (var (snackId, quantity) in cart)
         {
+            // Retrieve the price of the snack from the database or other source
+            var snack = db.Snacks.Find(snackId); // Replace "Snacks" with your actual snack table name
+            if (snack == null) continue; // Ensure the snack exists
+
+            var totalPrice = snack.SnackPrice * quantity; // Calculate total price
+
             var snackItem = new SnackItem
             {
                 SnackOrderId = snackOrder.SnackOrderId,
                 SnackId = snackId,
-                Quantity = quantity
+                Quantity = quantity,
+                totalprice = totalPrice // Store the total price
             };
+
             db.SnackItems.Add(snackItem);
         }
         db.SaveChanges();

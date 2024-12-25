@@ -142,6 +142,49 @@ $(document).ready(function () {
     });
 });
 
+//Seat Selected
+$(document).ready(function() {
+        let selectedSeats = [];
+
+    // When a seat is clicked
+    $('.seat.available').click(function() {
+            const seatId = $(this).data('seat-id');  // Get the seat ID
+
+    // Toggle seat selection
+    if ($(this).hasClass('selected')) {
+        $(this).removeClass('selected').css('background-color', '#4CAF50'); // Reset the color
+                selectedSeats = selectedSeats.filter(seat => seat !== seatId); // Remove from selected seats array
+            } else {
+        $(this).addClass('selected').css('background-color', '#ff9800'); // Change color to selected
+    selectedSeats.push(seatId); // Add to selected seats array
+            }
+
+    // Update the hidden input for seatIds (as JSON array)
+    $('#seatIds').val(JSON.stringify(selectedSeats)); // Convert array to string format
+
+    // Update the confirm button text
+    $('.confirm-button').text(`Confirm - ${selectedSeats.length} ticket(s)`);
+
+        });
+
+    // Cancel button logic
+    $('.cancel-button').click(function() {
+        // Reset selected seats array
+        selectedSeats = [];
+
+    // Reset the seat colors and 'selected' class
+    $('.seat.selected').removeClass('selected').css('background-color', '#4CAF50');
+
+    // Clear the hidden input for seatIds
+    $('#seatIds').val('[]');
+
+    // Reset the confirm button text
+    $('.confirm-button').text('Confirm - 0 ticket(s)');
+
+        });
+
+   });
+
 //Data Get
 $(document).on('click', '[data-get]', e => {
     e.preventDefault();

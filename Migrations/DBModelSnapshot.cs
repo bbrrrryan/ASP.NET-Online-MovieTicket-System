@@ -243,11 +243,8 @@ namespace Demo.Migrations
 
             modelBuilder.Entity("Demo.Models.SeatReservation", b =>
                 {
-                    b.Property<int>("ReservationId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReservationId"));
+                    b.Property<string>("ReservationId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
@@ -384,8 +381,8 @@ namespace Demo.Migrations
                     b.Property<string>("ReservationId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SeatReservationReservationId")
-                        .HasColumnType("int");
+                    b.Property<string>("SeatReservationReservationId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -590,9 +587,7 @@ namespace Demo.Migrations
 
                     b.HasOne("Demo.Models.SeatReservation", "SeatReservation")
                         .WithMany()
-                        .HasForeignKey("SeatReservationReservationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SeatReservationReservationId");
 
                     b.HasOne("Demo.Models.Ticket", null)
                         .WithMany("SnackOrders")
