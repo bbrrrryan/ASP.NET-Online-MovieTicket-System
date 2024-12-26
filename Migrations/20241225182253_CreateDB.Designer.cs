@@ -12,8 +12,13 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
+<<<<<<<< HEAD:Migrations/20241225182253_CreateDB.Designer.cs
     [Migration("20241225182253_CreateDB")]
     partial class CreateDB
+========
+    [Migration("20241225173938_createDB")]
+    partial class createDB
+>>>>>>>> master:Migrations/20241225173938_createDB.Designer.cs
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -246,11 +251,11 @@ namespace Demo.Migrations
 
             modelBuilder.Entity("Demo.Models.SeatReservation", b =>
                 {
-                    b.Property<int>("ReservationId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.Property<string>("ReservationId")
+                        .HasColumnType("nvarchar(450)");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReservationId"));
+                    b.Property<bool>("IsReservation")
+                        .HasColumnType("bit");
 
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
@@ -387,8 +392,13 @@ namespace Demo.Migrations
                     b.Property<string>("ReservationId")
                         .HasColumnType("nvarchar(max)");
 
+<<<<<<<< HEAD:Migrations/20241225182253_CreateDB.Designer.cs
                     b.Property<int>("SeatReservationReservationId")
                         .HasColumnType("int");
+========
+                    b.Property<string>("SeatReservationReservationId")
+                        .HasColumnType("nvarchar(450)");
+>>>>>>>> master:Migrations/20241225173938_createDB.Designer.cs
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -593,9 +603,7 @@ namespace Demo.Migrations
 
                     b.HasOne("Demo.Models.SeatReservation", "SeatReservation")
                         .WithMany()
-                        .HasForeignKey("SeatReservationReservationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SeatReservationReservationId");
 
                     b.HasOne("Demo.Models.Ticket", null)
                         .WithMany("SnackOrders")

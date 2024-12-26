@@ -6,55 +6,60 @@ using s = QRCodeGeneratorHelper.Helper.QRCodeGeneratorHelper;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add services to the container
 builder.Services.AddControllersWithViews();
 
-// Configure SQL Server
+// Add database context with SQL Server connection
 builder.Services.AddSqlServer<DB>($@"
     Data Source=(LocalDB)\MSSQLLocalDB;
     AttachDbFilename={builder.Environment.ContentRootPath}\DB.mdf;
 ");
 
-// Register services
+// Add scoped services
 builder.Services.AddScoped<Helper>();
+builder.Services.AddScoped<IQRCodeGeneratorHelper, s.QRCodeGeneratorHelper>();
 
-// Configure session
-builder.Services.AddDistributedMemoryCache();  // Add memory cache for sessions
-builder.Services.AddSession(options =>
+// Add authentication and cookie options
+builder.Services.AddAuthentication(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30);  // Optional: set session timeout
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
+    options.DefaultScheme = "Cookies";
+}).AddCookie("Cookies", options =>
+{
+    options.LoginPath = "/Account/Login"; // Set the login path
+    options.LogoutPath = "/Account/Logout"; // Set the logout path
+    options.AccessDeniedPath = "/Account/AccessDenied"; // Set the access denied path
 });
 
-// Authentication
-builder.Services.AddAuthentication().AddCookie();
-
-// HTTP Context Accessor
+// Add HTTP Context Accessor
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddScoped<IQRCodeGeneratorHelper, s.QRCodeGeneratorHelper>();
-// Add session
-builder.Services.AddSession();
-// TODO
+// Configure session
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Session timeout
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true; // Essential for session persistence
+});
+
+// Configure Stripe API key
+StripeConfiguration.ApiKey = builder.Configuration.GetSection("Stripe:SecretKey").Get<string>();
 
 var app = builder.Build();
 
-// Enable session
-app.UseSession();
-
-// Ensure that authentication and routing are set in the correct order
+// Configure middleware pipeline
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseRequestLocalization("en-MY");
 
-StripeConfiguration.ApiKey = builder.Configuration.GetSection("Stripe:SecretKey").Get<string>();
+// Enable session before authentication
+app.UseSession();
 
-app.UseRouting();
+// Add authentication and authorization middleware
 app.UseAuthentication();
-app.UseAuthorization(); // Ensure authorization middleware is also used
+app.UseAuthorization();
 
-// Default route
+// Map controller routes
 app.MapDefaultControllerRoute();
 
-// Run the app
+// Run the application
 app.Run();

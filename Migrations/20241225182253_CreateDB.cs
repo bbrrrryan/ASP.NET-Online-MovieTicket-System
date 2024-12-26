@@ -6,7 +6,11 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Demo.Migrations
 {
     /// <inheritdoc />
+<<<<<<<< HEAD:Migrations/20241225182253_CreateDB.cs
     public partial class CreateDB : Migration
+========
+    public partial class createDB : Migration
+>>>>>>>> master:Migrations/20241225173938_createDB.cs
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -213,11 +217,11 @@ namespace Demo.Migrations
                 name: "SeatReservations",
                 columns: table => new
                 {
-                    ReservationId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReservationId = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     SeatId = table.Column<int>(type: "int", nullable: false),
                     ShowTimeId = table.Column<int>(type: "int", nullable: false),
                     PersonId = table.Column<int>(type: "int", nullable: false),
+                    IsReservation = table.Column<bool>(type: "bit", nullable: false),
                     ReservationDate = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -253,7 +257,7 @@ namespace Demo.Migrations
                     Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     MemberEmail = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     StripeSessionId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    SeatReservationReservationId = table.Column<int>(type: "int", nullable: false),
+                    SeatReservationReservationId = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     TicketId = table.Column<string>(type: "nvarchar(10)", nullable: true)
                 },
                 constraints: table =>
@@ -269,8 +273,12 @@ namespace Demo.Migrations
                         name: "FK_SnackOrders_SeatReservations_SeatReservationReservationId",
                         column: x => x.SeatReservationReservationId,
                         principalTable: "SeatReservations",
+<<<<<<<< HEAD:Migrations/20241225182253_CreateDB.cs
                         principalColumn: "ReservationId",
                         onDelete: ReferentialAction.Cascade);
+========
+                        principalColumn: "ReservationId");
+>>>>>>>> master:Migrations/20241225173938_createDB.cs
                     table.ForeignKey(
                         name: "FK_SnackOrders_Tickets_TicketId",
                         column: x => x.TicketId,

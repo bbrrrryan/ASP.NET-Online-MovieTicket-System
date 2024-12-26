@@ -249,7 +249,14 @@ public class HallUpdateVM
     [Range(1, int.MaxValue, ErrorMessage = "Number of seats must be at least 1")]
     public int NumberOfSeats { get; set; }  // Number of seats
     public List<Hall> Halls { get; set; } = new List<Hall>();
+}
 
+public class HallAvailabilityVM
+{
+    public int HallId { get; set; }
+    public string HallName { get; set; }
+    public bool IsAvailable { get; set; }
+    public string CurrentMovie { get; set; } // New property for the currently showing movie
 }
 
 public class ShowTimeManagementVM
@@ -326,11 +333,37 @@ public class EmailVM
 
     public bool IsBodyHtml { get; set; }
 }
+    public class ShowTimeDetailsVM
+    {
+        public string HallName { get; set; }
+        public ShowTime ShowTimeDetails { get; set; }
+    }
+
+
+    public class SnackCategoryInsertVM
+    {
+        [Required(ErrorMessage = "Category Name is required")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Category Name must be between 2 and 100 characters")]
+        public string? Name { get; set; }  // Make Name nullable
+    }
 
 // Model for the request
 public class ClaimOrderRequest
 {
     public string QrCodeText { get; set; }
+    public class SeatSelectionVM
+    {
+        public ShowTime? ShowTime { get; set; }
+        public List<SeatViewModel>? SeatLayout { get; set; }
+    }
+
+    public class SeatViewModel
+    {
+        public int SeatId { get; set; }
+        public int SeatRow { get; set; }
+        public int SeatColumn { get; set; }
+        public bool IsAvailable { get; set; }
+    }
 }
 
 

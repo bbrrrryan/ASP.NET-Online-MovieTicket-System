@@ -1,0 +1,20 @@
+﻿@model ShowTime
+
+@{
+    ViewBag.Title = "Showtime Details";
+    Layout = "_AdminLayout";
+}
+
+<h1>Showtime Details for @Model.Hall.Name</h1>
+
+<div>
+    <strong>Movie:</strong> @Model.Movie.MovieName
+</div>
+<div>
+    <strong>Start Time:</strong> @Model.ShowTimeSpan.ToString("hh:mm tt")
+</div>
+<div>
+    <strong>End Time:</strong> @(Model.ShowTimeSpan + TimeSpan.Parse(Model.Movie.Duration)).ToString("hh:mm tt")
+</div>
+
+<a href="@Url.Action("Index", "HallAndShowtime")" class="btn btn-primary mt-3">Back to Hall Availability</a>

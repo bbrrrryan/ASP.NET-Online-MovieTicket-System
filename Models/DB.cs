@@ -25,10 +25,9 @@ public class DB : DbContext
     public DbSet<Ticket> Tickets { get; set; }
     public DbSet<SnackOrder> SnackOrders { get; set; }
     public DbSet<Snack> Snacks { get; set; }
-    public DbSet<SnackItem> SnackItems { get; set; }
-    public DbSet<SeatReservation> SeatReservations { get; set; }
     public DbSet<Seat> Seats { get; set; }
-
+    public DbSet<SeatReservation> SeatReservations { get; set; }
+    public DbSet<SnackItem> SnackItems { get; set; }
 }
 
 public class Person
@@ -276,10 +275,11 @@ public class SnackItem
 public class SeatReservation
 {
     [Key]
-    public int ReservationId { get; set; }
+    public string ReservationId { get; set; }
     public int SeatId { get; set; }
     public int ShowTimeId { get; set; }
     public int PersonId { get; set; }
+    public bool IsReservation { get; set; }
 
     public DateTime ReservationDate { get; set; }
 
