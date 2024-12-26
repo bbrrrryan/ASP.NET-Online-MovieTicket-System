@@ -36,8 +36,8 @@
         <div class="search-bar">
             <form id="searchForm">
                 <div class="search-container">
-                    @Html.TextBox("name", "",
-                             new { type = "search", id = "searchInput", placeholder = "Search movies..." })
+                    @Html.TextBox("query", "",
+                             new { type = "search", id = "searchInput", placeholder = "Search Movie or Category." })
                     <button type="button" class="btn" id="search-button">
                         <i class="fas fa-search" id="searchIcon"></i>
                     </button>

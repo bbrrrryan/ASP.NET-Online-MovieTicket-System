@@ -4,26 +4,20 @@
     ViewBag.Title = "Product | Order Detail";
 }
 
-    <style>
-        td img {
-            width: 50px;
-            height: 50px;
-            border: 1px solid #333;
-            border-radius: 5px;
-            vertical-align: middle;
-        }
-
-        td:nth-child(3),
-        td:nth-child(4),
-        td:nth-child(5) {
-            text-align: right;
-        }
-
-        .bold {
-            font-weight: bold;
-        }
-    </style>
-
+<div style="display:flex;" >
+<p>
+    <button style="margin-right:30px;"data-get="/CheckOut/Order">Back</button>
+</p>
+@if (!Model.Paid)
+{
+    <p>
+        <form method="post" action="/CheckOut/ReCheckout">
+            <input type="hidden" name="orderId" value="@Model.SnackOrderId" />
+            <button type="submit">Proceed to Checkout</button>
+        </form>
+    </p>
+}
+</div>
 
 
 
@@ -43,24 +37,22 @@
     <br>
 </form>
 
-@if (!Model.Paid)
-{
-    <p>
-        <form method="post" action="/Product/ReCheckout">
-            <input type="hidden" name="orderId" value="@Model.SnackOrderId" />
-            <button type="submit" class="btn btn-primary">Proceed to Checkout</button>
-        </form>
-    </p>
-}
 
 
-<p>
-    <button data-get="/CheckOut/Order">Back</button>
-</p>
+    @if (Model.Paid)
+    {
+        <div class="qr-code" style="margin-top: 20px;">
+            <h4>QR Code for this Order</h4>
+            <img src="@ViewBag.QRCodeImageUrl" alt="QR Code" style="width: 150px; height: 150px; border: 1px solid #ccc;">
+        </div>
+    }
 
 
 
-<table class="table">
+
+
+
+<table class="cart-table">
     <thead>
         <tr>
             <th>Id</th>
@@ -79,21 +71,13 @@
             <tr>
                 <td>@snackItem.SnackItemId</td>
                 <td>
-                    <img src="@snackItem.Snack.SnackPhotoURL" alt="@snackItem.Snack.SnackName" style="width: 50px; height: 50px; margin-right: 10px;">
+                    <img src="~/combo/@snackItem.Snack.SnackPhotoURL" alt="@snackItem.Snack.SnackName" style="width: 50px; height: 50px; margin-right: 10px;">
                     @snackItem.Snack.SnackName
                 </td>
                 <td>@snackItem.Snack.SnackPrice.ToString("C")</td>
                 <td>@snackItem.Quantity</td>
                 <td>@subtotal.ToString("C")</td>
-                <td>
-                    @if (Model.Paid)
-                    {
-                        <div class="qr-code" style="margin-top: 20px;">
-                            <h4>QR Code for this Order</h4>
-                            <img src="@ViewBag.QRCodeImageUrl" alt="QR Code" style="width: 150px; height: 150px; border: 1px solid #ccc;">
-                        </div>
-                    }
-                </td>
+               
             </tr>
         }
 
@@ -155,3 +139,120 @@
         html5QrcodeScanner.render(onScanSuccess, onScanFailure);
     });
 </script>
+
+
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Arial', sans-serif;
+        background-color: #121212;
+        color: #ffffff;
+        margin: 0;
+        padding: 0;
+    }
+
+    h2 {
+        font-size: 1.8rem;
+        color: #ffc107; /* Gold color reflecting GSC branding */
+        border-bottom: 2px solid #ffc107;
+        padding-bottom: 5px;
+        margin-bottom: 20px;
+    }
+
+    .form {
+        margin-bottom: 20px;
+        padding: 20px;
+        background-color: #1e1e1e;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    label {
+        font-weight: bold;
+        color: #ffc107;
+        margin-right: 10px;
+    }
+
+    span {
+        color: #ffffff;
+    }
+
+    /* Table Styles */
+    .cart-table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        background-color: #1e1e1e;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+        .cart-table th, .cart-table td {
+            text-align: left;
+            padding: 10px;
+            border: 1px solid #333333;
+        }
+
+        .cart-table th {
+            background-color: #ffc107;
+            color: #121212;
+            font-weight: bold;
+        }
+
+        .cart-table tr:nth-child(even) {
+            background-color: #2b2b2b;
+        }
+
+        .cart-table img {
+            border-radius: 4px;
+            border: 1px solid #333333;
+        }
+
+    .bold {
+        font-weight: bold;
+        color: #ffc107;
+    }
+
+    /* Button Styles */
+    button {
+        background-color: #ffc107;
+        color: #121212;
+        border: none;
+        padding: 10px 15px;
+        font-size: 1rem;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+        button:hover {
+            background-color: #e6a806;
+        }
+
+    /* QR Code Styles */
+    .qr-code {
+        text-align: center;
+        margin-top: 20px;
+        padding: 20px;
+        background-color: #1e1e1e;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+        .qr-code h4 {
+            color: #ffc107;
+            margin-bottom: 10px;
+        }
+
+    /* QR Code Scanner Styles */
+    #reader {
+        margin: 0 auto;
+        border: 2px dashed #ffc107;
+        border-radius: 10px;
+        background-color: #2b2b2b;
+    }
+
+    #result {
+        text-align: center;
+        margin-top: 10px;
+    }
+</style>

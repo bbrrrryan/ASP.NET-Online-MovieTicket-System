@@ -1,6 +1,5 @@
 ﻿using System.Text.RegularExpressions;
 using Demo.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +24,13 @@ public class AdminController : Controller
     // GET: Home/Index
     public IActionResult Index()
     {
-        return RedirectToAction("HallManagement");
+        return View();
+    }
+
+    // GET: Home/Detail
+    public IActionResult Detail(string? id)
+    {
+        return View();
     }
 
     public IActionResult HallManagement(string? name, string? sort, string? dir, int page = 1)
@@ -84,78 +89,34 @@ public class AdminController : Controller
     {
         if (ModelState.IsValid)
         {
-            try
+            // Create a new Hall entity based on the ViewModel
+            var newHall = new Hall
             {
-                // Create a new Hall entity based on the ViewModel
-                var newHall = new Hall
-                {
-                    Name = vm.HallName,
-                    NumberOfSeats = vm.NumberOfSeats
-                };
+                Name = vm.HallName,
+                NumberOfSeats = vm.NumberOfSeats
+            };
 
-                // Add the new Hall to the database
-                db.Halls.Add(newHall);
-                db.SaveChanges();
+            // Add the new Hall to the database
+            db.Halls.Add(newHall);
+            db.SaveChanges();
 
-                // Generate seats for the new hall
-                GenerateSeatsForHall(newHall);
-
-                // Provide feedback to the user
-                TempData["Info"] = "Hall and seats added successfully.";
-                return RedirectToAction("HallManagement");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message); // Log the error
-                TempData["Error"] = "An error occurred while adding the hall. Please try again.";
-            }
+            // Provide feedback to the user
+            TempData["Info"] = "Hall added successfully.";
+            return RedirectToAction("HallManagement");
         }
 
-        // If ModelState is invalid or an error occurred, reload the halls for the view
+        // If ModelState is invalid, reload the halls for the view
         var halls = db.Halls.OrderBy(h => h.HallId).ToPagedList(1, 10); // Default to page 1
         vm.Halls = halls;
-
         if (!ModelState.IsValid)
         {
             foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
             {
-                Console.WriteLine(error.ErrorMessage); // Log validation errors to the console
+                Console.WriteLine(error.ErrorMessage); // Log errors to console
             }
             TempData["Info"] = "Hall add error. Please check input values.";
         }
-
         return View("Hall/HallManagement", vm);
-    }
-
-    // Seat generation logic with 10 columns per row
-    private void GenerateSeatsForHall(Hall hall)
-    {
-        int totalSeats = hall.NumberOfSeats;
-        int rows = (int)Math.Ceiling((double)totalSeats / 10); // Calculate rows based on 10 seats per row
-        int columns = 10; // Fixed to 10 columns per row
-
-        var seats = new List<Seat>();
-
-        for (int row = 1; row <= rows; row++)
-        {
-            for (int column = 1; column <= columns; column++)
-            {
-                if (seats.Count >= totalSeats)
-                    break;
-
-                seats.Add(new Seat
-                {
-                    HallId = hall.HallId,
-                    SeatRow = row,
-                    SeatColumn = column,
-                    IsAvailable = true // Mark seats as available initially
-                });
-            }
-        }
-
-        // Save generated seats to the database
-        db.Seats.AddRange(seats);
-        db.SaveChanges();
     }
 
     public IActionResult HallUpdate(int id)
@@ -189,15 +150,10 @@ public class AdminController : Controller
         if (ModelState.IsValid)
         {
             // Update hall details
-            int oldSeatCount = hall.NumberOfSeats;
             hall.Name = vm.HallName;
             hall.NumberOfSeats = vm.NumberOfSeats;
 
-            // Save changes to the hall first
             db.SaveChanges();
-
-            // Adjust the seats based on the updated number of seats
-            AdjustSeatsForHall(hall, oldSeatCount);
 
             TempData["Info"] = "Hall updated successfully.";
             return RedirectToAction("HallManagement");
@@ -207,46 +163,6 @@ public class AdminController : Controller
         return View("Hall/HallUpdate", vm);
     }
 
-    private void AdjustSeatsForHall(Hall hall, int oldSeatCount)
-    {
-        int newSeatCount = hall.NumberOfSeats;
-        int rows = (int)Math.Ceiling(Math.Sqrt(newSeatCount));
-        int columns = rows; // Assuming square layout for simplicity
-
-        var existingSeats = db.Seats.Where(s => s.HallId == hall.HallId).ToList();
-
-        if (newSeatCount > oldSeatCount)
-        {
-            // Add new seats if necessary
-            int additionalSeats = newSeatCount - oldSeatCount;
-            var newSeats = new List<Seat>();
-
-            for (int i = 0; i < additionalSeats; i++)
-            {
-                int row = (i + oldSeatCount) / columns + 1;
-                int column = (i + oldSeatCount) % columns + 1;
-
-                newSeats.Add(new Seat
-                {
-                    HallId = hall.HallId,
-                    SeatRow = row,
-                    SeatColumn = column,
-                    IsAvailable = true
-                });
-            }
-
-            db.Seats.AddRange(newSeats);
-        }
-        else if (newSeatCount < oldSeatCount)
-        {
-            // Remove seats if necessary
-            var seatsToRemove = existingSeats.Skip(newSeatCount).ToList();
-            db.Seats.RemoveRange(seatsToRemove);
-        }
-
-        db.SaveChanges();
-    }
-
     [HttpPost]
     public IActionResult HallDelete(int? id)
     {
@@ -254,15 +170,10 @@ public class AdminController : Controller
 
         if (hall != null)
         {
-            // Delete all seats associated with this hall first
-            var seatsToDelete = db.Seats.Where(s => s.HallId == hall.HallId).ToList();
-            db.Seats.RemoveRange(seatsToDelete);
-
-            // Then delete the hall
             db.Halls.Remove(hall);
             db.SaveChanges();
 
-            TempData["Info"] = "Hall and its seats deleted successfully.";
+            TempData["Info"] = "Hall deleted successfully.";
         }
 
         return RedirectToAction("HallManagement");
@@ -340,8 +251,8 @@ public class AdminController : Controller
         var searchedShowTimes = db.ShowTimes
                                   .Include(s => s.Movie)  // Include related entities if needed
                                   .Include(s => s.Hall)
-                                  .Where(s => string.IsNullOrEmpty(name)
-                                  || s.Movie.MovieName.Contains(name)
+                                  .Where(s => string.IsNullOrEmpty(name) 
+                                  || s.Movie.MovieName.Contains(name) 
                                   || s.Hall.Name.Contains(name));
 
         // (2) Sorting --------------------------
@@ -421,6 +332,7 @@ public class AdminController : Controller
         return View("ShowTime/ShowTimeAdd", viewModel);
     }
 
+
     [HttpPost]
     public IActionResult ShowTimeAdd(ShowTimeInsertVM vm)
     {
@@ -470,12 +382,8 @@ public class AdminController : Controller
                             SeatsAvailable = vm.SeatsAvailable
                         };
 
-                        // Add the new showtime to the database
                         db.ShowTimes.Add(newShowTime);
                         db.SaveChanges();
-
-                        // Mark the appropriate number of seats as available
-                        MarkSeatsAsAvailable(selectedHall, vm.SeatsAvailable);
 
                         TempData["Info"] = "Showtime added successfully.";
                         return RedirectToAction("ShowTimeManagement");
@@ -488,7 +396,7 @@ public class AdminController : Controller
             }
         }
 
-        // If validation fails, repopulate the SelectLists for movies and halls
+        // If we got here, there was a validation failure, so we need to re-populate the SelectLists
         var movies = db.Movies.ToList();
         var halls = db.Halls.ToList();
 
@@ -496,51 +404,22 @@ public class AdminController : Controller
         {
             Value = m.MovieId.ToString(),
             Text = m.MovieName,
-            Selected = m.MovieId == vm.MovieId
+            Selected = m.MovieId == vm.MovieId // Ensure selected movie stays selected
         }).ToList();
 
         var hallSelectList = halls.Select(h => new SelectListItem
         {
             Value = h.HallId.ToString(),
             Text = h.Name,
-            Selected = h.HallId == vm.HallId
+            Selected = h.HallId == vm.HallId // Ensure selected hall stays selected
         }).ToList();
 
         vm.Movies = movieSelectList;
         vm.Halls = hallSelectList;
 
-        return View("ShowTime/ShowTimeAdd", vm);
+        return View("ShowTime/ShowTimeAdd", vm); // Return the ViewModel with the selected values
     }
 
-    private void MarkSeatsAsAvailable(Hall selectedHall, int seatsAvailable)
-    {
-        // Get the first `seatsAvailable` seats for this hall
-        var seats = db.Seats.Where(s => s.HallId == selectedHall.HallId)
-                            .OrderBy(s => s.SeatRow)
-                            .ThenBy(s => s.SeatColumn)  // Ensures seats are ordered
-                            .Take(seatsAvailable)
-                            .ToList();
-
-        // Mark those seats as available
-        foreach (var seat in seats)
-        {
-            seat.IsAvailable = true;
-        }
-
-        // Ensure the remaining seats are marked as unavailable
-        var remainingSeats = db.Seats.Where(s => s.HallId == selectedHall.HallId)
-                                     .OrderBy(s => s.SeatRow)
-                                     .ThenBy(s => s.SeatColumn)
-                                     .Skip(seatsAvailable)
-                                     .ToList();
-
-        foreach (var seat in remainingSeats)
-        {
-            seat.IsAvailable = false;
-        }
-
-        db.SaveChanges();
-    }
 
     public IActionResult ShowTimeUpdate(int id)
     {
@@ -630,9 +509,6 @@ public class AdminController : Controller
 
                 db.SaveChanges();
 
-                // Mark the appropriate number of seats as available, and others as unavailable
-                MarkSeatsAvailabilityForShowtime(showTime.HallId, vm.SeatsAvailable);
-
                 TempData["Info"] = "Showtime updated successfully.";
                 return RedirectToAction("ShowTimeManagement");
             }
@@ -662,27 +538,6 @@ public class AdminController : Controller
         return View("ShowTime/ShowTimeUpdate", vm);
     }
 
-    private void MarkSeatsAvailabilityForShowtime(int hallId, int seatsAvailable)
-    {
-        var seats = db.Seats.Where(s => s.HallId == hallId)
-                            .OrderBy(s => s.SeatRow)
-                            .ThenBy(s => s.SeatColumn)
-                            .ToList();
-
-        // Mark first 'seatsAvailable' seats as available
-        for (int i = 0; i < seatsAvailable; i++)
-        {
-            seats[i].IsAvailable = true;
-        }
-
-        // Mark remaining seats as unavailable
-        for (int i = seatsAvailable; i < seats.Count; i++)
-        {
-            seats[i].IsAvailable = false;
-        }
-
-        db.SaveChanges();
-    }
 
     [HttpPost]
     public IActionResult ShowTimeDelete(int id)
@@ -697,9 +552,6 @@ public class AdminController : Controller
                 TempData["Error"] = "Showtime not found.";
                 return RedirectToAction("ShowTimeManagement");
             }
-
-            // Mark all seats as available for the hall
-            MarkAllSeatsAsAvailable(showTime.HallId);
 
             // Remove the showtime record
             db.ShowTimes.Remove(showTime);
@@ -820,36 +672,11 @@ public class AdminController : Controller
             return RedirectToAction("ShowTimeManagement");
         }
 
-        // Update seat availability
-        foreach (var seat in seats)
-        {
-            var existingSeat = db.Seats.FirstOrDefault(s => s.SeatId == seat.SeatId);
-            if (existingSeat != null)
-            {
-                existingSeat.IsAvailable = seat.IsAvailable;
-            }
-        }
 
-        // Recalculate available seats for the showtime
-        int availableSeats = db.Seats.Count(s => s.HallId == showTime.HallId && s.IsAvailable);
 
-        // Update SeatsAvailable in ShowTime
-        showTime.SeatsAvailable = availableSeats;
+   
 
-        db.SaveChanges();
-
-        TempData["Info"] = "Seat availability updated successfully.";
-        return RedirectToAction("SeatManagement", new { hallId = showTime.HallId, showTimeId });
-    }
-
-    [HttpPost]
-    public JsonResult UpdateIndividualSeatAvailability(int seatId, bool isAvailable)
-    {
-        var seat = db.Seats.FirstOrDefault(s => s.SeatId == seatId);
-        if (seat == null)
-        {
-            return Json(new { success = false, message = "Seat not found" });
-        }
+  
 
         // Get the current state of the seat before updating
         bool previousAvailability = seat.IsAvailable;

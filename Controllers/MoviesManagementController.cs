@@ -1,5 +1,4 @@
 ﻿using Demo.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using X.PagedList.Extensions;
@@ -69,6 +68,8 @@ public class MoviesManagementController : Controller
             "Duration" => m => m.Duration,
             "Price" => m => m.Price,
             "Category" => m => m.MovieCategory.Name,
+            "Description" => m => m.Description,
+            "Trailer" => m => m.Trailer,
             "Num Of Purchase" => m => m.NumOfPurchase,
             "ReleaseDate" => m => m.ReleaseDate,
             _ => m => m.MovieName,
@@ -277,4 +278,25 @@ public class MoviesManagementController : Controller
     }
 
 
+
+    [HttpPost]
+    public IActionResult MovieCategoryInsert(string Name)
+    {
+        if (string.IsNullOrWhiteSpace(Name))
+        {
+            TempData["Error"] = "Category name is required.";
+            return RedirectToAction("MovieManagement");
+        }
+
+        var category = new MovieCategory
+        {
+            Name = Name
+        };
+
+        db.MovieCategories.Add(category);
+        db.SaveChanges();
+
+        TempData["Info"] = "Category added successfully.";
+        return RedirectToAction("MovieManagement");
+    }
 }
