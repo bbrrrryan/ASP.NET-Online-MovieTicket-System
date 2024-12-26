@@ -27,33 +27,6 @@
             background-color: red;
             color: white;
         }
-
-        /* Tooltip styling */
-        .seat-box .tooltip {
-            display: none;
-            position: absolute;
-            bottom: 110%;
-            left: 50%;
-            transform: translateX(-50%);
-            background-color: black;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 5px;
-            white-space: nowrap;
-            z-index: 1000;
-        }
-
-        /* Hover effect to show the tooltip */
-        .seat-box:hover .tooltip {
-            display: block;
-        }
-
-        /* Reserved seat style */
-        .seat-box.reserved {
-            cursor: not-allowed; /* Disable clicking */
-            pointer-events: auto; /* Keep hover functionality */
-        }
-
 </style>
 
 <div class="seat-grid">
@@ -61,7 +34,6 @@
     {
         <div class="seat-box @(seat.IsAvailable ? "available" : "unavailable")" data-seat-id="@seat.SeatId">
             Seat @seat.SeatRow-@seat.SeatColumn
-            <div class="tooltip" id="tooltip-@seat.SeatId">Loading...</div>
         </div>
     }
 </div>
@@ -74,13 +46,7 @@
             const seatId = box.getAttribute('data-seat-id');
             const tooltip = box.querySelector('.tooltip');
 
-            // Handle seat availability toggle and reservation info fetch on click and hover
             box.addEventListener('click', function () {
-                // If seat is reserved, prevent clicking
-                if (box.classList.contains('reserved')) {
-                    alert('This seat is reserved and cannot be disabled.');
-                    return; // Prevent click action
-                }
 
                 const isAvailable = box.classList.contains('available');
 
@@ -103,34 +69,6 @@
                     },
                     error: function () {
                         alert('An error occurred while updating seat availability.');
-                    }
-                });
-            });
-
-            box.addEventListener('mouseenter', function () {
-                // Fetch reservation info via AJAX when hovering over a seat
-                $.ajax({
-                    url: '@Url.Action("GetSeatReservationInfo", "Admin")', // Endpoint to get reservation info
-                    type: 'GET',
-                    data: { seatId: seatId },
-                    success: function (response) {
-                        if (response.success) {
-                            tooltip.innerHTML = `
-                                <strong>Reservation Info:</strong><br>
-                                Reserved By: ${response.personName || 'N/A'}<br>
-                                Reserved On: ${response.reservationDate || 'N/A'}<br>
-                                Showtime: ${response.showTime || 'N/A'}
-                            `;
-                            // Make the seat unclickable if it's reserved
-                            box.classList.add('reserved'); // Add reserved class
-                            // Keep hover functionality, only prevent click
-                        } else {
-                            tooltip.innerHTML = "No reservation info available.";
-                            box.classList.remove('reserved');
-                        }
-                    },
-                    error: function () {
-                        tooltip.innerHTML = "Error loading reservation info.";
                     }
                 });
             });

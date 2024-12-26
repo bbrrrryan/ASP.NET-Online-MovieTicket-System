@@ -766,23 +766,15 @@ public class AdminController : Controller
     }
 
     [HttpGet]
-    public IActionResult SeatManagement(int hallId, int showTimeId)
+    public IActionResult SeatManagement(int hallId)
     {
-        // Fetch the showtime and the corresponding hall
-        var showTime = db.ShowTimes.Include(s => s.Hall).FirstOrDefault(s => s.ShowTimeId == showTimeId);
+        // Fetch the hall based on hallId
+        var hall = db.Halls.FirstOrDefault(h => h.HallId == hallId);
 
-        if (showTime == null)
+        if (hall == null)
         {
-            TempData["Error"] = "Showtime not found.";
-            return RedirectToAction("ShowTimeManagement");
-        }
-
-        // Check if the hall is null or if the hallId does not match the showtime hallId
-        var hall = showTime.Hall;
-        if (hall == null || hall.HallId != hallId)
-        {
-            TempData["Error"] = "Hall not found or mismatch.";
-            return RedirectToAction("ShowTimeManagement");
+            TempData["Error"] = "Hall not found.";
+            return RedirectToAction("HallManagement"); // Adjust redirection as needed
         }
 
         // Fetch all seats for the given hall
@@ -792,7 +784,7 @@ public class AdminController : Controller
         if (seats == null || seats.Count == 0)
         {
             TempData["Error"] = "No seats found for this hall.";
-            return RedirectToAction("ShowTimeManagement");
+            return RedirectToAction("HallManagement"); // Adjust redirection as needed
         }
 
         // Map seats to SeatViewModel with additional null checks
@@ -809,13 +801,13 @@ public class AdminController : Controller
 
         var viewModel = new SeatSelectionVM
         {
-            ShowTime = showTime,
             SeatLayout = seatLayout
         };
 
         // Return the view with the seat layout
         return View("Seat/SeatManagement", viewModel);
     }
+
 
 
     [HttpPost]
@@ -878,26 +870,4 @@ public class AdminController : Controller
         return Json(new { success = true });
     }
 
-    [HttpGet]
-    public JsonResult GetSeatReservationInfo(int seatId)
-    {
-        // Fetch the reservation for the specified seat
-        var reservation = db.SeatReservations
-            .Include(r => r.Person)
-            .Include(r => r.ShowTime)
-            .FirstOrDefault(r => r.SeatId == seatId && r.IsReservation);
-
-        if (reservation == null)
-        {
-            return Json(new { success = false, message = "No reservation info available." });
-        }
-
-        return Json(new
-        {
-            success = true,
-            personName = reservation.Person?.Name,
-            reservationDate = reservation.ReservationDate.ToString("yyyy-MM-dd HH:mm"),
-            showTime = reservation.ShowTime?.ShowTimeSpan.ToString()
-        });
-    }
 }
