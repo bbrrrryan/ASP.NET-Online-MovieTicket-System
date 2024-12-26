@@ -2,9 +2,7 @@
 @using X.PagedList.Mvc.Core
 @model MovieInsertVM
 
-@{
-    ViewBag.Title = "Movie | Movie Update";
-}
+
 
 @{
     string[] fields = ["Id", "Name", "Duration", "Price", "Category", "Num Of Purchase", "Release Date"];
@@ -28,6 +26,7 @@
         border: none;
         cursor: pointer;
         transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+        text-decoration: none;
     }
 
         /* Hover effect for the Add Movie button */
@@ -49,6 +48,7 @@
         width: 130px;
         cursor: pointer;
         transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+        text-decoration: none;
     }
 
         /* Hover effect for the Add Movie button */
@@ -121,13 +121,13 @@
 
                     <td>
                         <!-- Edit Button using POST -->
-                        <form asp-action="MovieUpdate" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to edit this movie?');">
+                        <form asp-action="MovieUpdate" method="post" class="d-inline">
                             <input type="hidden" name="id" value="@movie.MovieId" />
                             <button type="submit" id="EditButton" class="btn btn-primary">Edit</button>
                         </form>
 
                         <!-- Delete Button using POST -->
-                        <form asp-action="MovieDelete" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this movie?');">
+                        <form asp-action="MovieDelete" method="post" class="d-inline">
                             <input type="hidden" name="id" value="@movie.MovieId" />
                             <button type="submit" id="DeleteButton" class="btn btn-primary">Delete</button>
                         </form>
