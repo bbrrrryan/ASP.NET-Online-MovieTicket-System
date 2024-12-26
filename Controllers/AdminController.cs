@@ -7,7 +7,7 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
-[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
+//[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
 public class AdminController : Controller
 {
     private readonly DB db;

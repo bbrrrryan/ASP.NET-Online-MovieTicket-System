@@ -59,12 +59,12 @@ public class MovieController : Controller
 
     public IActionResult MovieShowTime(int? id, string selectedDate)
     {
-        if (!User.Identity.IsAuthenticated)
-        {
-            TempData["Info"] = "Must Be Login First";
-            // Redirect to the login page if not logged in
-            return RedirectToAction("Login", "Account");
-        }
+        //if (!User.Identity.IsAuthenticated)
+        //{
+        //    TempData["Info"] = "Must Be Login First";
+        //    // Redirect to the login page if not logged in
+        //    return RedirectToAction("Login", "Account");
+        //}
 
         if (id == null)
         {
