@@ -1,4 +1,5 @@
 ﻿using Demo.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
+[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
 public class AdminController : Controller
 {
     private readonly DB db;

@@ -283,8 +283,7 @@ public class SnackInsertVM
     public string? SnackName { get; set; }
 
     [Required]
-    [Range(0, double.MaxValue, ErrorMessage = "Please enter a valid price.")]
-    public double? SnackPrice { get; set; }
+    public decimal? SnackPrice { get; set; }
 
     [Required]
     public bool? IsAvailable { get; set; }
@@ -301,19 +300,14 @@ public class SnackInsertVM
 
 public class SnackUpdateVM
 {
-
-
-
-
-    public int SnackId { get; set; }
+    public string SnackId { get; set; }
 
     [Required]
     [MaxLength(100)]
     public string SnackName { get; set; }
 
     [Required]
-    [Range(0, double.MaxValue, ErrorMessage = "Please enter a valid price.")]
-    public double SnackPrice { get; set; }
+    public decimal SnackPrice { get; set; }
 
     [Required]
     public bool IsAvailable { get; set; }

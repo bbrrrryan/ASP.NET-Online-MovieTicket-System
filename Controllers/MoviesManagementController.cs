@@ -1,10 +1,12 @@
 ﻿using Demo.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
+[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
 public class MoviesManagementController : Controller
 {
     private readonly DB db;
@@ -16,6 +18,8 @@ public class MoviesManagementController : Controller
         this.en = en;
         this.hp = hp;
     }
+
+    [Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
     public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
     {
         ViewBag.Name = name = name?.Trim() ?? "";

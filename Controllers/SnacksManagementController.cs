@@ -1,11 +1,13 @@
 ﻿using Demo.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using X.PagedList.Extensions;
 
-namespace Demo.Controllers
-{
-    public class SnacksManagementController : Controller
+namespace Demo.Controllers;
+
+[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
+public class SnacksManagementController : Controller
     {
         private readonly DB db;
         private readonly IWebHostEnvironment en;
@@ -81,9 +83,8 @@ namespace Demo.Controllers
                 var newSnack = new Snack
                 {
                     SnackName = vm.SnackName,
-                    SnackPrice = vm.SnackPrice ?? 0.0, // Provide a default value for null
+                    SnackPrice = vm.SnackPrice ?? 0m, // Provide a default value for null
                     IsAvailable = vm.IsAvailable ?? false, // Provide a default value for null
-                    SnackCategoryId = vm.SnackCategoryId ?? 1, // Set default value to 1 if null
                     SnackPhotoURL = hp.SavePhoto(vm.SnackPhotoURL, "snack"),
                 };
 
@@ -108,7 +109,7 @@ namespace Demo.Controllers
             return View("SnackManagement", vm);
         }
 
-        public IActionResult SnackUpdate(int id)
+        public IActionResult SnackUpdate(string id)
         {
             var snack = db.Snacks.FirstOrDefault(s => s.SnackId == id);
 
@@ -124,7 +125,6 @@ namespace Demo.Controllers
                 SnackName = snack.SnackName,
                 SnackPrice = snack.SnackPrice,
                 IsAvailable = snack.IsAvailable,
-                SnackCategoryId = snack.SnackCategoryId,
                 ExistingSnackPath = snack.SnackPhotoURL,
             };
 
@@ -158,7 +158,6 @@ namespace Demo.Controllers
                 snack.SnackName = vm.SnackName;
                 snack.SnackPrice = vm.SnackPrice;
                 snack.IsAvailable = vm.IsAvailable;
-                snack.SnackCategoryId = 1;
 
                 try
                 {
@@ -198,4 +197,3 @@ namespace Demo.Controllers
             return RedirectToAction("SnackManagement");
         }
     }
-}
