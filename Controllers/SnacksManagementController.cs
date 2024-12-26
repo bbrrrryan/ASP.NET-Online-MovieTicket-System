@@ -20,51 +20,77 @@ public class SnacksManagementController : Controller
             this.hp = hp;
         }
 
-        public IActionResult SnackManagement(string? name, string? sort, string? dir, int page = 1)
+    public IActionResult SnackManagement(string? name, string? sort, string? dir, int page = 1)
+    {
+        ViewBag.Name = name = name?.Trim() ?? "";
+
+        var searched = db.Snacks.Where(s => s.SnackName.Contains(name));
+
+        // Get snack names for search
+        ViewBag.SnackName = searched.Select(s => s.SnackName).ToList();
+
+        // Sort logic
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
+
+        Func<Snack, object> fn = sort switch
         {
-            ViewBag.Name = name = name?.Trim() ?? "";
+            "Name" => s => s.SnackName,
+            "Price" => s => s.SnackPrice,
+            _ => s => s.SnackName,
+        };
 
-            var searched = db.Snacks.Where(s => s.SnackName.Contains(name));
+        var sorted = dir == "des"
+            ? searched.OrderByDescending(fn)
+            : searched.OrderBy(fn);
 
-            // Get snack names for search
-            ViewBag.SnackName = searched.Select(s => s.SnackName).ToList();
-
-            // Sort logic
-            ViewBag.Sort = sort;
-            ViewBag.Dir = dir;
-
-            Func<Snack, object> fn = sort switch
-            {
-                "Name" => s => s.SnackName,
-                "Price" => s => s.SnackPrice,
-                _ => s => s.SnackName,
-            };
-
-            var sorted = dir == "des"
-                ? searched.OrderByDescending(fn)
-                : searched.OrderBy(fn);
-
-            if (page < 1)
-            {
-                return RedirectToAction(null, new { name, sort, dir, page = 1 });
-            }
-
-            var s = sorted.ToPagedList(page, 10);
-
-            var viewModel = new SnackInsertVM
-            {
-                Snacks = s,
-            };
-
-            if (Request.IsAjax())
-            {
-                return PartialView("_SnacksTablePartial", viewModel);
-            }
-
-            return View("SnackManagement", viewModel);
+        if (page < 1)
+        {
+            return RedirectToAction(null, new { name, sort, dir, page = 1 });
         }
 
-        [HttpPost]
+        var s = sorted.ToPagedList(page, 10);
+
+        // Calculate statistics
+        var totalPurchases = db.SnackItems.Sum(si => si.Quantity);
+        var totalRevenue = db.SnackItems.Sum(si => si.totalprice);
+        var newSnack = db.Snacks.OrderByDescending(sn => sn.SnackId).FirstOrDefault();
+
+        // 获取所有Snack及其购买量
+        var chartData = db.Snacks
+            .GroupJoin(db.SnackItems, s => s.SnackId, si => si.SnackId, (s, siGroup) => new
+            {
+                SnackName = s.SnackName,
+                TotalPurchase = siGroup.Sum(si => si.Quantity) // 即使没有关联的购买记录，默认会是0
+            })
+            .OrderByDescending(d => d.TotalPurchase) // 可选：按购买量排序
+            .ToList();
+
+        // 将数据传递到View
+        ViewBag.SnackNames = chartData.Select(d => d.SnackName).ToList();
+        ViewBag.PurchasesData = chartData.Select(d => d.TotalPurchase).ToList();
+
+
+
+
+        var viewModel = new SnackInsertVM
+        {
+            Snacks = s,
+            TotalPurchases = totalPurchases,
+            TotalRevenue = totalRevenue,
+            NewSnackName = newSnack?.SnackName ?? "No Snacks Available"
+        };
+
+        if (Request.IsAjax())
+        {
+            return PartialView("_SnacksTablePartial", viewModel);
+        }
+
+        return View("SnackManagement", viewModel);
+    }
+
+
+    [HttpPost]
         public IActionResult SnackManagement(SnackInsertVM vm)
         {
             // Validate Snack Photo

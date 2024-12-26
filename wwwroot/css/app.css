@@ -460,6 +460,7 @@ table img {
     cursor: pointer;
     transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
     width: 130px;
+    text-decoration: none;
 }
 
     /* Hover effect for the Add Movie button */
@@ -559,6 +560,27 @@ table img {
         background: #1e40af; /* Darker grey on hover */
         transform: scale(1.05); /* Slight zoom effect */
     }
+
+/* General styles for the Edit Category button */
+#editCategoryButton {
+    margin: 20px 0;
+    background: #0056b3; /* Dark blue */
+    border-radius: 5px;
+    padding: 10px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+    width: 130px;
+    text-decoration:none;
+}
+
+    /* Hover effect for the Edit Category button */
+    #editCategoryButton:hover {
+        background: #1e40af; /* Darker blue on hover */
+        transform: scale(1.05); /* Slight zoom effect */
+    }
+
 
 /* Full-screen overlay background */
 #movieOverlay {

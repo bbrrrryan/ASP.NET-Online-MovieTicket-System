@@ -292,6 +292,9 @@ public class SnackInsertVM
     public IFormFile? SnackPhotoURL { get; set; }
 
     public IPagedList<Snack>? Snacks { get; set; }
+    public int TotalPurchases { get; set; }
+    public decimal TotalRevenue { get; set; }
+    public string NewSnackName { get; set; }
 
     public int? Page { get; set; }
 

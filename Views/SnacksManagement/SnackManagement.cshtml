@@ -20,18 +20,19 @@
 	<!-- Total Purchases -->
 	<div class="stat-card">
 		<h3>Total Purchases</h3>
+		<p>@Model.TotalPurchases</p>
 	</div>
 
-
-	<!-- Total Revenue -->
 	<div class="stat-card">
 		<h3>Total Revenue</h3>
+		<p>@Model.TotalRevenue</p> <!-- Format as currency -->
 	</div>
 
-	<!-- Latest Movie -->
 	<div class="stat-card">
 		<h3>New Snack</h3>
+		<p>@Model.NewSnackName</p>
 	</div>
+
 
 </div>
 
@@ -40,18 +41,17 @@
 
 	<!-- Wave Chart Container -->
 	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
+		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Snack Sales Report</h3>
 		<canvas id="waveChart" width="400" height="250"></canvas>
 	</div>
 
 	<!-- Pie Chart Container -->
 	<div class="stat-card" style="flex: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Analytics</h3> <!-- Add Analysis Title -->
+		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Snack Sales Distribution</h3>
 		<canvas id="pieChart" width="200" height="100"></canvas>
 	</div>
 
 </div>
-
 
 <!-- Add Snack Button -->
 <button id="addSnackButton" class="btn btn-primary" style="margin-top: 20px;">Add Snack</button>
@@ -146,18 +146,16 @@
 			}, 500); // 延迟500ms执行
 		});
 
-
 		document.addEventListener('DOMContentLoaded', function () {
-			const movieNames = @Html.Raw(Json.Serialize(ViewBag.MovieNames));
+			const snackNames = @Html.Raw(Json.Serialize(ViewBag.SnackNames));
 			const purchasesData = @Html.Raw(Json.Serialize(ViewBag.PurchasesData));
-			const totalPurchases = @Html.Raw(Json.Serialize(ViewBag.TotalPurchases));
 
-			// Wave Chart
+			// Wave Chart 数据
 			const waveCtx = document.getElementById('waveChart').getContext('2d');
 			const waveChart = new Chart(waveCtx, {
 				type: 'line',
 				data: {
-					labels: movieNames,  // X-axis uses movie names
+					labels: snackNames, // X轴使用 Snack 名称
 					datasets: [{
 						label: 'Number of Purchases',
 						data: purchasesData,
@@ -175,16 +173,16 @@
 							beginAtZero: true
 						},
 						x: {
-							display: false // Hide the x-axis labels (movie names)
+							display: true // 显示 X 轴标签（Snack 名称）
 						}
 					},
 					plugins: {
 						tooltip: {
 							callbacks: {
 								label: function (tooltipItem) {
-									const movieLabel = tooltipItem.label;
+									const snackLabel = tooltipItem.label;
 									const numOfPurchases = tooltipItem.raw;
-									return `${movieLabel}: ${numOfPurchases} Purchases`;
+									return `${snackLabel}: ${numOfPurchases} Purchases`;
 								}
 							}
 						}
@@ -193,11 +191,14 @@
 			});
 
 			// Pie Chart 数据
-			const pieLabels = movieNames;
+			const pieLabels = snackNames;
 			const pieData = purchasesData;
 
 			// Pie Chart 颜色
-			const pieColors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'];
+			const pieColors = [
+				'#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40',
+				'#3cba9f', '#e8c3b9', '#c45850', '#6f42c1', '#dc3545', '#5a9', '#f2c'
+			]; // 添加更多颜色支持 Snack 数据
 
 			// 获取 Canvas 上下文并创建 Pie Chart
 			const pieCtx = document.getElementById('pieChart').getContext('2d');
@@ -219,7 +220,7 @@
 								label: function (tooltipItem) {
 									const label = tooltipItem.label;
 									const value = tooltipItem.raw;
-									return `${label}: ${value}`;
+									return `${label}: ${value} Purchases`;
 								}
 							}
 						}
@@ -228,23 +229,8 @@
 			});
 		});
 
-		document.addEventListener('DOMContentLoaded', function() {
-			// 获取今天的日期
-			const today = new Date().toISOString().split('T')[0];
 
-			// 获取30天后的日期
-			const thirtyDaysLater = new Date();
-			thirtyDaysLater.setDate(thirtyDaysLater.getDate() + 30);
-			const maxDate = thirtyDaysLater.toISOString().split('T')[0];
 
-			// 设置min和max属性
-			const releaseDateInput = document.getElementById('releaseDate');
-			releaseDateInput.min = today;
-			releaseDateInput.max = maxDate;
-
-			// 默认选择今天的日期
-			releaseDateInput.value = today;
-		});
 
 		// JavaScript to toggle form visibility
 		document.getElementById('addSnackButton').addEventListener('click', function () {
