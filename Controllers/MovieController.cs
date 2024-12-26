@@ -61,17 +61,13 @@ public class MovieController : Controller
     {
         if (!User.Identity.IsAuthenticated)
         {
-            TempData["Info"] = "Must Be Login First";
-            // Redirect to the login page if not logged in
+            TempData["Info"] = "Must Be Logged In First";
             return RedirectToAction("Login", "Account");
         }
 
         if (id == null)
-        {
             return RedirectToAction("Movies");
-        }
 
-        // Fetch the movie and showtimes
         var movie = db.Movies
             .Include(m => m.ShowTimes)
             .ThenInclude(s => s.Hall)
@@ -79,35 +75,23 @@ public class MovieController : Controller
             .FirstOrDefault(m => m.MovieId == id);
 
         if (movie == null)
-        {
             return RedirectToAction("Movies");
-        }
 
-        // Define the current date and time
         var today = DateTime.Today;
         var currentTime = DateTime.Now.TimeOfDay;
+        var selectedDateParsed = string.IsNullOrEmpty(selectedDate) ? today : DateTime.Parse(selectedDate);
 
-        // Parse the selected date or default to today
-        var parsedSelectedDate = string.IsNullOrEmpty(selectedDate)
-            ? today
-            : DateTime.Parse(selectedDate);
-
-        // Filter showtimes
         movie.ShowTimes = movie.ShowTimes
-            .Where(s =>
-                (s.ShowDate.Date > parsedSelectedDate) || // Future dates
-                (s.ShowDate.Date == parsedSelectedDate && s.ShowTimeSpan > (parsedSelectedDate == today ? currentTime : TimeSpan.Zero))) // Current date, filter past times
+            .Where(s => s.ShowDate.Date > today ||
+                        (s.ShowDate.Date == today && s.ShowTimeSpan > currentTime))
             .OrderBy(s => s.ShowDate)
             .ThenBy(s => s.ShowTimeSpan)
             .ToList();
 
-        // Pass the selected date to the view
-        ViewBag.SelectedDate = parsedSelectedDate;
+        ViewBag.SelectedDate = selectedDateParsed;
 
         if (Request.IsAjax())
-        {
             return PartialView("_ShowTimeList", movie);
-        }
 
         return View(movie);
     }
@@ -130,7 +114,7 @@ public class MovieController : Controller
 
         // Get reserved seats for the selected showtime
         var reservedSeats = await db.SeatReservations
-            .Where(r => r.ShowTimeId == id)
+            .Where(r => r.ShowTimeId == id && r.IsReservation)
             .Select(r => r.SeatId)
             .ToListAsync();
 
@@ -141,7 +125,7 @@ public class MovieController : Controller
                 SeatId = seat.SeatId,
                 SeatRow = seat.SeatRow,
                 SeatColumn = seat.SeatColumn,
-                IsAvailable = !reservedSeats.Contains(seat.SeatId)
+                IsAvailable = seat.IsAvailable && !reservedSeats.Contains(seat.SeatId)
             })
             .OrderBy(s => s.SeatRow)
             .ThenBy(s => s.SeatColumn)
@@ -156,43 +140,69 @@ public class MovieController : Controller
 
 
     [HttpPost]
-    public ActionResult Reserve(string seatIds, int showTimeId )
+    public ActionResult Reserve(string seatIds, int showTimeId)
     {
         if (string.IsNullOrEmpty(seatIds))
         {
+            TempData["Info"] = "No seats selected for reservation.";
             return RedirectToAction("Movies");
         }
+
         var seatIdsList = JsonConvert.DeserializeObject<List<int>>(seatIds);
+        if (seatIdsList == null || !seatIdsList.Any())
+        {
+            TempData["Info"] = "Invalid seat selection.";
+            return RedirectToAction("Movies");
+        }
 
         int personId = GetCurrentPersonId();
-        try
-        {
-            foreach (var seatId in seatIdsList)
-            {
-                var seatReservation = new SeatReservation
-                {
-                    SeatId = seatId,
-                    ShowTimeId = showTimeId,
-                    PersonId = personId,
-                    ReservationDate = DateTime.Now
-                };
 
-                // Save the reservation
-                db.SeatReservations.Add(seatReservation);
+        // Track the next numeric value for ReservationId locally
+        var lastReservation = db.SeatReservations
+            .OrderByDescending(r => r.ReservationId)
+            .FirstOrDefault();
+
+        int lastIdNumeric = lastReservation != null
+            ? int.Parse(lastReservation.ReservationId.Substring(1))
+            : 0;
+
+        var newReservations = new List<SeatReservation>();
+
+        foreach (var seatId in seatIdsList)
+        {
+            // Check if the seat is already reserved for the showtime
+            if (db.SeatReservations.Any(r => r.SeatId == seatId && r.ShowTimeId == showTimeId))
+            {
+                TempData["Info"] = "One or more selected seats are already reserved.";
+                return RedirectToAction("Movies");
             }
 
-            db.SaveChanges();
-            TempData["Info"] = "Successfully Make a Reservation";
-            return RedirectToAction("Movies"); // Redirect to confirmation page after successful reservation
-        }
-        catch (InvalidOperationException) 
-        {
-            TempData["Info"] = "Please log in to continue.";
-            return RedirectToAction("Login", "Account");
+            // Generate a unique ReservationId
+            lastIdNumeric++;
+            var reservationId = $"R{lastIdNumeric:D3}";
+
+            // Create a new SeatReservation
+            var seatReservation = new SeatReservation
+            {
+                ReservationId = reservationId,
+                SeatId = seatId,
+                ShowTimeId = showTimeId,
+                PersonId = personId,
+                IsReservation = true,
+                ReservationDate = DateTime.Now
+            };
+
+            newReservations.Add(seatReservation);
         }
 
-        
+        // Save all reservations at once
+        db.SeatReservations.AddRange(newReservations);
+        db.SaveChanges();
+
+        TempData["Info"] = "Successfully made a reservation.";
+        return RedirectToAction("Movies");
     }
+
 
 
     private int GetCurrentPersonId()
@@ -206,8 +216,5 @@ public class MovieController : Controller
         // If session does not contain PersonId, handle the case (e.g., redirect to login)
         throw new InvalidOperationException("PersonId is not available. Please log in.");
     }
-
-
-
 
 }
