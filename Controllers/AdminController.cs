@@ -813,7 +813,7 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult UpdateSeatAvailability(int showTimeId, List<SeatViewModel> seats)
     {
-        var showTime = db.ShowTimes.FirstOrDefault(s => s.ShowTimeId == showTimeId);
+        var showTime = db.ShowTimes.FirstOrDefault(s => s.ShowTimeId == showTimeId);//randombs
         if (showTime == null)
         {
             TempData["Error"] = "Showtime not found.";
