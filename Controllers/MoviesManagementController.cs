@@ -1,12 +1,10 @@
 ﻿using Demo.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
-[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
 public class MoviesManagementController : Controller
 {
     private readonly DB db;
@@ -18,8 +16,6 @@ public class MoviesManagementController : Controller
         this.en = en;
         this.hp = hp;
     }
-
-    [Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
     public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
     {
         ViewBag.Name = name = name?.Trim() ?? "";
@@ -69,6 +65,8 @@ public class MoviesManagementController : Controller
             "Duration" => m => m.Duration,
             "Price" => m => m.Price,
             "Category" => m => m.MovieCategory.Name,
+            "Description" => m => m.Description,
+            "Trailer" => m => m.Trailer,
             "Num Of Purchase" => m => m.NumOfPurchase,
             "ReleaseDate" => m => m.ReleaseDate,
             _ => m => m.MovieName,
@@ -277,4 +275,25 @@ public class MoviesManagementController : Controller
     }
 
 
+
+    [HttpPost]
+    public IActionResult MovieCategoryInsert(string Name)
+    {
+        if (string.IsNullOrWhiteSpace(Name))
+        {
+            TempData["Error"] = "Category name is required.";
+            return RedirectToAction("MovieManagement");
+        }
+
+        var category = new MovieCategory
+        {
+            Name = Name
+        };
+
+        db.MovieCategories.Add(category);
+        db.SaveChanges();
+
+        TempData["Info"] = "Category added successfully.";
+        return RedirectToAction("MovieManagement");
+    }
 }

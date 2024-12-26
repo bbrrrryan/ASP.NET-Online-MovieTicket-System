@@ -31,8 +31,8 @@
         @if (!string.IsNullOrEmpty(QRCodeImageUrl))
         {
             <div class="w-50">
-                <img id="qrCodeImage"  src="@Model.QRCodeImageUrl" class="img-fluid w-100 h-100 mb-3" />
-                <a href="@Model.QRCodeImageUrl" class="btn btn-primary w-100" download="QRCode.png">Download</a>
+                <img id="qrCodeImage" style=" margin-left:150px;" src="@Model.QRCodeImageUrl" class="img-fluid w-100 h-100 mb-3" />
+              @*   <a style="margin-top:250px; margin-right:-12px;" href="@Model.QRCodeImageUrl" class="btn btn-primary w-100" download="QRCode.png">Download</a> *@
             </div>
         }
 
@@ -88,11 +88,13 @@
 <style>
     body {
         font-family: Arial, sans-serif;
-        align-items: center;
+        
         background-color: #4caf50;
     }
 
     .card {
+        margin-left:auto;
+        margin-right:auto;
         background-color: #fff;
         margin-left: auto;
         margin-right: auto;
