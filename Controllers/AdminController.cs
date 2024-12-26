@@ -426,11 +426,6 @@ public class AdminController : Controller
     {
         if (ModelState.IsValid)
         {
-            // Validate ShowDate
-            if (vm.ShowDate < DateTime.Today || vm.ShowDate > DateTime.Today.AddDays(7))
-            {
-                ModelState.AddModelError("ShowDate", "Show date must be within 7 days from today.");
-            }
 
             // Validate ShowTimeSpan (1 AM to 10 AM should not be allowed)
             if (vm.ShowTimeSpan.Hours >= 1 && vm.ShowTimeSpan.Hours < 10)
@@ -943,6 +938,5 @@ public class AdminController : Controller
         // Return the updated available seats to the client
         return Json(new { success = true, availableSeats });
     }
-
 
 }
