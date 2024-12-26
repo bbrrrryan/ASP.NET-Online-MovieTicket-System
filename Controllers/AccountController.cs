@@ -65,14 +65,18 @@ public class AccountController : Controller
 
             HttpContext.Session.SetInt32("PersonId", u.PersonId);
 
-            // (5) Handle return URL
-            if (String.IsNullOrEmpty(returnURL))
+            // (5) Redirect based on role
+            if (u.Role == "Admin")
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Admin"); // Redirect to Admin page
+            }
+            else if (!string.IsNullOrEmpty(returnURL)) // Handle return URL
+            {
+                return Redirect(returnURL); // Redirect to the given return URL.
             }
             else
             {
-                return Redirect(returnURL); // Redirect to the given return URL.
+                return RedirectToAction("Index", "Home"); // Default redirect for other users
             }
         }
 

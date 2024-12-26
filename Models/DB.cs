@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Net.Sockets;
 
 namespace Demo.Models;
+
 #nullable disable warnings
 
 public class DB : DbContext

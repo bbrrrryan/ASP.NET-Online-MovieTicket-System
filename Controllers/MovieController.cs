@@ -67,8 +67,11 @@ public class MovieController : Controller
         //}
 
         if (id == null)
+        {
             return RedirectToAction("Movies");
+        }
 
+        // Fetch the movie and showtimes
         var movie = db.Movies
             .Include(m => m.ShowTimes)
             .ThenInclude(s => s.Hall)
@@ -76,26 +79,61 @@ public class MovieController : Controller
             .FirstOrDefault(m => m.MovieId == id);
 
         if (movie == null)
+        {
             return RedirectToAction("Movies");
+        }
 
+        // Define the current date and time
         var today = DateTime.Today;
         var currentTime = DateTime.Now.TimeOfDay;
-        var selectedDateParsed = string.IsNullOrEmpty(selectedDate) ? today : DateTime.Parse(selectedDate);
 
-        movie.ShowTimes = movie.ShowTimes
-            .Where(s => s.ShowDate.Date > today ||
-                        (s.ShowDate.Date == today && s.ShowTimeSpan > currentTime))
+        // Parse the selected date or default to today
+        var parsedSelectedDate = string.IsNullOrEmpty(selectedDate)
+            ? today
+            : DateTime.Parse(selectedDate);
+
+        // Filter showtimes for today
+        var filteredShowTimes = movie.ShowTimes
+            .Where(s =>
+                (s.ShowDate.Date == parsedSelectedDate && s.ShowTimeSpan > (parsedSelectedDate == today ? currentTime : TimeSpan.Zero)))
             .OrderBy(s => s.ShowDate)
             .ThenBy(s => s.ShowTimeSpan)
             .ToList();
 
-        ViewBag.SelectedDate = selectedDateParsed;
+        // If no showtimes for today, find the next available date
+        if (!filteredShowTimes.Any())
+        {
+            var nextAvailableShowDate = movie.ShowTimes
+                .Where(s => s.ShowDate.Date > parsedSelectedDate)
+                .OrderBy(s => s.ShowDate)
+                .FirstOrDefault()?.ShowDate.Date;
+
+            if (nextAvailableShowDate != null)
+            {
+                filteredShowTimes = movie.ShowTimes
+                    .Where(s => s.ShowDate.Date == nextAvailableShowDate)
+                    .OrderBy(s => s.ShowDate)
+                    .ThenBy(s => s.ShowTimeSpan)
+                    .ToList();
+
+                parsedSelectedDate = nextAvailableShowDate.Value;
+            }
+        }
+
+        // Update showtimes in the movie object
+        movie.ShowTimes = filteredShowTimes;
+
+        // Pass the selected date to the view
+        ViewBag.SelectedDate = parsedSelectedDate;
 
         if (Request.IsAjax())
+        {
             return PartialView("_ShowTimeList", movie);
+        }
 
         return View(movie);
     }
+
 
 
 

@@ -19,8 +19,6 @@
         .cart-table th {
             font-weight: bold;
             font-size: 1.1em;
-            background:yellow;
-            color:black;
         }
 
         .cart-table td img {
@@ -89,7 +87,7 @@
                 var list = new SelectList(Enumerable.Range(1, 10), i.Quantity);
                 <tr>
                     <td>
-                        <img src="~/combo/@i.Snack.SnackPhotoURL" alt="@i.Snack.SnackName">
+                        <img src="/products/@i.Snack.SnackPhotoURL" alt="@i.Snack.SnackName">
                         @i.Snack.SnackId - @i.Snack.SnackName
                     </td>
                     <td>RM @i.Snack.SnackPrice.ToString("F2")</td>

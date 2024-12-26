@@ -12,22 +12,17 @@
         background:black;
         color:white;
     }
-
-    h1{
-        color: #ffc107; /* Gold color reflecting GSC branding */
-    }
 </style>
 
 
 <!-- Menu Section -->
 <section class="menu">
-    <h1>Food and beverage Selection</h1>
     <h2 class="menu-title">Menu (Showing @Model.Count() items)</h2>
     <div class="menu-items">
         @foreach (var snack in Model)
         {
             <div class="menu-item">
-                <img src="~/combo/@snack.SnackPhotoURL" alt="@snack.SnackName" class="item-image">
+                <img src="@snack.SnackPhotoURL" alt="@snack.SnackName" class="item-image">
                 <div class="item-details">
                     <h3 class="item-title">@snack.SnackName</h3>
                     <p class="item-description">1 x @snack.SnackName</p>

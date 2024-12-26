@@ -1,0 +1,115 @@
+﻿@model Demo.Models.MovieCategory
+
+
+@{
+    ViewBag.Title = "Admin | Category";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    /* General styles for both Save Changes and Cancel buttons */
+#SaveButton, #CancelButton {
+    margin: 20px 10px; /* Space between the buttons */
+    background: #0056b3; /* Blue color for both buttons */
+    border-radius: 5px;
+    padding: 10px 20px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+}
+
+#SaveButton:hover, #CancelButton:hover {
+    background: #1e40af; /* Darker blue on hover */
+    transform: scale(1.05); /* Slight zoom effect */
+}
+
+/* Optional: Adjust Cancel button for secondary styling (if needed) */
+#CancelButton {
+    background: #6c757d; /* Gray color for Cancel */
+}
+
+#CancelButton:hover {
+    background: #5a636a; /* Darker gray on hover */
+}
+
+    /* 表单字段和按钮样式 */
+    .nice-form-group {
+        margin-bottom: 20px;
+        margin-right:20px;
+    }
+
+        .nice-form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .nice-form-group input,
+        .nice-form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+            .nice-form-group input:focus,
+            .nice-form-group select:focus {
+                border-color: #4CAF50;
+                outline: none;
+            }
+
+        .nice-form-group img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+
+            /* 表单区域样式 */
+    .form-container {
+        margin-left:400px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        height: 100%;
+        width:100%
+    }
+
+    .form-section {
+        background-color: white; /* 白色背景 */
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        width: 85%; /* 宽度增加 */
+        max-width: 1000px; /* 控制最大宽度 */
+        position: relative; /* 为了定位Cancel按钮 */
+    }
+
+</style>
+
+
+
+
+<div class="form-container">
+    <div class="form-section">
+        <h2>Edit Category</h2>
+
+<br>
+<form asp-action="Edit" method="post">
+    <div class="nice-form-group">
+        <label for="Name">Category Name</label>
+        <input type="text" id="Name" name="Name" class="form-control" value="@Model.Name" required />
+    </div>
+
+    <!-- Save Changes Button -->
+    <button type="submit" id="SaveButton" class="btn btn-success">Save Changes</button>
+
+    <!-- Cancel Button -->
+    <a href="@Url.Action("Index", "CategoryManagement")" id="CancelButton" class="btn btn-secondary">Cancel</a>
+</form>
+</div>
+</div>
