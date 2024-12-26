@@ -52,11 +52,14 @@
                         <button type="submit" class="btn btn-danger">Delete</button>
                     </form>
                     <!-- Seat Management Button -->
-                    <form method="get" action="@Url.Action("ViewReservations", "Admin", new { hallId = showtime.HallId, showTimeId = showtime.ShowTimeId })" style="display: inline;">
+                    <form method="get" action="@Url.Action("ViewReservations", "Admin")" style="display: inline;">
+                        <input type="hidden" name="hallId" value="@showtime.HallId" />
+                        <input type="hidden" name="showTimeId" value="@showtime.ShowTimeId" />
                         <button type="submit" class="btn btn-info">
                             View Reservations
                         </button>
                     </form>
+
                 </td>
             </tr>
         }

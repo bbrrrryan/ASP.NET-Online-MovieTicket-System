@@ -388,4 +388,8 @@ public class ClaimOrderRequest
     }
 }
 
-
+public class ReservationDetailsVM
+{
+    public ShowTime ShowTime { get; set; }
+    public List<SeatReservation> Reservations { get; set; }
+}

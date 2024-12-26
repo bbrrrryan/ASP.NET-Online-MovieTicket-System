@@ -870,4 +870,34 @@ public class AdminController : Controller
         return Json(new { success = true });
     }
 
+    [HttpGet]
+    public IActionResult ViewReservations(int hallId, int showTimeId)
+    {
+        // Fetch the ShowTime along with the related Hall
+        var showTime = db.ShowTimes.Include(st => st.Hall)
+                                   .FirstOrDefault(st => st.ShowTimeId == showTimeId);
+
+        if (showTime == null)
+        {
+            TempData["Error"] = "Showtime not found.";
+            return RedirectToAction("ShowTimeManagement");
+        }
+
+        // Fetch the reservations for the specific showtime
+        var reservations = db.SeatReservations
+                             .Include(r => r.Seat)
+                             .Include(r => r.Person)
+                             .Where(r => r.ShowTimeId == showTimeId)
+                             .ToList();
+
+        // Create ViewModel to pass data to the view
+        var viewModel = new ReservationDetailsVM
+        {
+            ShowTime = showTime,
+            Reservations = reservations
+        };
+
+        return View("ShowTime/ViewReservations", viewModel);
+    }
+
 }

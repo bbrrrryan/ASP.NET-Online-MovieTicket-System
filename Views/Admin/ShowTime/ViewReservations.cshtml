@@ -1,0 +1,32 @@
+﻿@model ReservationDetailsVM
+@{
+    ViewBag.Title = "Showtime Details";
+    Layout = "_AdminLayout";
+}
+<h3>Reservations for Showtime: @Model.ShowTime.ShowDate.ToString("yyyy-MM-dd"), @Model.ShowTime.ShowTimeSpan</h3>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Seat Row</th>
+            <th>Seat Column</th>
+            <th>Reserved By</th>
+            <th>Reservation Date</th>
+            <th>Availability</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var reservation in Model.Reservations)
+        {
+            <tr>
+                <td>@reservation.Seat.SeatRow</td>
+                <td>@reservation.Seat.SeatColumn</td>
+                <td>@reservation.Person?.Name</td>
+                <td>@reservation.ReservationDate</td>
+                <td>@(reservation.IsReservation ? "Reserved" : "Available")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="@Url.Action("ShowTimeManagement", "Admin")" class="btn btn-primary">Back to Showtime Management</a>
