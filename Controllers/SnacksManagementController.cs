@@ -142,6 +142,7 @@ public class SnacksManagementController : Controller
                     SnackId = NextId(),
                     SnackName = vm.SnackName,
                     SnackPrice = vm.SnackPrice ?? 0m,
+                    SnackDescription = vm.SnackDescription,
                     IsAvailable = vm.IsAvailable,
                     SnackPhotoURL = hp.SavePhoto(vm.SnackPhotoURL, "snack"),
                 };
@@ -187,6 +188,7 @@ public class SnacksManagementController : Controller
             SnackId = snack.SnackId,
             SnackName = snack.SnackName,
             SnackPrice = snack.SnackPrice,
+            SnackDescription = snack.SnackDescription,
             IsAvailable = snack.IsAvailable,
             ExistingSnackPath = snack.SnackPhotoURL,
         };
@@ -218,6 +220,7 @@ public class SnacksManagementController : Controller
             {
                 snack.SnackName = vm.SnackName;
                 snack.SnackPrice = vm.SnackPrice;
+                snack.SnackDescription = vm.SnackDescription;
                 snack.IsAvailable = vm.IsAvailable;
 
                 db.SaveChanges();

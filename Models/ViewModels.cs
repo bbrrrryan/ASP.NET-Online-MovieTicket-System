@@ -294,6 +294,8 @@ public class SnackInsertVM
     [Required]
     public bool IsAvailable { get; set; }
 
+    public string? SnackDescription { get; set; }
+
     public IFormFile? SnackPhotoURL { get; set; }
 
     public IPagedList<Snack>? Snacks { get; set; }
@@ -319,6 +321,8 @@ public class SnackUpdateVM
 
     [Required]
     public bool IsAvailable { get; set; }
+
+    public string? SnackDescription { get; set; }
 
     public string? ExistingSnackPath { get; set; } // Current image path
 
