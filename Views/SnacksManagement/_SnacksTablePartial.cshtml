@@ -1,0 +1,163 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model SnackInsertVM
+
+
+@{
+    string[] fields = ["Id", "Name", "Price"];
+}
+
+@Html.Hidden("sort", "", new { form = "f" })
+@Html.Hidden("dir", "", new { form = "f" })
+
+
+<style>
+
+
+    /* General styles for the button and form */
+    #EditButton {
+        margin: 20px 0;
+        background: #0056b3; /* Dark grey */
+        border-radius: 5px;
+        padding: 10px 20px;
+        color: white;
+        width: 130px;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+        text-decoration: none;
+    }
+
+        /* Hover effect for the Add Movie button */
+        #EditButton:hover {
+            background: #1e40af; /* Darker grey on hover */
+            transform: scale(1.05); /* Slight zoom effect */
+        }
+
+
+
+
+    /* General styles for the Add Movie button */
+    #DeleteButton {
+        background: #0056b3; /* Dark grey */
+        border-radius: 5px;
+        padding: 10px 20px;
+        color: white;
+        border: none;
+        width: 130px;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+    }
+
+        /* Hover effect for the Add Movie button */
+        #DeleteButton:hover {
+            background: #1e40af; /* Darker grey on hover */
+            transform: scale(1.05); /* Slight zoom effect */
+        }
+
+    /* Remove underline for all links in the table */
+    table a {
+        text-decoration: none; /* Removes underline */
+        color: inherit; /* Keeps default color or inherit parent color */
+        transition: color 0.3s; /* Smooth transition for hover effect */
+    }
+
+        /* Optional: Add hover effect for links */
+        table a:hover {
+            color: #007bff; /* Change to blue or any desired hover color */
+        }
+
+    /* Remove underline for table data (if applicable) */
+    td {
+        text-decoration: none;
+    }
+
+</style>
+
+<table>
+
+    <thead>
+        <tr>
+            @foreach (var f in fields)
+            {
+                string d = "asc";
+                string c = "";
+
+                if (f == ViewBag.Sort)
+                {
+                    d = ViewBag.Dir == "des" ? "asc" : "des";
+                    c = ViewBag.Dir; // 'asc' or 'des'
+                }
+
+                <th>
+                    <a data-ajax="true"
+                       data-ajax-update="#snackTableBody"
+                       data-ajax-loading="#loader"
+                       href="?name=@ViewBag.Name&sort=@f&dir=@d" class="sort-link @c" data-field="@f">@f</a>
+
+                </th>
+            }
+
+            <th>Action</th>
+        </tr>
+    </thead>
+
+
+    <tbody style="text-decoration:none;">
+        @if (Model.Snacks != null && Model.Snacks.Any())
+        {
+            @foreach (var snack in Model.Snacks)
+            {
+                <tr>
+                    <td>@snack.SnackId</td>
+                    <td>@snack.SnackName</td>
+                    <td>@snack.SnackPrice.ToString("C")</td>
+                    <td>@snack.IsAvailable</td>
+
+                    <td>
+                        <!-- Edit Button using POST -->
+                        <form asp-action="SnackUpdate" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to edit this movie?');">
+                            <input type="hidden" name="id" value="@snack.SnackId" />
+                            <button type="submit" id="EditButton" class="btn btn-primary">Edit</button>
+                        </form>
+
+                        <!-- Delete Button using POST -->
+                        <form asp-action="SnackDelete" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this movie?');">
+                            <input type="hidden" name="id" value="@snack.SnackId" />
+                            <button type="submit" id="DeleteButton" class="btn btn-primary">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="10">No snacks available.</td>
+            </tr>
+        }
+
+    </tbody>
+
+</table>
+
+@{
+    var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+    options.LinkToFirstPageFormat = "First";
+    options.LinkToLastPageFormat = "Last";
+    options.LinkToPreviousPageFormat = "Previous";
+    options.LinkToNextPageFormat = "Next";
+
+    var ajaxOptions = new AjaxOptions
+            {
+                HttpMethod = "get",
+                UpdateTargetId = "snackTableBody",
+                LoadingElementId = "#loader",
+            };
+}
+
+@Html.PagedListPager(
+                                    Model.Snacks,
+                                    p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
+                                    PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+                                    )

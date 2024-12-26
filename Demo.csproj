@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <Folder Include="Migrations\" />
+    <Folder Include="wwwroot\snack\" />
     <Folder Include="wwwroot\User_photos\" />
   </ItemGroup>
 

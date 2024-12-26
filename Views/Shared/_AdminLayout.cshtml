@@ -19,14 +19,12 @@
     <main>
         <div class="sidebar">
             <ul>
-                <li><a href="/Admin" class="active"><i class="fas fa-home"></i> Index</a></li>
-                <li><a href="/Admin/MovieManagement"><i class="fas fa-info-circle"></i> Movies Management</a></li>
-                <li><a href="/Admin/HallManagement"><i class="fas fa-file-alt"></i> Hall Management</a></li>
-                <li><a href="/Admin/ShowTimeManagement"><i class="fas fa-file-alt"></i> Showtime Management</a></li>
-                <li><a href="/Admin/HallAvailability"><i class="fas fa-concierge-bell"></i> Hall Availability</a></li>
-                <li><a href="/Admin/SeatManagement"><i class="fa-solid fa-list"></i>Seat Management</a></li>
-                <li><a href="/Admin/SnackManagement"><i class="	fa fa-gift"></i> Snacks Management</a></li>
-                <li><a href="/Admin/Demo5"><i class="fas fa-file-alt"></i> Demo 5</a></li>
+                <li><a href="/Admin" class="active-icon"><i class="fas fa-home"></i><span>Index</span></a></li>
+                <li><a href="/MoviesManagement/MovieManagement" class=""><i class="fas fa-info-circle"></i><span>Movies Management</span></a></li>
+                <li><a href="/Admin/Demo2" class=""><i class="fas fa-concierge-bell"></i><span>Demo 2</span></a></li>
+                <li><a href="/Admin/Demo3" class=""><i class="fa-solid fa-list"></i><span>Demo 3</span></a></li>
+                <li><a href="/SnacksManagement/SnackManagement" class=""><i class="fa fa-gift"></i><span>Snacks Management</span></a></li>
+                <li><a href="@Url.Action("Logout", "Account")" class=""><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
             </ul>
         </div>
         <div class="content">
@@ -39,14 +37,16 @@
         
     </main>
 
+
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-ajax-unobtrusive/3.0.0/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/jquery.unobtrusive-ajax/3.2.6/jquery.unobtrusive-ajax.min.js"></script>
+
     <script src="/js/jquery.min.js"></script>
     <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
     <script src="/js/jquery.validate.min.js"></script>
     <script src="/js/jquery.validate.unobtrusive.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-ajax-unobtrusive/3.0.0/jquery.unobtrusive-ajax.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/jquery.unobtrusive-ajax/3.2.6/jquery.unobtrusive-ajax.min.js"></script>
     <script src="/js/app.js" asp-append-version="true"></script>
     @RenderSection("foot", false)
 </body>
