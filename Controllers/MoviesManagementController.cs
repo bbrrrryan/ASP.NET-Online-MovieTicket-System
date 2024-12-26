@@ -100,7 +100,7 @@ public class MoviesManagementController : Controller
 
         if (TempData["Info"] == null) // 仅在没有成功消息时显示欢迎信息
         {
-            TempData["Info"] = "Movies list loaded successfully.";
+            TempData["Info"] = "Welcome To Movies Management.";
         }
 
         return View("MovieManagement", viewModel);
