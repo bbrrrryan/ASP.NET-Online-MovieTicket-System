@@ -6,7 +6,7 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
-[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
+[Authorize(Roles = "Admin")] 
 public class MoviesManagementController : Controller
 {
     private readonly DB db;
@@ -19,7 +19,7 @@ public class MoviesManagementController : Controller
         this.hp = hp;
     }
 
-    [Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
+    [Authorize(Roles = "Admin")]
     public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
     {
         ViewBag.Name = name = name?.Trim() ?? "";

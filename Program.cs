@@ -25,9 +25,9 @@ builder.Services.AddAuthentication(options =>
     options.DefaultScheme = "Cookies";
 }).AddCookie("Cookies", options =>
 {
-    options.LoginPath = "/Account/Login"; // Set the login path
-    options.LogoutPath = "/Account/Logout"; // Set the logout path
-    options.AccessDeniedPath = "/Account/AccessDenied"; // Set the access denied path
+    options.LoginPath = "/Account/Login"; // 登录路径
+    options.LogoutPath = "/Account/Logout"; // 登出路径
+    options.AccessDeniedPath = "/Account/AccessDenied"; // 权限被拒绝时跳转的路径
 });
 
 // Add HTTP Context Accessor

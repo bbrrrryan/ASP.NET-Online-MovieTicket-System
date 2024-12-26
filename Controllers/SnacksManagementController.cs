@@ -70,6 +70,20 @@ public class SnacksManagementController : Controller
         ViewBag.SnackNames = chartData.Select(d => d.SnackName).ToList();
         ViewBag.PurchasesData = chartData.Select(d => d.TotalPurchase).ToList();
 
+        var topSellingSnacks = db.Snacks
+    .GroupJoin(db.SnackItems, s => s.SnackId, si => si.SnackId, (s, siGroup) => new
+    {
+        SnackId = s.SnackId,
+        SnackName = s.SnackName,
+        SnackPrice = s.SnackPrice,
+        SnackPhotoURL = s.SnackPhotoURL,
+        TotalPurchase = siGroup.Sum(si => si.Quantity)
+    })
+    .OrderByDescending(d => d.TotalPurchase) // Sort by total purchase quantity
+    .Take(5) // Get the top 5 selling snacks
+    .ToList();
+
+        ViewBag.TopSellingSnacks = topSellingSnacks.Cast<dynamic>().ToList();
 
 
 
