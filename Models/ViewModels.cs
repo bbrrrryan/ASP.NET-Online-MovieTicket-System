@@ -354,19 +354,20 @@ public class EmailVM
 
     public bool IsBodyHtml { get; set; }
 }
-    public class ShowTimeDetailsVM
-    {
-        public string HallName { get; set; }
-        public ShowTime ShowTimeDetails { get; set; }
-    }
+
+public class ShowTimeDetailsVM
+{
+    public string HallName { get; set; }
+    public ShowTime ShowTimeDetails { get; set; }
+}
 
 
-    public class SnackCategoryInsertVM
-    {
-        [Required(ErrorMessage = "Category Name is required")]
-        [StringLength(100, MinimumLength = 2, ErrorMessage = "Category Name must be between 2 and 100 characters")]
-        public string? Name { get; set; }  // Make Name nullable
-    }
+public class SnackCategoryInsertVM
+{
+    [Required(ErrorMessage = "Category Name is required")]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "Category Name must be between 2 and 100 characters")]
+    public string? Name { get; set; }  // Make Name nullable
+}
 
 // Model for the request
 public class ClaimOrderRequest
@@ -381,8 +382,8 @@ public class ClaimOrderRequest
     public class SeatViewModel
     {
         public int SeatId { get; set; }
-        public int SeatRow { get; set; }
-        public int SeatColumn { get; set; }
+        public string SeatRow { get; set; }
+        public string SeatColumn { get; set; }
         public bool IsAvailable { get; set; }
     }
 }
