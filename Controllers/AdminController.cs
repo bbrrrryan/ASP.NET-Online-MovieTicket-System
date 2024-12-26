@@ -8,7 +8,7 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
-//[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
+[Authorize(Roles = "Admin")]
 public class AdminController : Controller
 {
     private readonly DB db;
@@ -75,6 +75,7 @@ public class AdminController : Controller
         {
             return PartialView("Hall/_HallsTablePartial", model); // Only return the updated partial
         }
+        TempData["Info"] = "Hall Management.";
 
         return View("Hall/HallManagement", model); // Full page load for non-AJAX requests
     }

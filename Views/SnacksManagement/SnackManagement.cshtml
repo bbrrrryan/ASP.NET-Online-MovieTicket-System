@@ -71,8 +71,16 @@
 
 		<!-- Is Available -->
 		<label asp-for="IsAvailable">Is Available</label>
-		<input asp-for="IsAvailable">
+		<div class="radio-group" style="display:flex;">
+			<div style="display:flex; ">
+				<input type="radio" asp-for="IsAvailable" value="true" id="availableTrue" />
+				<label for="availableTrue" style="padding-bottom: 10px; margin-left:5px;" padding-right:10px;>True</label>
+				<input type="radio" asp-for="IsAvailable" value="false" id="availableFalse" style="margin-left:5px" />
+				<label for="availableFalse" style="padding-bottom: 10px; margin-left:5px;">False</label>
+			</div>
+		</div>
 		<span asp-validation-for="IsAvailable"></span>
+
 
 		<!-- Snack Photo -->
 		<label asp-for="SnackPhotoURL"></label>
@@ -97,7 +105,7 @@
 			  data-ajax-loading="#loader"
 			  id="f">
 			<div class="search-container">
-				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
+				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search snacks..." })
 				<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
 			</div>
 		</form>
@@ -108,11 +116,12 @@
 		</div>
 	</div>
 
-	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; align-items: center; width:600px; margin-top: 0;height:1130px
-;">
-		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Top 5 Selling Movies</h3>
-			<ul style="list-style: none; padding: 0; width: 100%;">
-				@foreach (var snack in Model.Snacks)
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; align-items: center; width:600px; margin-top: 0;height:1130px;">
+		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Top 5 Selling Snacks</h3>
+		<ul style="list-style: none; padding: 0; width: 100%;">
+			@if (ViewBag.TopSellingSnacks != null && ViewBag.TopSellingSnacks.Count > 0)
+			{
+				@foreach (var snack in ViewBag.TopSellingSnacks as List<dynamic>)
 				{
 					<li style="display: flex; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 10px;">
 						<!-- Snack Banner -->
@@ -122,12 +131,18 @@
 						<div style="flex: 1;">
 							<h4 style="margin: 0;">@snack.SnackName</h4>
 							<p style="margin: 5px 0; font-weight: bold;">Price: RM @string.Format("{0:F2}", snack.SnackPrice)</p>
+							<p style="margin: 5px 0;">Total Purchases: @snack.TotalPurchase</p>
 						</div>
 					</li>
 				}
-			</ul>
-
+			}
+			else
+			{
+				<p>No top selling snacks available.</p>
+			}
+		</ul>
 	</div>
+
 
 </div>
 

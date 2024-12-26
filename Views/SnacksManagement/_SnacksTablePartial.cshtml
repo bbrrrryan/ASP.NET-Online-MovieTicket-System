@@ -116,13 +116,13 @@
 
                     <td>
                         <!-- Edit Button using POST -->
-                        <form asp-action="SnackUpdate" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to edit this movie?');">
+                        <form asp-action="SnackUpdate" method="post" class="d-inline">
                             <input type="hidden" name="id" value="@snack.SnackId" />
                             <button type="submit" id="EditButton" class="btn btn-primary">Edit</button>
                         </form>
 
                         <!-- Delete Button using POST -->
-                        <form asp-action="SnackDelete" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this movie?');">
+                        <form asp-action="SnackDelete" method="post" class="d-inline">
                             <input type="hidden" name="id" value="@snack.SnackId" />
                             <button type="submit" id="DeleteButton" class="btn btn-primary">Delete</button>
                         </form>
