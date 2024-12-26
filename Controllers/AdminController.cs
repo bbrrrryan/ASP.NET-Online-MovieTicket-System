@@ -1,4 +1,5 @@
-﻿using Demo.Models;
+﻿using System.Text.RegularExpressions;
+using Demo.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -287,8 +288,10 @@ public class AdminController : Controller
             // Find if the hall is currently showing a movie
             var currentShowtime = showtimes.FirstOrDefault(st =>
             {
-                var movieDuration = TimeSpan.Parse(st.Movie.Duration);
-                var showEndTime = st.ShowTimeSpan + movieDuration;
+                var movieDuration = ParseMovieDuration(st.Movie.Duration); // Convert string to TimeSpan
+                if (movieDuration == null) return false;
+
+                var showEndTime = st.ShowTimeSpan + movieDuration.Value;
                 return st.HallId == hall.HallId &&
                        currentDateTime.TimeOfDay >= st.ShowTimeSpan &&
                        currentDateTime.TimeOfDay <= showEndTime;
@@ -306,6 +309,26 @@ public class AdminController : Controller
         // Pass hall availability data to the view
         return View("Hall/HallAvailability", hallAvailability); // Full page load for non-AJAX requests
     }
+
+    // Helper method to parse movie duration string to TimeSpan
+    private TimeSpan? ParseMovieDuration(string duration)
+    {
+        if (string.IsNullOrWhiteSpace(duration)) return null;
+
+        // Use regex to extract hours and minutes
+        var regex = new Regex(@"(\d+)\s*Hour[s]?\s*(\d+)?\s*Min[s]?");
+        var match = regex.Match(duration);
+
+        if (match.Success)
+        {
+            int hours = int.Parse(match.Groups[1].Value);
+            int minutes = match.Groups[2].Success ? int.Parse(match.Groups[2].Value) : 0;
+            return new TimeSpan(hours, minutes, 0);
+        }
+
+        return null; // Return null if parsing fails
+    }
+
 
 
 
@@ -855,4 +878,26 @@ public class AdminController : Controller
         return Json(new { success = true });
     }
 
+    [HttpGet]
+    public JsonResult GetSeatReservationInfo(int seatId)
+    {
+        // Fetch the reservation for the specified seat
+        var reservation = db.SeatReservations
+            .Include(r => r.Person)
+            .Include(r => r.ShowTime)
+            .FirstOrDefault(r => r.SeatId == seatId && r.IsReservation);
+
+        if (reservation == null)
+        {
+            return Json(new { success = false, message = "No reservation info available." });
+        }
+
+        return Json(new
+        {
+            success = true,
+            personName = reservation.Person?.Name,
+            reservationDate = reservation.ReservationDate.ToString("yyyy-MM-dd HH:mm"),
+            showTime = reservation.ShowTime?.ShowTimeSpan.ToString()
+        });
+    }
 }
