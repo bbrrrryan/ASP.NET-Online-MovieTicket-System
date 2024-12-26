@@ -12,18 +12,14 @@
     @RenderSection("head", false)
 </head>
 <body>
-
-
-
-
+    
     <main>
         <div class="sidebar">
             <ul>
-                <li><a href="/Admin" class="active-icon"><i class="fas fa-home"></i><span>Index</span></a></li>
-                <li><a href="/MoviesManagement/MovieManagement" class=""><i class="fas fa-info-circle"></i><span>Movies Management</span></a></li>
-                <li><a href="/Admin/Demo2" class=""><i class="fas fa-concierge-bell"></i><span>Demo 2</span></a></li>
-                <li><a href="/Admin/Demo3" class=""><i class="fa-solid fa-list"></i><span>Demo 3</span></a></li>
-                <li><a href="/SnacksManagement/SnackManagement" class=""><i class="fa fa-gift"></i><span>Snacks Management</span></a></li>
+				<li><a href="/Admin/HallManagement" class="active-icon"><i class="fa fa-home" aria-hidden="true"></i><span>Halls Management</span></a></li>
+                <li><a href="/Admin/ShowtimeManagement" class=""><i class="fas fa-calendar"></i><span>Showtimes Management</span></a></li>
+                <li><a href="/MoviesManagement/MovieManagement" class=""><i class="fa fa-video-camera"></i><span>Movies Management</span></a></li>
+                <li><a href="/SnacksManagement/SnackManagement" class=""><i class="fas fa-concierge-bell"></i><span>Snacks Management</span></a></li>
                 <li><a href="@Url.Action("Logout", "Account")" class=""><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
             </ul>
         </div>
@@ -31,6 +27,7 @@
             <div class="navbar">
                 <button class="menu-toggle"><i class="fas fa-bars"></i></button>
             </div>
+			<div class="info"><b>@Html.Raw(TempData["Info"])</b></div>
             @RenderBody()
         </div>
         

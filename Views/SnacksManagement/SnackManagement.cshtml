@@ -71,8 +71,16 @@
 
 		<!-- Is Available -->
 		<label asp-for="IsAvailable">Is Available</label>
-		<input asp-for="IsAvailable">
+		<div class="radio-group" style="display:flex;">
+			<div style="display:flex; ">
+				<input type="radio" asp-for="IsAvailable" value="true" id="availableTrue" />
+				<label for="availableTrue" style="padding-bottom: 10px; margin-left:5px;" padding-right:10px;>True</label>
+				<input type="radio" asp-for="IsAvailable" value="false" id="availableFalse" style="margin-left:5px" />
+				<label for="availableFalse" style="padding-bottom: 10px; margin-left:5px;">False</label>
+			</div>
+		</div>
 		<span asp-validation-for="IsAvailable"></span>
+
 
 		<!-- Snack Photo -->
 		<label asp-for="SnackPhotoURL"></label>

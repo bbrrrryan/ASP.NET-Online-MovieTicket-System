@@ -19,6 +19,48 @@ body{
     display: none;
 }
 
+/* Flash Message ----------------------------------------------------------- */
+
+.info {
+    position: fixed;
+    background-color: #1e40af;
+    color: #ffffff;
+    border: 1px solid #333;
+    border-radius: 5px;
+    padding: 10px 20px;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 999;
+    top: -100px;
+    opacity: 0;
+}
+
+    .info:not(:empty) {
+        animation: fade 5s;
+    }
+
+@keyframes fade {
+    0% {
+        top: -100px;
+        opacity: 0;
+    }
+
+    10% {
+        top: 100px;
+        opacity: 1;
+    }
+
+    90% {
+        top: 100px;
+        opacity: 1;
+    }
+
+    100% {
+        top: -100px;
+        opacity: 0;
+    }
+}
+
 /* Sidebar styles */
 .sidebar {
     width: 60px; /* 缩小状态下的宽度，显示图标 */
@@ -875,6 +917,16 @@ table img {
 
 th {
     text-decoration: none;
+}
+
+
+.radio-group div {
+    display: inline-block;
+    margin-right: 10px; /* 可根据需要调整间距 */
+}
+
+input[type="radio"] {
+    margin-right: 5px; /* 使 radio button 与标签文字之间有一定间距 */
 }
 
 

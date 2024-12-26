@@ -90,26 +90,15 @@ $(document).ready(function () {
 
 
 //Hidden form
-// JavaScript to toggle the Add Category form
-document.getElementById("addCategoryButton").addEventListener("click", function () {
-    document.getElementById("addCategoryForm").style.display = "block";
-    this.style.display = "none";
+// JavaScript to toggle form visibility
+document.getElementById('addMovieButton').addEventListener('click', function () {
+    const form = document.getElementById('addMovieForm');
+    form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
 });
 
-document.getElementById("cancelCategoryFormButton").addEventListener("click", function () {
-    document.getElementById("addCategoryForm").style.display = "none";
-    document.getElementById("addCategoryButton").style.display = "inline-block";
-});
-
-// JavaScript to toggle the Add Movie form
-document.getElementById("addMovieButton").addEventListener("click", function () {
-    document.getElementById("addMovieForm").style.display = "block";
-    this.style.display = "none";
-});
-
-document.getElementById("cancelMovieFormButton").addEventListener("click", function () {
-    document.getElementById("addMovieForm").style.display = "none";
-    document.getElementById("addMovieButton").style.display = "inline-block";
+// JavaScript to hide the form when cancel is clicked
+document.getElementById('cancelMovieFormButton').addEventListener('click', function () {
+    document.getElementById('addMovieForm').style.display = 'none';
 });
 
 // JavaScript to toggle form visibility
@@ -122,7 +111,6 @@ document.getElementById('addSnackButton').addEventListener('click', function () 
 document.getElementById('cancelSnackFormButton').addEventListener('click', function () {
     document.getElementById('addSnackForm').style.display = 'none';
 });
-
 
 
 // Preview image logic
