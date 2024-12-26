@@ -851,24 +851,34 @@ public class AdminController : Controller
             return Json(new { success = false, message = "Seat not found" });
         }
 
-        // Update seat availability
-        seat.IsAvailable = isAvailable;
+        // Get the current state of the seat before updating
+        bool previousAvailability = seat.IsAvailable;
 
-        // Find the corresponding ShowTime
+        // Update the seat availability in the database
+        seat.IsAvailable = isAvailable;
+        
+        // Find the corresponding ShowTime for the seat
         var showTime = db.ShowTimes.FirstOrDefault(st => st.HallId == seat.HallId);
         if (showTime != null)
         {
-            // Recalculate available seats for the showtime
-            int availableSeats = db.Seats.Count(s => s.HallId == showTime.HallId && s.IsAvailable);
+            // Adjust SeatsAvailable based on whether the seat is now available or unavailable
+            if (previousAvailability && !isAvailable)
+            {
+                // Seat was available, now it's unavailable
+                showTime.SeatsAvailable--;
+            }
+            else if (!previousAvailability && isAvailable)
+            {
+                // Seat was unavailable, now it's available
+                showTime.SeatsAvailable++;
+            }
 
-            // Update SeatsAvailable in ShowTime
-            showTime.SeatsAvailable = availableSeats;
-
-            db.SaveChanges();
+            db.SaveChanges(); // Save the seat and ShowTime changes
         }
 
         return Json(new { success = true });
     }
+
 
     [HttpGet]
     public IActionResult ViewReservations(int hallId, int showTimeId)
@@ -899,5 +909,40 @@ public class AdminController : Controller
 
         return View("ShowTime/ViewReservations", viewModel);
     }
+
+    public JsonResult GetSeatsAvailable(int showTimeId)
+    {
+        // Get the showtime with its hall and seat reservations
+        var showTime = db.ShowTimes.Include(st => st.Hall)
+                                   .Include(st => st.SeatReservations)  // Include SeatReservations
+                                   .FirstOrDefault(st => st.ShowTimeId == showTimeId);
+
+        if (showTime == null)
+        {
+            return Json(new { success = false, message = "Showtime not found" });
+        }
+
+        // Calculate the total number of seats for the hall
+        int totalSeats = db.Seats.Count(s => s.HallId == showTime.HallId);
+
+        // Calculate the number of unavailable seats (those marked as unavailable)
+        int unavailableSeats = db.Seats.Count(s => s.HallId == showTime.HallId && !s.IsAvailable);
+
+        // Calculate the number of reserved seats
+        int reservedSeats = db.SeatReservations.Count(sr => sr.ShowTimeId == showTimeId && sr.IsReservation);
+
+        // Calculate the available seats, ensuring no double counting
+        int availableSeats = totalSeats - unavailableSeats - reservedSeats;
+
+        // Update the SeatsAvailable field in the ShowTime table
+        showTime.SeatsAvailable = availableSeats;
+
+        // Save changes to the database
+        db.SaveChanges();
+
+        // Return the updated available seats to the client
+        return Json(new { success = true, availableSeats });
+    }
+
 
 }

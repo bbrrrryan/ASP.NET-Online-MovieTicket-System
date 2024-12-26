@@ -218,6 +218,8 @@ public class ShowTime
     public Movie Movie { get; set; }
 
     public Hall Hall { get; set; }
+
+    public virtual ICollection<SeatReservation> SeatReservations { get; set; }
 }
 
 public class SnackOrder

@@ -240,6 +240,7 @@ public class HallAvailabilityVM
 public class ShowTimeManagementVM
 {
     public IPagedList<ShowTime> ShowTimes { get; set; } // Update to IPagedList
+    public int ShowTimeId { get; set; }
 }
 
 public class ShowTimeInsertVM
