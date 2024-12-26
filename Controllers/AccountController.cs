@@ -1,7 +1,11 @@
-﻿using System.Numerics;
+﻿using System.Buffers.Text;
+using System.Numerics;
 using Demo.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using QRCodeGeneratorHelper.Helper.QRCodeGeneratorHelper;
+using QRCoder;
 
 namespace Demo.Controllers;
 
@@ -10,13 +14,15 @@ public class AccountController : Controller
     private readonly DB db;
     private readonly IWebHostEnvironment en;
     private readonly Helper hp;
+    private readonly IQRCodeGeneratorHelper qRCodeGeneratorHelper;
 
-    public AccountController(DB db, IWebHostEnvironment en, Helper hp)
+    public AccountController(DB db, IWebHostEnvironment en, Helper hp, IQRCodeGeneratorHelper qRCodeGeneratorHelper)
     {
 
         this.db = db;
         this.en = en;
         this.hp = hp;
+        this.qRCodeGeneratorHelper = qRCodeGeneratorHelper;
     }
 
 
@@ -163,17 +169,14 @@ public class AccountController : Controller
 
         if (ModelState.IsValid)
         {
-            // Get the last MemberId or start from 1 if no members exist
-            int lastMemberId = db.Members.Any() ? db.Members.Max(m => m.MemberId) : 0;
-            int newMemberId = lastMemberId + 1;
-
+            int memberID = new Random().Next(1000000000, 2000000000);
             // Hash the password
             string hashedPassword = hp.HashPassword(vm.Password);
 
             // Create a new user record
             var member = new Member
             {
-                MemberId = newMemberId,
+                MemberId = memberID,
                 Name = vm.Name,
                 Email = vm.Email,
                 Password = hashedPassword,
@@ -235,27 +238,57 @@ public class AccountController : Controller
         var user = db.Persons.FirstOrDefault(p => p.Email == User.Identity!.Name);
         if (user == null) return RedirectToAction("Index", "Home");
 
+        // Generate QR Code for MemberId (if user is a member)
+        string? qrCodeBase64 = null;
+        if (user is Member member)
+        {
+            // QR content includes "MemberId:<MemberId>"
+            var qrContent = $"MemberId:{member.MemberId}";
+            var qrBytes = GenerateQrCodeBytes(qrContent);
+            qrCodeBase64 = Convert.ToBase64String(qrBytes);
+        }
+
         // Prepare the ViewModel
         var vm = new UpdateProfileVM
         {
             Email = user.Email,
             Name = user.Name,
-            PhotoURL = user is Member member ? member.MemberPhotoURL : null,
+            PhotoURL = user is Member memberData ? memberData.MemberPhotoURL : null,
+            QrCodeBase64 = qrCodeBase64
         };
 
         // Pass the ViewModel to the view
         return View(vm);
     }
 
+    private byte[] GenerateQrCodeBytes(string qrContent)
+    {
+        var qrGenerator = new QRCodeGenerator();
+        var qrCodeData = qrGenerator.CreateQrCode(qrContent, QRCodeGenerator.ECCLevel.Q);
+        var qrCode = new PngByteQRCode(qrCodeData);
+        return qrCode.GetGraphic(20); // Returns byte array
+    }
+
 
     // GET: Account/UpdateProfile
     [Authorize(Roles = "Member")]
-        public IActionResult UpdateProfile()
+    public IActionResult UpdateProfile()
     {
         // Get member record based on email (PK)
         var m = db.Members.FirstOrDefault(member => member.Email == User.Identity!.Name);
         if (m == null) return RedirectToAction("Index", "Home");
 
+        // Generate QR Code for MemberId
+        string? qrCodeBase64 = null;
+        if (!int.IsNegative(m.MemberId))
+        {
+            // QR content includes "MemberId:<MemberId>"
+            var qrContent = $"MemberId:{m.MemberId}";
+            var qrBytes = GenerateQrCodeBytes(qrContent);
+            qrCodeBase64 = Convert.ToBase64String(qrBytes);
+        }
+
+        // Prepare ViewModel with QR Code
         var vm = new UpdateProfileVM
         {
             Email = m.Email,
@@ -265,6 +298,7 @@ public class AccountController : Controller
             Race = m.Race,
             DateOfBirth = m.DateOfBirth,
             PhotoURL = m.MemberPhotoURL,
+            QrCodeBase64 = qrCodeBase64 // Include QR Code in ViewModel
         };
 
         return View(vm);
@@ -671,41 +705,177 @@ public class AccountController : Controller
     }
 
 
-    // GET: Account/UpdatePassword
+    // GET: Account/ChangePassword
     [Authorize]
-    public IActionResult UpdatePassword()
+    public IActionResult ChangePassword()
     {
-        return View();
+        // Retrieve user record based on their email from the Identity
+        var user = db.Persons.FirstOrDefault(p => p.Email == User.Identity!.Name);
+        if (user == null) return RedirectToAction("Index", "Home");
+
+        // Generate QR Code for MemberId (if user is a member)
+        string? qrCodeBase64 = null;
+        if (user is Member member)
+        {
+            // QR content includes "MemberId:<MemberId>"
+            var qrContent = $"MemberId:{member.MemberId}";
+            var qrBytes = GenerateQrCodeBytes(qrContent);
+            qrCodeBase64 = Convert.ToBase64String(qrBytes);
+        }
+
+        // Prepare the ViewModel
+        var vm = new UpdatePasswordVM
+        {
+            Email = user.Email,
+            Name = user.Name,
+            PhotoURL = user is Member memberData ? memberData.MemberPhotoURL : null,
+            QrCodeBase64 = qrCodeBase64
+        };
+
+        // Pass the ViewModel to the view
+        return View(vm);
     }
 
-    // POST: Account/UpdatePassword
+    // POST: Account/ChangePassword
     [Authorize]
     [HttpPost]
-    public IActionResult UpdatePassword(UpdatePasswordVM vm)
+    public IActionResult ChangePassword(UpdatePasswordVM vm)
     {
-        // Get user (admin or member) record based on email (PK)
-        // TODO
-        var u = db.Persons.Find(User.Identity!.Name);
-        if (u == null) return RedirectToAction("Index", "Home");
+        var user = db.Persons.FirstOrDefault(p => p.Email == User.Identity!.Name);
+        if (user == null) return RedirectToAction("Index", "Home");
 
-        // If current password not matched
-        // TODO
-        if (!hp.VerifyPassword(u.Password, vm.Current))
+        // Check if any field is empty and add an error if necessary
+        if (string.IsNullOrEmpty(vm.Current))
         {
-            ModelState.AddModelError("Current", "Current Password not matched.");
+            TempData["Info"] = "Current password is required.";
+            ModelState.AddModelError("Current", "Current password is required.");
+        }
+
+        if (string.IsNullOrEmpty(vm.New))
+        {
+            TempData["Info"] = "New password is required.";
+            ModelState.AddModelError("New", "New password is required.");
+        }
+
+        if (string.IsNullOrEmpty(vm.Confirm))
+        {
+            TempData["Info"] = "Please confirm your new password.";
+            ModelState.AddModelError("Confirm", "Please confirm your new password.");
+        }
+
+        // If current password does not match
+        if (!string.IsNullOrEmpty(vm.Current) && !hp.VerifyPassword(user.Password, vm.Current))
+        {
+            TempData["Info"] = "Current Password does not match.";
+            ModelState.AddModelError("Current", "Current Password does not match.");
+        }
+
+        // If new password and confirm password don't match
+        if (vm.New != vm.Confirm)
+        {
+            TempData["Info"] = "Confirm Password does not match New Password.";
+            ModelState.AddModelError("Confirm", "Confirm Password does not match New Password.");
         }
 
         if (ModelState.IsValid)
         {
-            // Update user password (hash)
-            // TODO
-            u.Password = hp.HashPassword(vm.New);
+            user.Password = hp.HashPassword(vm.New);
+
+            if (user is Member member)
+            {
+                member.MemberPhotoURL = vm.PhotoURL;
+            }
+
+            user.Email = vm.Email;
+            user.Name = vm.Name;
+
             db.SaveChanges();
 
-            TempData["Info"] = "Password updated.";
-            return RedirectToAction();
+            TempData["Info"] = "Password updated successfully.";
+            return RedirectToAction("ChangePassword");
         }
 
-        return View();
+        // If validation fails, return to the view with current state
+        return View(vm);
     }
+
+    [Authorize]
+    public IActionResult DeleteAccount() {
+        // Retrieve user record based on their email from the Identity
+        var user = db.Persons.FirstOrDefault(p => p.Email == User.Identity!.Name);
+        if (user == null) return RedirectToAction("Index", "Home");
+
+        // Generate QR Code for MemberId (if user is a member)
+        string? qrCodeBase64 = null;
+        if (user is Member member)
+        {
+            // QR content includes "MemberId:<MemberId>"
+            var qrContent = $"MemberId:{member.MemberId}";
+            var qrBytes = GenerateQrCodeBytes(qrContent);
+            qrCodeBase64 = Convert.ToBase64String(qrBytes);
+        }
+
+        // Prepare the ViewModel
+        var vm = new DeleteAccountVM
+        {
+            Email = user.Email,
+            Name = user.Name,
+            PhotoURL = user is Member memberData ? memberData.MemberPhotoURL : null,
+            QrCodeBase64 = qrCodeBase64
+        };
+
+        // Pass the ViewModel to the view
+        return View(vm);
+    }
+
+    [Authorize]
+    [HttpPost]
+    public IActionResult DeleteAccount(string[] reason)
+    {
+        // Get the current user based on their email (logged-in user)
+        var user = db.Persons.FirstOrDefault(p => p.Email == User.Identity!.Name);
+        if (user == null)
+        {
+            TempData["Info"] = "Account not found.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Record the reason for deletion (if needed for logging)
+        string reasonText = "No reason provided.";
+        if (reason != null && reason.Length > 0)
+        {
+            reasonText = string.Join(", ", reason); // Combine the reasons selected
+        }
+        // Delete the user (soft delete or permanent deletion)
+        db.Persons.Remove(user); // Or use soft delete logic if applicable
+        db.SaveChanges();
+
+        // Send an email with the reason for account deletion
+        SendDeletionEmail(user.Email, reasonText);
+
+        // Log the user out after deletion
+        TempData["Info"] = "Your account has been successfully deleted.";
+        return RedirectToAction("Index", "Home");
+    }
+
+    private void SendDeletionEmail(string userEmail, string reasonText)
+    {
+        // Construct the email message
+        string subject = "Account Deletion Confirmation";
+        string body = $@"
+        We're sad to hear that you're leaving us. Here are the reasons for your account deletion:
+
+        {reasonText}
+
+        We're always striving to improve our service and would love to hear more about your experience with us. Please reach out if you have any further comments or suggestions.
+
+        Thank you for your time, and we wish you the best.
+
+        Best regards,
+        The GSB Team";
+
+        var emailService = new EmailService(); // Use your actual email service
+        emailService.SendEmail(userEmail, subject, body);
+    }
+
 }

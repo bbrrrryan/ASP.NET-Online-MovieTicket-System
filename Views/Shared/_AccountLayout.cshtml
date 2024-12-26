@@ -15,7 +15,7 @@
             height: 100vh;
             background: #1f1f1f;
             color: #ffffff;
-            gap: 20px;
+            gap: 20px;  
             padding: 20px;
         }
 
@@ -113,7 +113,7 @@
         .content {
             flex: 1;
             padding: 20px;
-            background: #2e2e2e;
+            background: black;
             border-radius: 15px;
             overflow-y: auto;
         }
@@ -169,41 +169,42 @@
                 </div>
                 <p>Valid until 18 Mar 2025</p>
                 <div class="qr-code">
-                    <img src="@Url.Content("~/images/qr_code.png")" alt="QR Code" />
+                    @if (!string.IsNullOrEmpty(Model.QrCodeBase64))
+                    {
+                        <img src="data:image/png;base64,@Model.QrCodeBase64" alt="QR Code" />
+                    }
+                    else
+                    {
+                        <p>QR Code not available</p>
+                    }
                 </div>
             </div>
-            <div class="reward-card"><nav class="menu">
-                <ul>
-                    <li><a href="#" data-target="my-tickets">My Tickets</a></li>
-                    <li><a href="#" data-target="my-rewards">My Rewards</a></li>
-                    <li><a href="#" data-target="reward-center">Rewards Centre</a></li>
-                    <li><a href="#" data-target="favorites">Favorites</a></li>
-                    <li><a href="#" data-target="change-password">Change Password</a></li>
-                </ul>
-            </nav></div>
+            <div class="reward-card">
+                <nav class="menu">
+                    <ul>
+                        <li><a href="#" data-target="my-tickets">My Tickets</a></li>
+                        <li><a href="#" data-target="favorites">Favorites</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="reward-card">
+                <nav class="menu">
+                    <ul>
+                        <li style="font-size:20px">Settings</li>
+                        <li><a href="@Url.Action("ChangePassword", "Account")">Change Password</a></li>
+                        <li><a href="@Url.Action("DeleteAccount", "Account")">Delete Account</a></li>
+                    </ul>
+                </nav>
+            </div>
+
             
         </div>
+
 
         <!-- Main Content Area -->
         <div class="content">
             @RenderBody()
         </div>
     </div>
-
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const links = document.querySelectorAll(".menu a");
-            const sections = document.querySelectorAll(".content-section");
-
-            links.forEach(link => {
-                link.addEventListener("click", event => {
-                    event.preventDefault();
-                    sections.forEach(section => section.classList.add("hidden"));
-                    const targetId = link.getAttribute("data-target");
-                    document.getElementById(targetId).classList.remove("hidden");
-                });
-            });
-        });
-    </script>
 </body>
 </html>
