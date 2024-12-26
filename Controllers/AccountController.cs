@@ -832,7 +832,6 @@ public class AccountController : Controller
     [HttpPost]
     public IActionResult DeleteAccount(string[] reason)
     {
-        // Get the current user based on their email (logged-in user)
         var user = db.Persons.FirstOrDefault(p => p.Email == User.Identity!.Name);
         if (user == null)
         {
@@ -846,36 +845,36 @@ public class AccountController : Controller
         {
             reasonText = string.Join(", ", reason); // Combine the reasons selected
         }
+
+        // Optionally, save this reason to a database or log it
+        // Example: Save the reason in a 'DeactivationReasons' table or log file
+
         // Delete the user (soft delete or permanent deletion)
-        db.Persons.Remove(user); // Or use soft delete logic if applicable
+        db.Persons.Remove(user); 
         db.SaveChanges();
 
-        // Send an email with the reason for account deletion
-        SendDeletionEmail(user.Email, reasonText);
+        // Send the email with the reason for account deletion
+        SendDeletionEmail(user.Name, user.Email, reasonText);
 
         // Log the user out after deletion
         TempData["Info"] = "Your account has been successfully deleted.";
         return RedirectToAction("Index", "Home");
     }
 
-    private void SendDeletionEmail(string userEmail, string reasonText)
+    private void SendDeletionEmail(string name, string email, string reasonText)
     {
-        // Construct the email message
-        string subject = "Account Deletion Confirmation";
-        string body = $@"
-        We're sad to hear that you're leaving us. Here are the reasons for your account deletion:
+        string emailBody = $@"
+    <p>Hello {name},</p>
+    <p>We're sad to hear that you're leaving us. Here are the reasons for your account deletion:</p>
+    <p><strong>{reasonText}</strong></p>
 
-        {reasonText}
+    <p>We're always striving to improve our service and would love to hear more about your experience with us. Please reach out if you have any further comments or suggestions.</p>
 
-        We're always striving to improve our service and would love to hear more about your experience with us. Please reach out if you have any further comments or suggestions.
+    <p>Thank you for your time, and we wish you the best.</p>
+    
+    <p>Best regards,<br>From GSB Team</p>";
 
-        Thank you for your time, and we wish you the best.
-
-        Best regards,
-        The GSB Team";
-
-        var emailService = new EmailService(); // Use your actual email service
-        emailService.SendEmail(userEmail, subject, body);
+        hp.SendEmail(email, "Account Deletion Confirmation", emailBody);
     }
 
 }
