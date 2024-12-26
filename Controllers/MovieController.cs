@@ -92,36 +92,14 @@ public class MovieController : Controller
             ? today
             : DateTime.Parse(selectedDate);
 
-        // Filter showtimes for today
-        var filteredShowTimes = movie.ShowTimes
+        // Filter showtimes
+        movie.ShowTimes = movie.ShowTimes
             .Where(s =>
-                (s.ShowDate.Date == parsedSelectedDate && s.ShowTimeSpan > (parsedSelectedDate == today ? currentTime : TimeSpan.Zero)))
+                (s.ShowDate.Date > parsedSelectedDate) || // Future dates
+                (s.ShowDate.Date == parsedSelectedDate && s.ShowTimeSpan > (parsedSelectedDate == today ? currentTime : TimeSpan.Zero))) // Current date, filter past times
             .OrderBy(s => s.ShowDate)
             .ThenBy(s => s.ShowTimeSpan)
             .ToList();
-
-        // If no showtimes for today, find the next available date
-        if (!filteredShowTimes.Any())
-        {
-            var nextAvailableShowDate = movie.ShowTimes
-                .Where(s => s.ShowDate.Date > parsedSelectedDate)
-                .OrderBy(s => s.ShowDate)
-                .FirstOrDefault()?.ShowDate.Date;
-
-            if (nextAvailableShowDate != null)
-            {
-                filteredShowTimes = movie.ShowTimes
-                    .Where(s => s.ShowDate.Date == nextAvailableShowDate)
-                    .OrderBy(s => s.ShowDate)
-                    .ThenBy(s => s.ShowTimeSpan)
-                    .ToList();
-
-                parsedSelectedDate = nextAvailableShowDate.Value;
-            }
-        }
-
-        // Update showtimes in the movie object
-        movie.ShowTimes = filteredShowTimes;
 
         // Pass the selected date to the view
         ViewBag.SelectedDate = parsedSelectedDate;
@@ -133,7 +111,6 @@ public class MovieController : Controller
 
         return View(movie);
     }
-
 
 
 
@@ -153,7 +130,7 @@ public class MovieController : Controller
 
         // Get reserved seats for the selected showtime
         var reservedSeats = await db.SeatReservations
-            .Where(r => r.ShowTimeId == id && r.IsReservation)
+            .Where(r => r.ShowTimeId == id)
             .Select(r => r.SeatId)
             .ToListAsync();
 
@@ -164,7 +141,7 @@ public class MovieController : Controller
                 SeatId = seat.SeatId,
                 SeatRow = seat.SeatRow,
                 SeatColumn = seat.SeatColumn,
-                IsAvailable = seat.IsAvailable && !reservedSeats.Contains(seat.SeatId)
+                IsAvailable = !reservedSeats.Contains(seat.SeatId)
             })
             .OrderBy(s => s.SeatRow)
             .ThenBy(s => s.SeatColumn)
@@ -179,69 +156,43 @@ public class MovieController : Controller
 
 
     [HttpPost]
-    public ActionResult Reserve(string seatIds, int showTimeId)
+    public ActionResult Reserve(string seatIds, int showTimeId )
     {
         if (string.IsNullOrEmpty(seatIds))
         {
-            TempData["Info"] = "No seats selected for reservation.";
             return RedirectToAction("Movies");
         }
-
         var seatIdsList = JsonConvert.DeserializeObject<List<int>>(seatIds);
-        if (seatIdsList == null || !seatIdsList.Any())
-        {
-            TempData["Info"] = "Invalid seat selection.";
-            return RedirectToAction("Movies");
-        }
 
         int personId = GetCurrentPersonId();
-
-        // Track the next numeric value for ReservationId locally
-        var lastReservation = db.SeatReservations
-            .OrderByDescending(r => r.ReservationId)
-            .FirstOrDefault();
-
-        int lastIdNumeric = lastReservation != null
-            ? int.Parse(lastReservation.ReservationId.Substring(1))
-            : 0;
-
-        var newReservations = new List<SeatReservation>();
-
-        foreach (var seatId in seatIdsList)
+        try
         {
-            // Check if the seat is already reserved for the showtime
-            if (db.SeatReservations.Any(r => r.SeatId == seatId && r.ShowTimeId == showTimeId))
+            foreach (var seatId in seatIdsList)
             {
-                TempData["Info"] = "One or more selected seats are already reserved.";
-                return RedirectToAction("Movies");
+                var seatReservation = new SeatReservation
+                {
+                    SeatId = seatId,
+                    ShowTimeId = showTimeId,
+                    PersonId = personId,
+                    ReservationDate = DateTime.Now
+                };
+
+                // Save the reservation
+                db.SeatReservations.Add(seatReservation);
             }
 
-            // Generate a unique ReservationId
-            lastIdNumeric++;
-            var reservationId = $"R{lastIdNumeric:D3}";
-
-            // Create a new SeatReservation
-            var seatReservation = new SeatReservation
-            {
-                ReservationId = reservationId,
-                SeatId = seatId,
-                ShowTimeId = showTimeId,
-                PersonId = personId,
-                IsReservation = true,
-                ReservationDate = DateTime.Now
-            };
-
-            newReservations.Add(seatReservation);
+            db.SaveChanges();
+            TempData["Info"] = "Successfully Make a Reservation";
+            return RedirectToAction("Movies"); // Redirect to confirmation page after successful reservation
+        }
+        catch (InvalidOperationException) 
+        {
+            TempData["Info"] = "Please log in to continue.";
+            return RedirectToAction("Login", "Account");
         }
 
-        // Save all reservations at once
-        db.SeatReservations.AddRange(newReservations);
-        db.SaveChanges();
-
-        TempData["Info"] = "Successfully made a reservation.";
-        return RedirectToAction("Movies");
+        
     }
-
 
 
     private int GetCurrentPersonId()
@@ -255,5 +206,8 @@ public class MovieController : Controller
         // If session does not contain PersonId, handle the case (e.g., redirect to login)
         throw new InvalidOperationException("PersonId is not available. Please log in.");
     }
+
+
+
 
 }
