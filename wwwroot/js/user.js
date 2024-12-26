@@ -75,7 +75,7 @@ $(document).ready(function () {
                 $.ajax({
                     url: '/Home/SearchMovies',
                     type: 'GET',
-                    data: { query: searchQuery },
+                    data: { name: searchQuery },
                     success: function (response) {
                         $('#searchResults').empty();
 

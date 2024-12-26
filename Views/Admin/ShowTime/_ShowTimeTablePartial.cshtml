@@ -40,9 +40,12 @@
                 <td>@showtime.Hall.Name</td>
                 <td>@showtime.ShowDate.ToString("yyyy-MM-dd")</td>
                 <td>@showtime.ShowTimeSpan</td>
-                <td>@showtime.SeatsAvailable</td>
                 <td>
-                    <form asp-action="ShowTimeUpdate" method="get" class="d-inline" );">
+                    <!-- Seats Available - inside a span with a unique ID -->
+                    <span id="seats-available-@showtime.ShowTimeId">@showtime.SeatsAvailable</span>
+                </td>
+                <td>
+                    <form asp-action="ShowTimeUpdate" method="get" class="d-inline">
                         <input type="hidden" name="id" value="@showtime.ShowTimeId" />
                         <button type="submit" class="btn btn-warning">Edit</button>
                     </form>
@@ -51,15 +54,20 @@
                         <input type="hidden" name="id" value="@showtime.ShowTimeId" />
                         <button type="submit" class="btn btn-danger">Delete</button>
                     </form>
-                    <a href="@Url.Action("SeatManagement", "Admin", new { hallId = showtime.HallId, showTimeId = showtime.ShowTimeId })"
-                       class="btn btn-info">
-                        Manage Seats
-                    </a>
+                    <!-- Seat Management Button -->
+                    <form method="get" action="@Url.Action("ViewReservations", "Admin")" style="display: inline;">
+                        <input type="hidden" name="hallId" value="@showtime.HallId" />
+                        <input type="hidden" name="showTimeId" value="@showtime.ShowTimeId" />
+                        <button type="submit" class="btn btn-info">
+                            View Reservations
+                        </button>
+                    </form>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+
 
 @{
     var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
@@ -81,4 +89,5 @@
             p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
             PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
         )
+
 

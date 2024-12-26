@@ -1,0 +1,79 @@
+﻿@model IEnumerable<SeatViewModel>
+
+<style>
+    .seat-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr); /* 10 columns */
+        gap: 10px;
+        margin: 20px 0;
+    }
+
+    .seat-box {
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        position: relative; /* For tooltip positioning */
+    }
+
+        /* Default available and unavailable styles */
+        .seat-box.available {
+            background-color: green;
+            color: white;
+        }
+
+        .seat-box.unavailable {
+            background-color: red;
+            color: white;
+        }
+</style>
+
+<div class="seat-grid">
+    @foreach (var seat in Model)
+    {
+        <div class="seat-box @(seat.IsAvailable ? "available" : "unavailable")" data-seat-id="@seat.SeatId">
+            Seat @seat.SeatRow-@seat.SeatColumn
+        </div>
+    }
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const seatBoxes = document.querySelectorAll('.seat-box');
+
+        seatBoxes.forEach(box => {
+            const seatId = box.getAttribute('data-seat-id');
+            const tooltip = box.querySelector('.tooltip');
+
+            box.addEventListener('click', function () {
+
+                const isAvailable = box.classList.contains('available');
+
+                // Toggle seat availability on click
+                box.classList.toggle('available', !isAvailable);
+                box.classList.toggle('unavailable', isAvailable);
+
+                // Make an AJAX request to update seat availability in the database
+                $.ajax({
+                    url: '@Url.Action("UpdateIndividualSeatAvailability", "Admin")', // The server endpoint to update seat availability
+                    type: 'POST',
+                    data: {
+                        seatId: seatId,
+                        isAvailable: !isAvailable, // Toggle the availability
+                    },
+                    success: function (response) {
+                        if (!response.success) {
+                            alert('Error updating seat availability.');
+                        }
+                    },
+                    error: function () {
+                        alert('An error occurred while updating seat availability.');
+                    }
+                });
+            });
+        });
+    });
+
+</script>
+
