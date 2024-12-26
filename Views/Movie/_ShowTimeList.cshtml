@@ -4,7 +4,7 @@
     @if (Model.ShowTimes.Any())
     {
         var selectedShowTimes = Model.ShowTimes
-        .Where(s => s.ShowDate.Date == (ViewBag.SelectedDate ?? DateTime.Today))
+        .Where(s => s.ShowDate.Date == (ViewBag.SelectedDate))
         .GroupBy(s => s.Hall.Name);
 
         @foreach (var hallGroup in selectedShowTimes)

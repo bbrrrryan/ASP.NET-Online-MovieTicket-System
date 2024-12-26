@@ -12,7 +12,7 @@
 
     <div class="form-group">
         <label>Movie</label>
-        <select asp-for="MovieId" asp-items="Model.Movies" class="form-control">
+        <select asp-for="MovieId" asp-items="Model.Movies" class="form-control" readonly>
             <option value="">Select a Movie</option>
         </select>
     </div>
@@ -29,19 +29,20 @@
         <input asp-for="ShowDate" class="form-control" type="date"
                min="@DateTime.Now.ToString("yyyy-MM-dd")"
                max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")"
-               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+               value="@Model.ShowDate.ToString("yyyy-MM-dd")" />
         <span asp-validation-for="ShowDate" class="text-danger"></span>
     </div>
 
     <div class="form-group">
         <label>Show Time</label>
-        <input asp-for="ShowTimeSpan" type="time" class="form-control" />
+        <input asp-for="ShowTimeSpan" type="time" class="form-control" value="@Model.ShowTimeSpan" />
         <span asp-validation-for="ShowTimeSpan" class="text-danger"></span>
     </div>
 
     <div class="form-group">
         <label>Seats Available</label>
-        <input asp-for="SeatsAvailable" type="number" class="form-control" />
+        <!-- Disable the Seats Available field to prevent changes -->
+        <input asp-for="SeatsAvailable" type="number" class="form-control" readonly />
         <span asp-validation-for="SeatsAvailable" class="text-danger"></span>
     </div>
 

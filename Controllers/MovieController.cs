@@ -62,7 +62,6 @@ public class MovieController : Controller
         if (!User.Identity.IsAuthenticated)
         {
             TempData["Info"] = "Must Be Login First";
-            // Redirect to the login page if not logged in
             return RedirectToAction("Login", "Account");
         }
 
@@ -71,7 +70,6 @@ public class MovieController : Controller
             return RedirectToAction("Movies");
         }
 
-        // Fetch the movie and showtimes
         var movie = db.Movies
             .Include(m => m.ShowTimes)
             .ThenInclude(s => s.Hall)
@@ -83,24 +81,24 @@ public class MovieController : Controller
             return RedirectToAction("Movies");
         }
 
-        // Define the current date and time
         var today = DateTime.Today;
         var currentTime = DateTime.Now.TimeOfDay;
 
-        // Parse the selected date or default to today
+        // Parse the selected date or use today if not provided
         var parsedSelectedDate = string.IsNullOrEmpty(selectedDate)
             ? today
             : DateTime.Parse(selectedDate);
 
-        // Filter showtimes for today
+        // Filter showtimes based on the logic
         var filteredShowTimes = movie.ShowTimes
             .Where(s =>
-                (s.ShowDate.Date == parsedSelectedDate && s.ShowTimeSpan > (parsedSelectedDate == today ? currentTime : TimeSpan.Zero)))
+                (s.ShowDate.Date > today) || // Future dates
+                (s.ShowDate.Date == today && s.ShowTimeSpan > currentTime)) // Today and future times
             .OrderBy(s => s.ShowDate)
             .ThenBy(s => s.ShowTimeSpan)
             .ToList();
 
-        // If no showtimes for today, find the next available date
+        // If no valid showtimes are found, pick the next available showtime
         if (!filteredShowTimes.Any())
         {
             var nextAvailableShowDate = movie.ShowTimes
@@ -120,10 +118,10 @@ public class MovieController : Controller
             }
         }
 
-        // Update showtimes in the movie object
+        // Update the movie's showtimes
         movie.ShowTimes = filteredShowTimes;
 
-        // Pass the selected date to the view
+        // Update the ViewBag for the selected date
         ViewBag.SelectedDate = parsedSelectedDate;
 
         if (Request.IsAjax())
@@ -133,8 +131,6 @@ public class MovieController : Controller
 
         return View(movie);
     }
-
-
 
 
     public async Task<IActionResult> MovieSeat(int? id)
@@ -181,67 +177,114 @@ public class MovieController : Controller
     [HttpPost]
     public ActionResult Reserve(string seatIds, int showTimeId)
     {
-        if (string.IsNullOrEmpty(seatIds))
+        try
         {
-            TempData["Info"] = "No seats selected for reservation.";
-            return RedirectToAction("Movies");
-        }
-
-        var seatIdsList = JsonConvert.DeserializeObject<List<int>>(seatIds);
-        if (seatIdsList == null || !seatIdsList.Any())
-        {
-            TempData["Info"] = "Invalid seat selection.";
-            return RedirectToAction("Movies");
-        }
-
-        int personId = GetCurrentPersonId();
-
-        // Track the next numeric value for ReservationId locally
-        var lastReservation = db.SeatReservations
-            .OrderByDescending(r => r.ReservationId)
-            .FirstOrDefault();
-
-        int lastIdNumeric = lastReservation != null
-            ? int.Parse(lastReservation.ReservationId.Substring(1))
-            : 0;
-
-        var newReservations = new List<SeatReservation>();
-
-        foreach (var seatId in seatIdsList)
-        {
-            // Check if the seat is already reserved for the showtime
-            if (db.SeatReservations.Any(r => r.SeatId == seatId && r.ShowTimeId == showTimeId))
+            if (string.IsNullOrEmpty(seatIds))
             {
-                TempData["Info"] = "One or more selected seats are already reserved.";
+                TempData["Info"] = "No seats selected for reservation.";
                 return RedirectToAction("Movies");
             }
 
-            // Generate a unique ReservationId
-            lastIdNumeric++;
-            var reservationId = $"R{lastIdNumeric:D3}";
-
-            // Create a new SeatReservation
-            var seatReservation = new SeatReservation
+            var seatIdsList = JsonConvert.DeserializeObject<List<int>>(seatIds);
+            if (seatIdsList == null || !seatIdsList.Any())
             {
-                ReservationId = reservationId,
-                SeatId = seatId,
-                ShowTimeId = showTimeId,
+                TempData["Info"] = "Invalid seat selection.";
+                return RedirectToAction("Movies");
+            }
+
+            int personId = GetCurrentPersonId();
+
+            if (personId == 0)
+            {
+                TempData["Info"] = "Must Be Logged In First.";
+                return RedirectToAction("Login", "Account");
+            }
+
+            var showTime = db.ShowTimes.Include(s => s.Movie).FirstOrDefault(s => s.ShowTimeId == showTimeId);  
+
+            if (showTime == null)
+            {
+                TempData["info"] = "Invalid Show Time";
+                return RedirectToAction("Movies");
+            }
+            //Get Movie Price
+            decimal moviePrice = showTime.Movie.Price;
+
+            //Get Total Price
+            decimal totalPrice =  moviePrice * seatIdsList.Count;
+
+            // Generate a new TicketId
+            string newTicketId = $"T{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+
+            // Create the Ticket
+            var ticket = new Ticket
+            {
+                TicketId = newTicketId,
                 PersonId = personId,
-                IsReservation = true,
-                ReservationDate = DateTime.Now
+                TicketPrice = moviePrice,
+                TotalPrice = totalPrice,
+                IsPayment = false
             };
 
-            newReservations.Add(seatReservation);
+            db.Tickets.Add(ticket);
+
+            // Track the next numeric value for ReservationId locally
+            var lastReservation = db.SeatReservations
+                .OrderByDescending(r => r.ReservationId)
+                .FirstOrDefault();
+
+            int lastIdNumeric = lastReservation != null
+                ? int.Parse(lastReservation.ReservationId.Substring(1))
+                : 0;
+
+            var newReservations = new List<SeatReservation>();
+
+            foreach (var seatId in seatIdsList)
+            {
+                // Check if the seat is already reserved for the showtime
+                if (db.SeatReservations.Any(r => r.SeatId == seatId && r.ShowTimeId == showTimeId))
+                {
+                    TempData["Info"] = "One or more selected seats are already reserved.";
+                    return RedirectToAction("Movies");
+                }
+
+                // Generate a unique ReservationId
+                lastIdNumeric++;
+                var reservationId = $"R{lastIdNumeric:D3}";
+
+                // Create a new SeatReservation linked to the Ticket
+                var seatReservation = new SeatReservation
+                {
+                    ReservationId = reservationId,
+                    SeatId = seatId,
+                    ShowTimeId = showTimeId,
+                    PersonId = personId,
+                    IsReservation = false,
+                    ReservationDate = DateTime.Now,
+                    TicketId = newTicketId 
+                };
+
+                newReservations.Add(seatReservation);
+            }
+
+            // Save all reservations and the ticket in one transaction
+            db.SeatReservations.AddRange(newReservations);
+            db.SaveChanges();
+
+            TempData["Info"] = "Successfully made a reservation.";
+            return RedirectToAction("Movies");
         }
-
-        // Save all reservations at once
-        db.SeatReservations.AddRange(newReservations);
-        db.SaveChanges();
-
-        TempData["Info"] = "Successfully made a reservation.";
-        return RedirectToAction("Movies");
+        catch (InvalidOperationException ex)
+        {
+            TempData["Info"] = $"An error occurred while processing your reservation: {ex.Message}";
+            return RedirectToAction("Movies");
+        }
+        catch (Exception ex)
+        {
+            TempData["Info"] = $"An unexpected error occurred: {ex.Message}";
+            return RedirectToAction("Movies");
+        }
     }
-
 
 
     private int GetCurrentPersonId()
@@ -257,3 +300,4 @@ public class MovieController : Controller
     }
 
 }
+  

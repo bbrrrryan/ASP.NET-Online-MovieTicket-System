@@ -14,8 +14,10 @@
         cursor: pointer;
         border: 1px solid #ccc;
         border-radius: 5px;
+        position: relative; /* For tooltip positioning */
     }
 
+        /* Default available and unavailable styles */
         .seat-box.available {
             background-color: green;
             color: white;
@@ -41,15 +43,18 @@
         const seatBoxes = document.querySelectorAll('.seat-box');
 
         seatBoxes.forEach(box => {
+            const seatId = box.getAttribute('data-seat-id');
+            const tooltip = box.querySelector('.tooltip');
+
             box.addEventListener('click', function () {
-                const seatId = this.getAttribute('data-seat-id');
-                const isAvailable = this.classList.contains('available');
+
+                const isAvailable = box.classList.contains('available');
 
                 // Toggle seat availability on click
-                this.classList.toggle('available', !isAvailable);
-                this.classList.toggle('unavailable', isAvailable);
+                box.classList.toggle('available', !isAvailable);
+                box.classList.toggle('unavailable', isAvailable);
 
-                // Make an AJAX request to update the seat availability in the database
+                // Make an AJAX request to update seat availability in the database
                 $.ajax({
                     url: '@Url.Action("UpdateIndividualSeatAvailability", "Admin")', // The server endpoint to update seat availability
                     type: 'POST',
@@ -69,4 +74,6 @@
             });
         });
     });
+
 </script>
+

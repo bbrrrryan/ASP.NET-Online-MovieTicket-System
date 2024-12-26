@@ -2,7 +2,6 @@
 
 @{
     ViewBag.Title = $"{Model.MovieName} | ShowTime";
-    var selectedDate = ViewBag.SelectedDate ?? DateTime.Today;
 }
 
 <style>
@@ -97,7 +96,7 @@
     <div class="d-flex flex-row justify-content-center mt-4">
         @foreach (var dateGroup in Model.ShowTimes.GroupBy(s => s.ShowDate))
         {
-            var isActive = dateGroup.Key == selectedDate ? "bg-active text-white" : "bg-dark text-white";
+            var isActive = dateGroup.Key == ViewBag.SelectedDate ? "bg-active text-white" : "bg-dark text-white";
 
             <div class="text-center mx-2">
                 <a href="?selectedDate=@dateGroup.Key.ToString("yyyy-MM-dd")"

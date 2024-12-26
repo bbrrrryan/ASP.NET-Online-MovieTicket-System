@@ -1,4 +1,5 @@
-﻿using Demo.Models;
+﻿using System.Text.RegularExpressions;
+using Demo.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -7,7 +8,7 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
-[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
+//[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
 public class AdminController : Controller
 {
     private readonly DB db;
@@ -287,8 +288,10 @@ public class AdminController : Controller
             // Find if the hall is currently showing a movie
             var currentShowtime = showtimes.FirstOrDefault(st =>
             {
-                var movieDuration = TimeSpan.Parse(st.Movie.Duration);
-                var showEndTime = st.ShowTimeSpan + movieDuration;
+                var movieDuration = ParseMovieDuration(st.Movie.Duration); // Convert string to TimeSpan
+                if (movieDuration == null) return false;
+
+                var showEndTime = st.ShowTimeSpan + movieDuration.Value;
                 return st.HallId == hall.HallId &&
                        currentDateTime.TimeOfDay >= st.ShowTimeSpan &&
                        currentDateTime.TimeOfDay <= showEndTime;
@@ -306,6 +309,26 @@ public class AdminController : Controller
         // Pass hall availability data to the view
         return View("Hall/HallAvailability", hallAvailability); // Full page load for non-AJAX requests
     }
+
+    // Helper method to parse movie duration string to TimeSpan
+    private TimeSpan? ParseMovieDuration(string duration)
+    {
+        if (string.IsNullOrWhiteSpace(duration)) return null;
+
+        // Use regex to extract hours and minutes
+        var regex = new Regex(@"(\d+)\s*Hour[s]?\s*(\d+)?\s*Min[s]?");
+        var match = regex.Match(duration);
+
+        if (match.Success)
+        {
+            int hours = int.Parse(match.Groups[1].Value);
+            int minutes = match.Groups[2].Success ? int.Parse(match.Groups[2].Value) : 0;
+            return new TimeSpan(hours, minutes, 0);
+        }
+
+        return null; // Return null if parsing fails
+    }
+
 
 
 
@@ -743,23 +766,15 @@ public class AdminController : Controller
     }
 
     [HttpGet]
-    public IActionResult SeatManagement(int hallId, int showTimeId)
+    public IActionResult SeatManagement(int hallId)
     {
-        // Fetch the showtime and the corresponding hall
-        var showTime = db.ShowTimes.Include(s => s.Hall).FirstOrDefault(s => s.ShowTimeId == showTimeId);
+        // Fetch the hall based on hallId
+        var hall = db.Halls.FirstOrDefault(h => h.HallId == hallId);
 
-        if (showTime == null)
+        if (hall == null)
         {
-            TempData["Error"] = "Showtime not found.";
-            return RedirectToAction("ShowTimeManagement");
-        }
-
-        // Check if the hall is null or if the hallId does not match the showtime hallId
-        var hall = showTime.Hall;
-        if (hall == null || hall.HallId != hallId)
-        {
-            TempData["Error"] = "Hall not found or mismatch.";
-            return RedirectToAction("ShowTimeManagement");
+            TempData["Error"] = "Hall not found.";
+            return RedirectToAction("HallManagement"); // Adjust redirection as needed
         }
 
         // Fetch all seats for the given hall
@@ -769,7 +784,7 @@ public class AdminController : Controller
         if (seats == null || seats.Count == 0)
         {
             TempData["Error"] = "No seats found for this hall.";
-            return RedirectToAction("ShowTimeManagement");
+            return RedirectToAction("HallManagement"); // Adjust redirection as needed
         }
 
         // Map seats to SeatViewModel with additional null checks
@@ -786,13 +801,13 @@ public class AdminController : Controller
 
         var viewModel = new SeatSelectionVM
         {
-            ShowTime = showTime,
             SeatLayout = seatLayout
         };
 
         // Return the view with the seat layout
         return View("Seat/SeatManagement", viewModel);
     }
+
 
 
     [HttpPost]
@@ -836,23 +851,98 @@ public class AdminController : Controller
             return Json(new { success = false, message = "Seat not found" });
         }
 
-        // Update seat availability
-        seat.IsAvailable = isAvailable;
+        // Get the current state of the seat before updating
+        bool previousAvailability = seat.IsAvailable;
 
-        // Find the corresponding ShowTime
+        // Update the seat availability in the database
+        seat.IsAvailable = isAvailable;
+        
+        // Find the corresponding ShowTime for the seat
         var showTime = db.ShowTimes.FirstOrDefault(st => st.HallId == seat.HallId);
         if (showTime != null)
         {
-            // Recalculate available seats for the showtime
-            int availableSeats = db.Seats.Count(s => s.HallId == showTime.HallId && s.IsAvailable);
+            // Adjust SeatsAvailable based on whether the seat is now available or unavailable
+            if (previousAvailability && !isAvailable)
+            {
+                // Seat was available, now it's unavailable
+                showTime.SeatsAvailable--;
+            }
+            else if (!previousAvailability && isAvailable)
+            {
+                // Seat was unavailable, now it's available
+                showTime.SeatsAvailable++;
+            }
 
-            // Update SeatsAvailable in ShowTime
-            showTime.SeatsAvailable = availableSeats;
-
-            db.SaveChanges();
+            db.SaveChanges(); // Save the seat and ShowTime changes
         }
 
         return Json(new { success = true });
     }
+
+
+    [HttpGet]
+    public IActionResult ViewReservations(int hallId, int showTimeId)
+    {
+        // Fetch the ShowTime along with the related Hall
+        var showTime = db.ShowTimes.Include(st => st.Hall)
+                                   .FirstOrDefault(st => st.ShowTimeId == showTimeId);
+
+        if (showTime == null)
+        {
+            TempData["Error"] = "Showtime not found.";
+            return RedirectToAction("ShowTimeManagement");
+        }
+
+        // Fetch the reservations for the specific showtime
+        var reservations = db.SeatReservations
+                             .Include(r => r.Seat)
+                             .Include(r => r.Person)
+                             .Where(r => r.ShowTimeId == showTimeId)
+                             .ToList();
+
+        // Create ViewModel to pass data to the view
+        var viewModel = new ReservationDetailsVM
+        {
+            ShowTime = showTime,
+            Reservations = reservations
+        };
+
+        return View("ShowTime/ViewReservations", viewModel);
+    }
+
+    public JsonResult GetSeatsAvailable(int showTimeId)
+    {
+        // Get the showtime with its hall and seat reservations
+        var showTime = db.ShowTimes.Include(st => st.Hall)
+                                   .Include(st => st.SeatReservations)  // Include SeatReservations
+                                   .FirstOrDefault(st => st.ShowTimeId == showTimeId);
+
+        if (showTime == null)
+        {
+            return Json(new { success = false, message = "Showtime not found" });
+        }
+
+        // Calculate the total number of seats for the hall
+        int totalSeats = db.Seats.Count(s => s.HallId == showTime.HallId);
+
+        // Calculate the number of unavailable seats (those marked as unavailable)
+        int unavailableSeats = db.Seats.Count(s => s.HallId == showTime.HallId && !s.IsAvailable);
+
+        // Calculate the number of reserved seats
+        int reservedSeats = db.SeatReservations.Count(sr => sr.ShowTimeId == showTimeId && sr.IsReservation);
+
+        // Calculate the available seats, ensuring no double counting
+        int availableSeats = totalSeats - unavailableSeats - reservedSeats;
+
+        // Update the SeatsAvailable field in the ShowTime table
+        showTime.SeatsAvailable = availableSeats;
+
+        // Save changes to the database
+        db.SaveChanges();
+
+        // Return the updated available seats to the client
+        return Json(new { success = true, availableSeats });
+    }
+
 
 }

@@ -163,10 +163,10 @@ namespace Demo.Migrations
                 columns: table => new
                 {
                     TicketId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                    SnackOrderId = table.Column<int>(type: "int", nullable: false),
                     PersonId = table.Column<int>(type: "int", nullable: false),
                     TicketPrice = table.Column<double>(type: "float(6)", precision: 6, scale: 2, nullable: false),
-                    TotalPrice = table.Column<double>(type: "float(6)", precision: 6, scale: 2, nullable: false)
+                    TotalPrice = table.Column<double>(type: "float(6)", precision: 6, scale: 2, nullable: false),
+                    IsPayment = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -209,6 +209,35 @@ namespace Demo.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "SnackOrders",
+                columns: table => new
+                {
+                    SnackOrderId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    TicketId = table.Column<string>(type: "nvarchar(10)", nullable: false),
+                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    Paid = table.Column<bool>(type: "bit", nullable: false),
+                    PersonId = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    MemberEmail = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    StripeSessionId = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SnackOrders", x => x.SnackOrderId);
+                    table.ForeignKey(
+                        name: "FK_SnackOrders_Persons_PersonId",
+                        column: x => x.PersonId,
+                        principalTable: "Persons",
+                        principalColumn: "PersonId");
+                    table.ForeignKey(
+                        name: "FK_SnackOrders_Tickets_TicketId",
+                        column: x => x.TicketId,
+                        principalTable: "Tickets",
+                        principalColumn: "TicketId");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "SeatReservations",
                 columns: table => new
                 {
@@ -217,7 +246,8 @@ namespace Demo.Migrations
                     ShowTimeId = table.Column<int>(type: "int", nullable: false),
                     PersonId = table.Column<int>(type: "int", nullable: false),
                     IsReservation = table.Column<bool>(type: "bit", nullable: false),
-                    ReservationDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    ReservationDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    TicketId = table.Column<string>(type: "nvarchar(10)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -237,43 +267,12 @@ namespace Demo.Migrations
                         column: x => x.ShowTimeId,
                         principalTable: "ShowTimes",
                         principalColumn: "ShowTimeId");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SnackOrders",
-                columns: table => new
-                {
-                    SnackOrderId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ReservationId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false),
-                    Paid = table.Column<bool>(type: "bit", nullable: false),
-                    PersonId = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    MemberEmail = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    StripeSessionId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    SeatReservationReservationId = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    TicketId = table.Column<string>(type: "nvarchar(10)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SnackOrders", x => x.SnackOrderId);
                     table.ForeignKey(
-                        name: "FK_SnackOrders_Persons_PersonId",
-                        column: x => x.PersonId,
-                        principalTable: "Persons",
-                        principalColumn: "PersonId",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_SnackOrders_SeatReservations_SeatReservationReservationId",
-                        column: x => x.SeatReservationReservationId,
-                        principalTable: "SeatReservations",
-                        principalColumn: "ReservationId");
-                    table.ForeignKey(
-                        name: "FK_SnackOrders_Tickets_TicketId",
+                        name: "FK_SeatReservations_Tickets_TicketId",
                         column: x => x.TicketId,
                         principalTable: "Tickets",
-                        principalColumn: "TicketId");
+                        principalColumn: "TicketId",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -330,6 +329,11 @@ namespace Demo.Migrations
                 column: "ShowTimeId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SeatReservations_TicketId",
+                table: "SeatReservations",
+                column: "TicketId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Seats_HallId",
                 table: "Seats",
                 column: "HallId");
@@ -360,11 +364,6 @@ namespace Demo.Migrations
                 column: "PersonId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_SnackOrders_SeatReservationReservationId",
-                table: "SnackOrders",
-                column: "SeatReservationReservationId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_SnackOrders_TicketId",
                 table: "SnackOrders",
                 column: "TicketId");
@@ -382,19 +381,10 @@ namespace Demo.Migrations
                 name: "Otps");
 
             migrationBuilder.DropTable(
-                name: "SnackItems");
-
-            migrationBuilder.DropTable(
-                name: "SnackOrders");
-
-            migrationBuilder.DropTable(
-                name: "Snacks");
-
-            migrationBuilder.DropTable(
                 name: "SeatReservations");
 
             migrationBuilder.DropTable(
-                name: "Tickets");
+                name: "SnackItems");
 
             migrationBuilder.DropTable(
                 name: "Seats");
@@ -403,7 +393,10 @@ namespace Demo.Migrations
                 name: "ShowTimes");
 
             migrationBuilder.DropTable(
-                name: "Persons");
+                name: "SnackOrders");
+
+            migrationBuilder.DropTable(
+                name: "Snacks");
 
             migrationBuilder.DropTable(
                 name: "Halls");
@@ -412,7 +405,13 @@ namespace Demo.Migrations
                 name: "Movies");
 
             migrationBuilder.DropTable(
+                name: "Tickets");
+
+            migrationBuilder.DropTable(
                 name: "MovieCategories");
+
+            migrationBuilder.DropTable(
+                name: "Persons");
         }
     }
 }
