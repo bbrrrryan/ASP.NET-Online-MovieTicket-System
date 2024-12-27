@@ -94,14 +94,23 @@ public class AccountController : Controller
 
     public IActionResult Logout(string? returnURL)
     {
+        // 清除 Session 或任何其他相关的信息
         TempData["Info"] = "Logout successfully.";
         HttpContext.Session.Remove("PersonId");
 
-        // Sign out
+        // 执行登出操作
         hp.SignOut();
 
+        // 如果是通过 AJAX 请求登出，返回 JSON 响应
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+        {
+            return Json(new { success = true, message = "Logout successfully." });
+        }
+
+        // 如果是普通的重定向请求，继续正常的重定向
         return RedirectToAction("Index", "Home");
     }
+
 
     // GET: Account/AccessDenied
     public IActionResult AccessDenied()

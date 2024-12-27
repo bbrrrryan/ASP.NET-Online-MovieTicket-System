@@ -80,7 +80,17 @@ $(document).ready(function () {
         $(this).addClass('active');
         $(this).find('i').addClass('active-icon');
     });
+
+    // 快捷键监听 Ctrl + D
+    $(document).keydown(function(event) {
+        if (event.ctrlKey && event.key === 'd') {
+            event.preventDefault();  // 阻止默认的 Ctrl+D 功能（如书签）
+            $('.sidebar').toggleClass('active'); // 切换 sidebar 的显示/隐藏
+            $('.content').toggleClass('full-width'); // 切换 content 宽度
+        }
+    });
 });
+
 
 
 
