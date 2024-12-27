@@ -44,6 +44,10 @@ builder.Services.AddSession(options =>
 // Configure Stripe API key
 StripeConfiguration.ApiKey = builder.Configuration.GetSection("Stripe:SecretKey").Get<string>();
 
+// Configure SignalR
+builder.Services.AddSignalR();
+
+
 var app = builder.Build();
 
 // Configure middleware pipeline
@@ -55,11 +59,14 @@ app.UseRequestLocalization("en-MY");
 app.UseSession();
 
 // Add authentication and authorization middleware
-app.UseAuthentication();
+app.UseAuthentication();    
 app.UseAuthorization();
+
+app.UseRouting();
 
 // Map controller routes
 app.MapDefaultControllerRoute();
 
+app.MapHub<ChatHub>("/chatHub");    
 // Run the application
 app.Run();

@@ -625,3 +625,15 @@ footer {
         margin: 0;
     }
 
+
+#chatToggleButton:hover {
+    background-color: #FFD700; /* Change background color when hovering */
+}
+
+#chatToggleButton i {
+    transition: transform 0.2s ease-in-out;
+}
+
+#chatToggleButton:hover i {
+    transform: scale(1.2); /* Slightly enlarge the icon when hovering */
+}

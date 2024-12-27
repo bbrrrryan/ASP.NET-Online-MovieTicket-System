@@ -37,7 +37,7 @@ $(document).on('click', '[data-post]', function (e) {
 // ============================================================================
 
 $(document).ready(function () {
-    // 菜单按钮功能
+    // Menu toggle functionality
     $('.menu-toggle').on('click', function () {
         $('.sidebar').toggleClass('active');
         $('.content').toggleClass('full-width');
@@ -49,36 +49,52 @@ $(document).ready(function () {
         }
     });
 
-    // 获取当前页面路径
+    // Get current page path
     var currentPath = window.location.pathname;
+    var isActiveSet = false;
 
-    var isActiveSet = false; // 标记是否设置了 active
-
-    // 遍历所有链接，匹配当前路径
+    // Iterate over all links to match current path
     $('.sidebar ul li a').each(function () {
         var linkPath = $(this).attr('href');
         if (currentPath === linkPath) {
-            $(this).addClass('active'); // 设置当前路径为 active
-            $(this).find('i').addClass('active-icon'); // 设置图标的 active 样式
-            isActiveSet = true; // 标记已设置 active
+            $(this).addClass('active');
+            $(this).find('i').addClass('active-icon');
+            isActiveSet = true;
         } else {
-            $(this).removeClass('active'); // 移除非当前路径的 active
-            $(this).find('i').removeClass('active-icon'); // 移除图标的 active 样式
+            $(this).removeClass('active');
+            $(this).find('i').removeClass('active-icon');
         }
     });
 
-    // 如果未匹配到任何路径，默认设置 "/Admin" 为 active
+    // Default to "/Admin" if no active link is found
     if (!isActiveSet) {
         $('.sidebar ul li a[href="/Admin"]').addClass('active');
         $('.sidebar ul li a[href="/Admin"] i').addClass('active-icon');
     }
 
-    // 点击菜单项时切换 active 类
+    // Click on menu item to toggle active class
     $('.sidebar ul li a').on('click', function () {
         $('.sidebar ul li a').removeClass('active');
         $('.sidebar ul li a i').removeClass('active-icon');
         $(this).addClass('active');
         $(this).find('i').addClass('active-icon');
+    });
+
+    // Shortcut key Ctrl + D to toggle sidebar
+    $(document).keydown(function (event) {
+        if (event.ctrlKey && event.key === 'd') {
+            event.preventDefault();
+            $('.sidebar').toggleClass('active');
+            $('.content').toggleClass('full-width');
+        }
+    });
+
+    // Shortcut key Ctrl + Esc to logout
+    $(document).keydown(function (event) {
+        if (event.ctrlKey && event.key === 'Escape') {
+            event.preventDefault();  // Prevent the default action (if any)
+            window.location.href = '@Url.Action("Logout", "Account")'; // Trigger logout action by redirecting
+        }
     });
 });
 
