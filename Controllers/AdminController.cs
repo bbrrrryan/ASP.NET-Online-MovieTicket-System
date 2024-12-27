@@ -290,11 +290,20 @@ public class AdminController : Controller
 
         if (hall != null)
         {
-            // Delete all seats associated with this hall first
+            // Check if there are any seat reservations associated with this hall
+            var seatReservations = db.SeatReservations
+                .Any(sr => sr.Seat.HallId == hall.HallId);
+
+            if (seatReservations)
+            {
+                TempData["Info"] = "Cannot delete the hall because it has existing seat reservations.";
+                return RedirectToAction("HallManagement");
+            }
+
+            // No seat reservations, proceed with deletion
             var seatsToDelete = db.Seats.Where(s => s.HallId == hall.HallId).ToList();
             db.Seats.RemoveRange(seatsToDelete);
 
-            // Then delete the hall
             db.Halls.Remove(hall);
             db.SaveChanges();
 
@@ -303,6 +312,7 @@ public class AdminController : Controller
 
         return RedirectToAction("HallManagement");
     }
+
 
     public IActionResult HallAvailability()
     {
@@ -694,11 +704,20 @@ public class AdminController : Controller
         try
         {
             // Find the showtime record by ID
-            var showTime = db.ShowTimes.Find(id);
+            var showTime = db.ShowTimes
+                .Include(st => st.SeatReservations)  // Make sure to load seat reservations
+                .FirstOrDefault(st => st.ShowTimeId == id);
 
             if (showTime == null)
             {
-                TempData["Error"] = "Showtime not found.";
+                TempData["Info"] = "Showtime not found.";
+                return RedirectToAction("ShowTimeManagement");
+            }
+
+            // Check if there are any seat reservations associated with this showtime
+            if (showTime.SeatReservations.Any())
+            {
+                TempData["Info"] = "Cannot delete the showtime because there are existing seat reservations.";
                 return RedirectToAction("ShowTimeManagement");
             }
 
@@ -714,11 +733,12 @@ public class AdminController : Controller
         catch (Exception ex)
         {
             // Log the exception if necessary
-            TempData["Error"] = "An error occurred while deleting the showtime. Please try again.";
+            TempData["Info"] = "An error occurred while deleting the showtime. Please try again.";
         }
 
         return RedirectToAction("ShowTimeManagement");
     }
+
 
     private void MarkAllSeatsAsAvailable(int hallId)
     {
