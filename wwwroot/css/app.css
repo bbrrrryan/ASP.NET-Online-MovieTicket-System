@@ -344,12 +344,12 @@ table tbody tr:hover {
 }
 
 .sort-link.asc::after {
-    content: "▲"; /* 升序箭头 */
+    content: "▼"; /* 升序箭头 */
     margin-left: 5px;
 }
 
 .sort-link.des::after {
-    content: "▼"; /* 降序箭头 */
+    content: "▲"; /* 降序箭头 */
     margin-left: 5px;
 }
 

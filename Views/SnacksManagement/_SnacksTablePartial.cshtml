@@ -74,72 +74,83 @@
 
 </style>
 
-<table>
-
-    <thead>
-        <tr>
-            @foreach (var f in fields)
-            {
-                string d = "asc";
-                string c = "";
-
-                if (f == ViewBag.Sort)
+<form asp-action="SnackBulkDelete" method="post" id="bulkDeleteForm">
+    <table>
+        <thead>
+            <tr>
+                <th><input type="checkbox" id="selectAll" /></th>
+                @foreach (var f in fields)
                 {
-                    d = ViewBag.Dir == "des" ? "asc" : "des";
-                    c = ViewBag.Dir; // 'asc' or 'des'
+                    string d = "asc";
+                    string c = "";
+
+                    if (f == ViewBag.Sort)
+                    {
+                        d = ViewBag.Dir == "des" ? "asc" : "des";
+                        c = ViewBag.Dir; // 'asc' or 'des'
+                    }
+
+                    <th>
+                        <a data-ajax="true"
+                           data-ajax-update="#snackTableBody"
+                           data-ajax-loading="#loader"
+                           href="?name=@ViewBag.Name&sort=@f&dir=@d" class="sort-link @c" data-field="@f">@f</a>
+                    </th>
                 }
+                <th>IsAvailable</th>
+                <th>Action</th>
+            </tr>
+        </thead>
 
-                <th>
-                    <a data-ajax="true"
-                       data-ajax-update="#snackTableBody"
-                       data-ajax-loading="#loader"
-                       href="?name=@ViewBag.Name&sort=@f&dir=@d" class="sort-link @c" data-field="@f">@f</a>
+        <tbody style="text-decoration:none;">
+            @if (Model.Snacks != null && Model.Snacks.Any())
+            {
+                @foreach (var snack in Model.Snacks)
+                {
+                    <tr>
+                        <td><input type="checkbox" name="selectedIds" value="@snack.SnackId" class="select-item" /></td>
+                        <td>@snack.SnackId</td>
+                        <td>@snack.SnackName</td>
+                        <td>@snack.SnackPrice.ToString("C")</td>
+                        <td>@snack.IsAvailable</td>
+                        <td>
+                            <!-- Edit Button -->
+                            <form asp-action="SnackUpdate" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@snack.SnackId" />
+                                <button type="submit" id="EditButton" class="btn btn-primary">Edit</button>
+                            </form>
 
-                </th>
+                            <!-- Delete Button -->
+                            <form asp-action="SnackDelete" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@snack.SnackId" />
+                                <button type="submit" id="DeleteButton" class="btn btn-primary">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
             }
-
-            <th>Action</th>
-        </tr>
-    </thead>
-
-
-    <tbody style="text-decoration:none;">
-        @if (Model.Snacks != null && Model.Snacks.Any())
-        {
-            @foreach (var snack in Model.Snacks)
+            else
             {
                 <tr>
-                    <td>@snack.SnackId</td>
-                    <td>@snack.SnackName</td>
-                    <td>@snack.SnackPrice.ToString("C")</td>
-                    <td>@snack.IsAvailable</td>
-
-                    <td>
-                        <!-- Edit Button using POST -->
-                        <form asp-action="SnackUpdate" method="post" class="d-inline">
-                            <input type="hidden" name="id" value="@snack.SnackId" />
-                            <button type="submit" id="EditButton" class="btn btn-primary">Edit</button>
-                        </form>
-
-                        <!-- Delete Button using POST -->
-                        <form asp-action="SnackDelete" method="post" class="d-inline">
-                            <input type="hidden" name="id" value="@snack.SnackId" />
-                            <button type="submit" id="DeleteButton" class="btn btn-primary">Delete</button>
-                        </form>
-                    </td>
+                    <td colspan="10">No snacks available.</td>
                 </tr>
             }
-        }
-        else
-        {
-            <tr>
-                <td colspan="10">No snacks available.</td>
-            </tr>
-        }
+        </tbody>
+    </table>
 
-    </tbody>
+    <!-- Bulk delete button -->
+    <button type="submit" class="btn btn-danger">Delete Selected</button>
+</form>
 
-</table>
+
+<script>
+    document.getElementById("selectAll").addEventListener("change", function () {
+        const checkboxes = document.querySelectorAll(".select-item");
+        checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+    });
+
+</script>
+
 
 @{
     var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
