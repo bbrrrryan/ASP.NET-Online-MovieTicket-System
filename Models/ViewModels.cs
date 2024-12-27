@@ -250,8 +250,27 @@ public class ShowTimeInsertVM
     public TimeSpan ShowTimeSpan { get; set; }
     public int SeatsAvailable { get; set; }
 
+    public List<ShowTimeItemVM> ShowTimes { get; set; } = new List<ShowTimeItemVM>();
     public List<SelectListItem> Movies { get; set; } = new List<SelectListItem>();
     public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
+}
+
+public class ShowTimeItemVM
+{
+    public int MovieId { get; set; }
+    public int HallId { get; set; }
+    public DateTime ShowDate { get; set; }
+    public TimeSpan ShowTimeSpan { get; set; }
+    public int SeatsAvailable { get; set; }
+}
+
+public class ShowTimeEntry
+{
+    public int MovieId { get; set; }
+    public int HallId { get; set; }
+    public DateTime ShowDate { get; set; }
+    public TimeSpan ShowTimeSpan { get; set; }
+    public int SeatsAvailable { get; set; }
 }
 
 public class ShowTimeUpdate

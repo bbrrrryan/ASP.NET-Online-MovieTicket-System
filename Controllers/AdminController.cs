@@ -8,7 +8,7 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
-//[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin")]
 public class AdminController : Controller
 {
     private readonly DB db;
@@ -460,85 +460,58 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult ShowTimeAdd(ShowTimeInsertVM vm)
     {
-        if (ModelState.IsValid)
+        if (vm.ShowTimes == null || !vm.ShowTimes.Any())
         {
+            ModelState.AddModelError("", "Please add at least one showtime.");
+        }
 
-            // Validate ShowTimeSpan (1 AM to 10 AM should not be allowed)
-            if (vm.ShowTimeSpan.Hours >= 1 && vm.ShowTimeSpan.Hours < 10)
+        foreach (var showtime in vm.ShowTimes)
+        {
+            if (showtime.ShowTimeSpan.Hours >= 1 && showtime.ShowTimeSpan.Hours < 10)
             {
-                ModelState.AddModelError("ShowTimeSpan", "Showtime cannot be between 1 AM and 10 AM.");
+                ModelState.AddModelError("ShowTimes", "Showtime cannot be between 1 AM and 10 AM.");
+                continue;
+            }
+
+            var selectedHall = db.Halls.FirstOrDefault(h => h.HallId == showtime.HallId);
+
+            if (selectedHall == null)
+            {
+                ModelState.AddModelError("ShowTimes", "Invalid Hall selected.");
+                continue;
+            }
+
+            if (showtime.SeatsAvailable > selectedHall.NumberOfSeats)
+            {
+                ModelState.AddModelError("ShowTimes", $"Seats available cannot exceed {selectedHall.NumberOfSeats} for Hall {selectedHall.Name}.");
+                continue;
             }
 
             if (ModelState.IsValid)
             {
-                // Fetch the selected hall from the database to get the number of seats
-                var selectedHall = db.Halls.FirstOrDefault(h => h.HallId == vm.HallId);
-
-                if (selectedHall != null)
+                var newShowTime = new ShowTime
                 {
-                    // Ensure SeatsAvailable does not exceed the hall's number of seats
-                    if (vm.SeatsAvailable > selectedHall.NumberOfSeats)
-                    {
-                        ModelState.AddModelError("SeatsAvailable", $"Seats available cannot exceed the number of seats ({selectedHall.NumberOfSeats}) in the selected hall.");
-                        vm.SeatsAvailable = selectedHall.NumberOfSeats; // Default to the hall's number of seats
-                    }
-                }
-                else
-                {
-                    ModelState.AddModelError("HallId", "The selected hall is invalid.");
-                }
+                    MovieId = showtime.MovieId,
+                    HallId = showtime.HallId,
+                    ShowDate = showtime.ShowDate,
+                    ShowTimeSpan = showtime.ShowTimeSpan,
+                    SeatsAvailable = showtime.SeatsAvailable
+                };
 
-                if (ModelState.IsValid)
-                {
-                    try
-                    {
-                        var newShowTime = new ShowTime
-                        {
-                            MovieId = vm.MovieId,
-                            HallId = vm.HallId,
-                            ShowDate = vm.ShowDate,
-                            ShowTimeSpan = vm.ShowTimeSpan,
-                            SeatsAvailable = vm.SeatsAvailable
-                        };
-
-                        // Add the new showtime to the database
-                        db.ShowTimes.Add(newShowTime);
-                        db.SaveChanges();
-
-                        // Mark the appropriate number of seats as available
-                        MarkSeatsAsAvailable(selectedHall, vm.SeatsAvailable);
-
-                        TempData["Info"] = "Showtime added successfully.";
-                        return RedirectToAction("ShowTimeManagement");
-                    }
-                    catch (Exception ex)
-                    {
-                        TempData["Error"] = "An error occurred while adding the showtime. Please try again.";
-                    }
-                }
+                db.ShowTimes.Add(newShowTime);
             }
         }
 
-        // If validation fails, repopulate the SelectLists for movies and halls
-        var movies = db.Movies.ToList();
-        var halls = db.Halls.ToList();
-
-        var movieSelectList = movies.Select(m => new SelectListItem
+        if (ModelState.IsValid)
         {
-            Value = m.MovieId.ToString(),
-            Text = m.MovieName,
-            Selected = m.MovieId == vm.MovieId
-        }).ToList();
+            db.SaveChanges();
+            TempData["Info"] = "Showtimes added successfully.";
+            return RedirectToAction("ShowTimeManagement");
+        }
 
-        var hallSelectList = halls.Select(h => new SelectListItem
-        {
-            Value = h.HallId.ToString(),
-            Text = h.Name,
-            Selected = h.HallId == vm.HallId
-        }).ToList();
-
-        vm.Movies = movieSelectList;
-        vm.Halls = hallSelectList;
+        // Repopulate select lists on validation failure
+        vm.Movies = db.Movies.Select(m => new SelectListItem { Value = m.MovieId.ToString(), Text = m.MovieName }).ToList();
+        vm.Halls = db.Halls.Select(h => new SelectListItem { Value = h.HallId.ToString(), Text = h.Name }).ToList();
 
         return View("ShowTime/ShowTimeAdd", vm);
     }
