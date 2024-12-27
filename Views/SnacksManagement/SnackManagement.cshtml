@@ -102,23 +102,29 @@
 
 <div class="chart-row" style="display: flex;">
 
-	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; ">
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column;">
 
 		<form data-ajax="true"
 			  data-ajax-update="#snackTableBody"
 			  data-ajax-loading="#loader"
-			  id="f">
-			<div class="search-container">
+			  id="f"
+			  style="display: flex; align-items: center; justify-content: space-between;">
+
+			<div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
 				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search snacks..." })
 				<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
 			</div>
+
+			<button type="submit" form="bulkDeleteForm" id="deleteButton">Delete Selected</button>
 		</form>
 
-
-		<div id="snackTableBody">
-			<partial name="_SnacksTablePartial">
-		</div>
+		<form asp-action="SnackBulkDelete" method="post" id="bulkDeleteForm">
+			<div id="snackTableBody">
+				<partial name="_SnacksTablePartial">
+			</div>
+		</form>
 	</div>
+
 
 	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; align-items: center; width:600px; margin-top: 0;height:1130px;">
 		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Top 5 Selling Snacks</h3>
@@ -154,6 +160,11 @@
 
 @section foot {
 	<script>
+		document.getElementById("selectAll").addEventListener("change", function () {
+			const checkboxes = document.querySelectorAll(".select-item");
+			checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+		});
+
 		// 防抖处理输入事件
 		let debounceTimer = null;
 
@@ -192,7 +203,10 @@
 							beginAtZero: true
 						},
 						x: {
-							display: true // 显示 X 轴标签（Snack 名称）
+							display: true, // 显示 X 轴标签（Snack 名称）
+							ticks: {
+								align: 'center', // Align the text in the center
+							}
 						}
 					},
 					plugins: {

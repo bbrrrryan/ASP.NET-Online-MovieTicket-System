@@ -4,7 +4,7 @@
 
 
 @{
-    string[] fields = ["Id", "Name", "Price"];
+    string[] fields = ["Name", "Price"];
 }
 
 @Html.Hidden("sort", "", new { form = "f" })
@@ -74,11 +74,12 @@
 
 </style>
 
-<form asp-action="SnackBulkDelete" method="post" id="bulkDeleteForm">
+
     <table>
         <thead>
             <tr>
                 <th><input type="checkbox" id="selectAll" /></th>
+                <th>Id</th>
                 @foreach (var f in fields)
                 {
                     string d = "asc";
@@ -138,9 +139,7 @@
         </tbody>
     </table>
 
-    <!-- Bulk delete button -->
-    <button type="submit" class="btn btn-danger">Delete Selected</button>
-</form>
+
 
 
 <script>

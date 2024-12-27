@@ -247,6 +247,12 @@ public class SnacksManagementController : Controller
     {
         var snack = db.Snacks.Find(id);
 
+        if (snack == null)
+        {
+            TempData["Info"] = $"Snack not found. Provided ID: {id}";
+        }
+
+
         if (snack != null)
         {
             try

@@ -19,7 +19,6 @@ public class MoviesManagementController : Controller
         this.hp = hp;
     }
 
-    //[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
     public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
     {
         ViewBag.Name = name = name?.Trim() ?? "";
@@ -284,5 +283,51 @@ public class MoviesManagementController : Controller
         return RedirectToAction("MovieManagement");
     }
 
+    [HttpPost]
+    public IActionResult MovieBulkDelete(int[] selectedIds)
+    {
+        if (selectedIds == null || !selectedIds.Any())
+        {
+            TempData["Info"] = "No movies selected for deletion.";
+            return RedirectToAction("MovieManagement");
+        }
+
+        foreach (var id in selectedIds)
+        {
+            var movie = db.Movies.Find(id);
+            if (movie != null)
+            {
+                try
+                {
+                    // 删除图片文件
+                    hp.DeletePhoto(movie.MovieBanner, "banner");
+                    hp.DeletePhoto(movie.MoviePoster, "poster");
+                    // 删除数据库中的记录
+                    db.Movies.Remove(movie);
+                }
+                catch (Exception ex)
+                {
+                    TempData["Info"] = $"Error deleting movie with ID {id}: {ex.Message}";
+                    continue; // 继续删除其他项目
+                }
+            }
+            else
+            {
+                TempData["Info"] = $"Movie with ID {id} not found.";
+            }
+        }
+
+        try
+        {
+            db.SaveChanges();
+            TempData["Info"] = "Selected movies deleted successfully.";
+        }
+        catch (Exception ex)
+        {
+            TempData["Info"] = $"Error saving changes: {ex.Message}";
+        }
+
+        return RedirectToAction("MovieManagement");
+    }
 
 }
