@@ -394,3 +394,41 @@ public class ReservationDetailsVM
     public ShowTime ShowTime { get; set; }
     public List<SeatReservation> Reservations { get; set; }
 }
+
+public class ShoppingCartViewModel
+{
+    public List<CartItem> Snacks { get; set; }
+    public List<SeatReservationDetail> SeatReservations { get; set; }
+}
+
+
+public class SeatReservationDetail
+{
+    public string SeatReservationId { get; set; }
+    public string TicketId { get; set; }
+    public string MovieName { get; set; }
+    public string MoviePhoto { get; set; }
+    public DateTime ShowDate { get; set; }
+    public string HallName { get; set; }
+    public string SeatId { get; set; }
+    public decimal SeatPrice { get; set; }
+}
+
+public class SnackOrderViewModel
+{
+    public SnackOrder SnackOrder { get; set; }
+    public IEnumerable<TicketDetailViewModel> Tickets { get; set; }
+}
+
+public class TicketDetailViewModel
+{
+    public string TicketId { get; set; }
+    public string MovieName { get; set; }
+    public string MoviePhoto { get; set; } // Path to movie poster image
+    public DateTime ShowDate { get; set; } // Showtime date
+    public string HallName { get; set; } // Name of the hall
+    public int ShowTimeId { get; set; } // ID of the showtime
+    public string Seats { get; set; } // Comma-separated list of seat numbers
+    public decimal TicketPrice { get; set; } // Price per ticket
+    public decimal TotalPrice { get; set; } // Total price for this ticket
+}
