@@ -261,6 +261,10 @@ namespace Demo.Migrations
                     b.Property<int>("ShowTimeId")
                         .HasColumnType("int");
 
+                    b.Property<string>("TicketId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(10)");
+
                     b.HasKey("ReservationId");
 
                     b.HasIndex("PersonId");
@@ -268,6 +272,8 @@ namespace Demo.Migrations
                     b.HasIndex("SeatId");
 
                     b.HasIndex("ShowTimeId");
+
+                    b.HasIndex("TicketId");
 
                     b.ToTable("SeatReservations");
                 });
@@ -311,6 +317,11 @@ namespace Demo.Migrations
 
                     b.Property<bool>("IsAvailable")
                         .HasColumnType("bit");
+
+                    b.Property<string>("SnackDescription")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("SnackName")
                         .IsRequired()
@@ -381,12 +392,6 @@ namespace Demo.Migrations
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
 
-                    b.Property<string>("ReservationId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SeatReservationReservationId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -395,13 +400,12 @@ namespace Demo.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TicketId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(10)");
 
                     b.HasKey("SnackOrderId");
 
                     b.HasIndex("PersonId");
-
-                    b.HasIndex("SeatReservationReservationId");
 
                     b.HasIndex("TicketId");
 
@@ -414,19 +418,19 @@ namespace Demo.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<bool>("IsPayment")
+                        .HasColumnType("bit");
+
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
 
-                    b.Property<int>("SnackOrderId")
-                        .HasColumnType("int");
-
-                    b.Property<double>("TicketPrice")
+                    b.Property<decimal>("TicketPrice")
                         .HasPrecision(6, 2)
-                        .HasColumnType("float(6)");
+                        .HasColumnType("decimal(6,2)");
 
-                    b.Property<double>("TotalPrice")
+                    b.Property<decimal>("TotalPrice")
                         .HasPrecision(6, 2)
-                        .HasColumnType("float(6)");
+                        .HasColumnType("decimal(6,2)");
 
                     b.HasKey("TicketId");
 
@@ -535,11 +539,19 @@ namespace Demo.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("Demo.Models.Ticket", "Ticket")
+                        .WithMany("SeatReservations")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Person");
 
                     b.Navigation("Seat");
 
                     b.Navigation("ShowTime");
+
+                    b.Navigation("Ticket");
                 });
 
             modelBuilder.Entity("Demo.Models.ShowTime", b =>
@@ -585,20 +597,18 @@ namespace Demo.Migrations
                     b.HasOne("Demo.Models.Person", "Person")
                         .WithMany()
                         .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Demo.Models.SeatReservation", "SeatReservation")
+                    b.HasOne("Demo.Models.Ticket", "Ticket")
                         .WithMany()
-                        .HasForeignKey("SeatReservationReservationId");
-
-                    b.HasOne("Demo.Models.Ticket", null)
-                        .WithMany("SnackOrders")
-                        .HasForeignKey("TicketId");
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("Person");
 
-                    b.Navigation("SeatReservation");
+                    b.Navigation("Ticket");
                 });
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
@@ -636,7 +646,7 @@ namespace Demo.Migrations
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
                 {
-                    b.Navigation("SnackOrders");
+                    b.Navigation("SeatReservations");
                 });
 #pragma warning restore 612, 618
         }

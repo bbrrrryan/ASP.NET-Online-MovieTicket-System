@@ -179,22 +179,22 @@ public class Ticket
     [Key, MaxLength(10)]
     public string TicketId { get; set; }
 
-    [ForeignKey("SnackOrder")]
-    public int SnackOrderId { get; set; }
-
     [ForeignKey("Person")]
     public int PersonId { get; set; }
 
     [Precision(6, 2)]
-    public double TicketPrice { get; set; }
+    public decimal TicketPrice { get; set; }
 
     [Precision(6, 2)]
-    public double TotalPrice { get; set; }
+    public decimal TotalPrice { get; set; }
+
+    public bool IsPayment { get; set; }
 
     public Person Person { get; set; }
 
-    public ICollection<SnackOrder> SnackOrders { get; set; }
+    public ICollection<SeatReservation> SeatReservations { get; set; }
 }
+
 
 public class ShowTime
 {
@@ -226,7 +226,8 @@ public class SnackOrder
 {
     [Key]
     public int SnackOrderId { get; set; }
-    public string? ReservationId { get; set; }
+    [ForeignKey("Ticket")]
+    public string TicketId { get; set; }
     public DateOnly Date { get; set; }
     public bool Paid { get; set; }
     public int PersonId { get; set; }
@@ -234,10 +235,15 @@ public class SnackOrder
     public string MemberEmail { get; set; }
     public string? StripeSessionId { get; set; }
 
-    public SeatReservation SeatReservation { get; set; }
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public Ticket Ticket { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.NoAction)]
     public Person Person { get; set; }
+
     public List<SnackItem> SnackItems { get; set; }
 }
+
 
 public class Snack
 {
@@ -253,6 +259,9 @@ public class Snack
 
     public string SnackPhotoURL { get; set; }
 
+    [MaxLength(200)]
+    public string SnackDescription { get; set; }
+
     // Navigation properties
     public List<SnackItem> SnackItems { get; set; }
 }
@@ -262,10 +271,10 @@ public class SnackItem
     [Key]
     public int SnackItemId { get; set; }
 
-    public int SnackOrderId { get; set; } // Foreign Key to SnackOrder
-    public string SnackId { get; set; }  // Foreign Key to Snack
+    public int SnackOrderId { get; set; } 
+    public string SnackId { get; set; }
 
-    public int Quantity { get; set; } // Quantity of the specific snack item
+    public int Quantity { get; set; }
 
     [Precision(6, 2)]
     public decimal totalprice { get; set; }
@@ -282,7 +291,6 @@ public class SeatReservation
     public int ShowTimeId { get; set; }
     public int PersonId { get; set; }
     public bool IsReservation { get; set; }
-
     public DateTime ReservationDate { get; set; }
 
     [DeleteBehavior(DeleteBehavior.NoAction)]
@@ -293,7 +301,13 @@ public class SeatReservation
 
     [DeleteBehavior(DeleteBehavior.NoAction)]
     public Person Person { get; set; }
+
+    [ForeignKey("Ticket")]
+    public string TicketId { get; set; } 
+
+    public Ticket Ticket { get; set; }
 }
+
 
 public class Seat
 {

@@ -104,9 +104,13 @@ public class AccountController : Controller
     }
 
     // GET: Account/AccessDenied
-    public IActionResult AccessDenied(string? returnURL)
+    public IActionResult AccessDenied()
     {
-        return View();
+        // 设置 TempData 信息
+        TempData["Info"] = "Access Denied.";
+
+        // 可以将用户重定向到主页，或者其他你希望展示的页面
+        return RedirectToAction("Index", "Home");
     }
 
 

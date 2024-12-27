@@ -6,7 +6,7 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
-//[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
+[Authorize(Roles = "Admin")] 
 public class MoviesManagementController : Controller
 {
     private readonly DB db;
@@ -98,6 +98,11 @@ public class MoviesManagementController : Controller
 
         }
 
+        if (TempData["Info"] == null) // 仅在没有成功消息时显示欢迎信息
+        {
+            TempData["Info"] = "Welcome To Movies Management.";
+        }
+
         return View("MovieManagement", viewModel);
     }
 
@@ -143,7 +148,7 @@ public class MoviesManagementController : Controller
             db.Movies.Add(newMovie);
             db.SaveChanges();
 
-            TempData["Info"] = "Movie inserted.";
+            TempData["Info"] = "New movie added successfully."; 
             return RedirectToAction("MovieManagement");
         }
 
@@ -170,6 +175,7 @@ public class MoviesManagementController : Controller
 
         if (movie == null)
         {
+            TempData["Info"] = "Movie not found.";
             return RedirectToAction("Index");
         }
 
@@ -190,6 +196,7 @@ public class MoviesManagementController : Controller
             MovieCategories = categories
         };
 
+        TempData["Info"] = "Edit the details of the selected movie below.";
         return View("MovieUpdate", model);
     }
 
@@ -200,6 +207,7 @@ public class MoviesManagementController : Controller
 
         if (movie == null)
         {
+            TempData["Info"] = "Movie not found.";
             return RedirectToAction("Index");
         }
 

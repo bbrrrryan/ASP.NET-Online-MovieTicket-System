@@ -40,11 +40,11 @@ public class HomeController : Controller
     }
 
     [HttpGet]
-    public IActionResult SearchMovies(string? name)
+    public IActionResult SearchMovies(string? query)
     {
         // Your logic to fetch the search results based on the query
         var results = db.Movies
-                        .Where(m => m.MovieName.Contains(name))
+                        .Where(m => m.MovieName.Contains(query) || m.MovieCategory.Name.Contains(query))
                         .ToList();
 
         return Json(results); // Partial view to return the results

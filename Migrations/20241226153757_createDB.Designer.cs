@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Demo.Migrations
 {
     [DbContext(typeof(DB))]
-    [Migration("20241225173938_createDB")]
+    [Migration("20241226153757_createDB")]
     partial class createDB
     {
         /// <inheritdoc />
@@ -264,6 +264,10 @@ namespace Demo.Migrations
                     b.Property<int>("ShowTimeId")
                         .HasColumnType("int");
 
+                    b.Property<string>("TicketId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(10)");
+
                     b.HasKey("ReservationId");
 
                     b.HasIndex("PersonId");
@@ -271,6 +275,8 @@ namespace Demo.Migrations
                     b.HasIndex("SeatId");
 
                     b.HasIndex("ShowTimeId");
+
+                    b.HasIndex("TicketId");
 
                     b.ToTable("SeatReservations");
                 });
@@ -384,12 +390,6 @@ namespace Demo.Migrations
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
 
-                    b.Property<string>("ReservationId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SeatReservationReservationId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -398,13 +398,12 @@ namespace Demo.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TicketId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(10)");
 
                     b.HasKey("SnackOrderId");
 
                     b.HasIndex("PersonId");
-
-                    b.HasIndex("SeatReservationReservationId");
 
                     b.HasIndex("TicketId");
 
@@ -417,10 +416,10 @@ namespace Demo.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
-                    b.Property<int>("PersonId")
-                        .HasColumnType("int");
+                    b.Property<bool>("IsPayment")
+                        .HasColumnType("bit");
 
-                    b.Property<int>("SnackOrderId")
+                    b.Property<int>("PersonId")
                         .HasColumnType("int");
 
                     b.Property<double>("TicketPrice")
@@ -538,11 +537,19 @@ namespace Demo.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("Demo.Models.Ticket", "Ticket")
+                        .WithMany("SeatReservations")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Person");
 
                     b.Navigation("Seat");
 
                     b.Navigation("ShowTime");
+
+                    b.Navigation("Ticket");
                 });
 
             modelBuilder.Entity("Demo.Models.ShowTime", b =>
@@ -588,20 +595,18 @@ namespace Demo.Migrations
                     b.HasOne("Demo.Models.Person", "Person")
                         .WithMany()
                         .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Demo.Models.SeatReservation", "SeatReservation")
+                    b.HasOne("Demo.Models.Ticket", "Ticket")
                         .WithMany()
-                        .HasForeignKey("SeatReservationReservationId");
-
-                    b.HasOne("Demo.Models.Ticket", null)
-                        .WithMany("SnackOrders")
-                        .HasForeignKey("TicketId");
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("Person");
 
-                    b.Navigation("SeatReservation");
+                    b.Navigation("Ticket");
                 });
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
@@ -639,7 +644,7 @@ namespace Demo.Migrations
 
             modelBuilder.Entity("Demo.Models.Ticket", b =>
                 {
-                    b.Navigation("SnackOrders");
+                    b.Navigation("SeatReservations");
                 });
 #pragma warning restore 612, 618
         }
