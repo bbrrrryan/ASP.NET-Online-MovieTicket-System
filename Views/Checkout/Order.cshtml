@@ -10,22 +10,24 @@
         margin: 20px;
     }
 
-    table {
+    .cart-table {
         width: 100%;
         border-collapse: collapse;
         background-color: #2f2f2f;
-        color: #fff;
+        color: white;
         margin: 20px 0;
     }
 
-    table th, table td {
+        .cart-table th, table td {
             padding: 15px;
             text-align: left;
             border-bottom: 1px solid #444;
         }
 
-        table th {
+        .cart-table th {
+            background: yellow;
             font-weight: bold;
+            color: black;
             font-size: 1.1em;
         }
 
@@ -40,42 +42,37 @@
         border-radius: 5px;
         cursor: pointer;
         text-align: center;
-        margin-top: 20px;
     }
 
         .button:hover {
             background-color: #c2185b;
         }
 
-   
-
 </style>
 
-<table class="table">
+
+<table class="cart-table">
     <tr>
-        <th>Id</th>
+        <th>No</th>
         <th>Date</th>
-      
-        <th>Count</th>
-        <th>Total</th>
         <th>Payment Status</th>
         <th>Details</th>
     </tr>
-    @foreach (SnackOrder o in Model)
+    @* Initialize the counter outside the loop *@
+    @{
+        int counter = 1; // Initialize the counter
+    }
+    @foreach (var o in Model)
     {
         <tr>
-            <td>@o.SnackOrderId</td>
+            <td>@counter</td> <!-- Display the counter -->
             <td>@o.Date.ToString("yyyy-MM-dd")</td>
-           
-            <td>@o.SnackItems.Sum(ol => ol.Quantity)</td>
-            <td>@o.SnackItems.Sum(ol => ol.Snack.SnackPrice * ol.Quantity)</td>
-            
             <td>@(o.Paid ? "Paid" : "Unpaid")</td>
             <td>
                 <button class="button" data-get="/CheckOut/OrderDetail/@o.SnackOrderId">Detail</button>
-
             </td>
         </tr>
+        counter++; // Increment the counter
     }
 </table>
 

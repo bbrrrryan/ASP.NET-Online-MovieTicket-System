@@ -8,6 +8,7 @@ using System.Net.Mail;
 using System.Net.Mime;
 using QRCoder;
 using Microsoft.EntityFrameworkCore;
+using System;
 
 namespace Demo.Controllers;
 
@@ -65,42 +66,118 @@ public class CheckOutController : Controller
     // GET: Product/ShoppingCart
     public IActionResult ShoppingCart()
     {
-        // TODO
+        int personId = GetCurrentPersonId();
+
+        // Retrieve the cart (only snacks for this user)
         var cart = hp.GetCart();
-        var m = db.Snacks.Where(s => cart.Keys.Contains(s.SnackId)).Select(s => new CartItem
+
+        // Get snacks for the current user
+        var snacks = db.Snacks
+            .Where(s => cart.Keys.Contains(s.SnackId))
+            .Select(s => new CartItem
+            {
+                Snack = s,
+                Quantity = cart[s.SnackId],
+                Subtotal = s.SnackPrice * cart[s.SnackId],
+            }).ToList();
+
+        // Fetch seat reservations for the current user
+        var groupedReservations = db.SeatReservations
+            .Where(sr => sr.PersonId == personId) // Filter by PersonId
+            .Join(db.Tickets, sr => sr.TicketId, t => t.TicketId, (sr, t) => new { sr, t })
+            .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.sr, temp.t, st })
+            .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.t, temp.st, m })
+            .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new
+            {
+                temp.sr.ReservationId,
+                temp.t.TicketId,
+                temp.m.MovieName,
+                temp.m.MoviePoster,
+                temp.m.Price, // Add Price from Movie table
+                temp.st.ShowDate,
+                h.Name,
+                temp.sr.SeatId,
+                temp.st.ShowTimeId
+            })
+            .GroupBy(x => new
+            {
+                x.MovieName,
+                x.MoviePoster,
+                x.ShowDate,
+                x.Name, // Hall name
+                x.ShowTimeId,
+                x.Price // Include Price in the grouping key
+            })
+            .Select(g => new SeatReservationDetail
+            {
+                MovieName = g.Key.MovieName,
+                MoviePhoto = g.Key.MoviePoster,
+                ShowDate = g.Key.ShowDate,
+                HallName = g.Key.Name,
+                SeatId = string.Join(", ", g.Select(x => x.SeatId.ToString())), // Combine seat IDs into a string
+                SeatPrice = g.Key.Price * g.Count() // Multiply the movie price by the seat count
+            })
+            .ToList();
+
+        // Create the shopping cart view model
+        var model = new ShoppingCartViewModel
         {
-            Snack = s,
-            Quantity = cart[s.SnackId],
-            Subtotal = s.SnackPrice * cart[s.SnackId],
-        });
+            Snacks = snacks,
+            SeatReservations = groupedReservations
+        };
 
-        if (Request.IsAjax()) return PartialView("_ShoppingCart", m);
+        // Return partial view for AJAX or full view for normal requests
+        if (Request.IsAjax())
+            return PartialView("_ShoppingCart", model);
 
-        return View(m);
+        return View(model);
     }
+
+
 
 
     [HttpPost]
     public IActionResult Checkout()
     {
-        // 1. Check if shopping cart is empty
+        // 1. Check if shopping cart is empty (snacks or tickets must exist)
         var cart = hp.GetCart();
-        if (cart.Count() == 0) return RedirectToAction("ShoppingCart");
+
+
+        var person = db.Persons.FirstOrDefault(p => p.Email == User.Identity.Name);
+      
+        var tickets = db.SeatReservations
+            .Where(sr => sr.PersonId == person.PersonId)
+            .Join(db.ShowTimes, sr => sr.ShowTimeId, st => st.ShowTimeId, (sr, st) => new { sr, st })
+            .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.st, m })
+            .Select(x => new
+            {
+                x.sr.ReservationId,
+                x.sr.SeatId,
+                x.m.Price,
+                x.m.MovieName
+            })
+            .ToList();
+
+        if (!cart.Any() && !tickets.Any()) return RedirectToAction("ShoppingCart");
 
         // 2. Create parent SnackOrder
-        var person = db.Persons.FirstOrDefault(p => p.Email == User.Identity.Name);
         if (person == null)
         {
             // Handle case where the person is not found
             return RedirectToAction("Error", new { message = "User not found in the system." });
         }
+        var unpaidTicket = db.Tickets
+  .Where(sr => sr.PersonId == person.PersonId && sr.IsPayment == false)
+  .Select(sr => sr.TicketId)
+  .FirstOrDefault();
         var snackOrder = new SnackOrder
         {
+            TicketId = unpaidTicket, // Set TicketId from the unpaid ticket
             Date = DateTime.Today.ToDateOnly(),
             Paid = false,
             MemberEmail = User.Identity!.Name!,
             Status = "not claimed",
-            PersonId= person.PersonId
+            PersonId = person.PersonId
         };
         db.SnackOrders.Add(snackOrder);
         db.SaveChanges();
@@ -108,25 +185,25 @@ public class CheckOutController : Controller
         // 3. Add items to SnackItems table
         foreach (var (snackId, quantity) in cart)
         {
-            // Retrieve the price of the snack from the database or other source
-            var snack = db.Snacks.Find(snackId); // Replace "Snacks" with your actual snack table name
-            if (snack == null) continue; // Ensure the snack exists
+            var snack = db.Snacks.Find(snackId);
+            if (snack == null) continue;
 
-            var totalPrice = snack.SnackPrice * quantity; // Calculate total price
+            var totalPrice = snack.SnackPrice * quantity;
 
             var snackItem = new SnackItem
             {
                 SnackOrderId = snackOrder.SnackOrderId,
                 SnackId = snackId,
                 Quantity = quantity,
-                totalprice = totalPrice // Store the total price
+                totalprice = totalPrice
             };
 
             db.SnackItems.Add(snackItem);
         }
-        db.SaveChanges();
 
-        // 4. Prepare Stripe Session options
+        
+
+        // 5. Prepare Stripe Session options
         var domain = "https://localhost:7023/";
         var options = new SessionCreateOptions
         {
@@ -136,6 +213,7 @@ public class CheckOutController : Controller
             Mode = "payment"
         };
 
+        // Add snack items to Stripe session
         foreach (var (snackId, quantity) in cart)
         {
             var snack = db.Snacks.Find(snackId);
@@ -156,7 +234,25 @@ public class CheckOutController : Controller
             });
         }
 
-        // 5. Create Stripe Session
+        // Add ticket items to Stripe session
+        foreach (var ticket in tickets)
+        {
+            options.LineItems.Add(new SessionLineItemOptions
+            {
+                PriceData = new SessionLineItemPriceDataOptions
+                {
+                    UnitAmount = (long)(ticket.Price * 100),
+                    Currency = "myr",
+                    ProductData = new SessionLineItemPriceDataProductDataOptions
+                    {
+                        Name = $"Ticket: {ticket.MovieName} (Seat {ticket.SeatId})"
+                    }
+                },
+                Quantity = 1
+            });
+        }
+
+        // 6. Create Stripe Session
         var service = new SessionService();
         Session session = service.Create(options);
 
@@ -165,7 +261,10 @@ public class CheckOutController : Controller
         db.SaveChanges();
 
         // Clear shopping cart and redirect to Stripe payment page
-        hp.SetCart();
+        //hp.SetCart(); // Clear snacks
+       
+        db.SaveChanges();
+
         Response.Headers.Add("Location", session.Url);
         return new StatusCodeResult(303);
     }
@@ -175,11 +274,15 @@ public class CheckOutController : Controller
 
     public IActionResult OrderConfirmation(string sessionId)
     {
+        var person = db.Persons.FirstOrDefault(p => p.Email == User.Identity.Name);
         if (string.IsNullOrEmpty(sessionId))
         {
+            hp.SetCart(); // Clear snacks
+            db.SeatReservations.RemoveRange(db.SeatReservations.Where(sr => sr.PersonId == person.PersonId && !sr.IsReservation)); // Clear tickets where IsReservation is false
+            db.SaveChanges(); // Make sure changes are saved
             return View("Failed");
         }
-
+      
         var sessionService = new SessionService();
         Session session = sessionService.Get(sessionId);
 
@@ -189,26 +292,71 @@ public class CheckOutController : Controller
             var snackOrder = db.SnackOrders
                                .Include(o => o.SnackItems) // Include related SnackItems
                                .ThenInclude(i => i.Snack)  // Include related Snacks
+                               .Include(o => o.Ticket)    // Include related Tickets
                                .SingleOrDefault(o => o.StripeSessionId == sessionId);
 
             if (snackOrder != null)
             {
+                // Mark the SnackOrder as paid
                 snackOrder.Paid = true;
+                var ticketss = db.Tickets
+                            .Where(t => t.PersonId == snackOrder.PersonId && !t.IsPayment)
+                            .ToList();
+                foreach (var ticket in ticketss)
+                {
+                    ticket.IsPayment = true; // Mark tickets as paid
+
+                    
+                }
+                var tickets = db.SeatReservations
+     .Where(sr => sr.PersonId == person.PersonId)
+     .Join(db.ShowTimes, sr => sr.ShowTimeId, st => st.ShowTimeId, (sr, st) => new { sr, st })
+     .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.st, m })
+     .Select(x => new
+     {
+         x.sr.ReservationId,
+         x.sr.SeatId,
+         x.m.Price,
+         x.m.MovieName,
+         x.m.MovieId // Include MovieId in the projection
+     })
+     .ToList();
+                foreach (var ticket in tickets)
+                {
+                    
+
+                    // Update NumOfPurchase in Movies based on ticket purchases
+                    var movie = db.Movies.SingleOrDefault(m => m.MovieId == ticket.MovieId);
+                    if (movie != null)
+                    {
+                        movie.NumOfPurchase++; // Increment the number of purchases
+                    }
+                }
+
+                // Update IsReservation for SeatReservations
+                var seatReservations = db.SeatReservations
+                                          .Where(sr => sr.PersonId == snackOrder.PersonId && !sr.IsReservation)
+                                          .ToList();
+                foreach (var reservation in seatReservations)
+                {
+                    reservation.IsReservation = true; // Mark reservations as reserved
+                }
+
                 db.SaveChanges();
 
                 // Fetch the SnackId(s) from the related SnackItems
                 var snackIds = snackOrder.SnackItems.Select(i => i.SnackId).ToList();
 
-                //// Generate and send receipt email
+                // Generate and send receipt email
                 SendEReceiptWithQrCode(snackOrder);
 
                 return RedirectToAction("Success", new { snackIds = string.Join(",", snackIds) });
             }
         }
+      
 
         return View("Failed");
     }
-
 
     public IActionResult Success(int id)
     {
@@ -402,18 +550,66 @@ public class CheckOutController : Controller
 
     public IActionResult OrderDetail(int id)
     {
-        // Fetch the order, including related data
-        var m = db.SnackOrders.Include(o => o.SnackItems)
+        // Fetch the snack order, including related data
+        var snackOrder = db.SnackOrders
+            .Include(o => o.SnackItems)
             .ThenInclude(ol => ol.Snack)
             .FirstOrDefault(o => o.SnackOrderId == id && o.MemberEmail == User.Identity!.Name);
 
-        if (m == null)
+        if (snackOrder == null)
             return RedirectToAction("Order");
 
+        // Fetch tickets associated with the snack order and ensure they are linked by SnackOrderId
+        var tickets = db.SnackOrders
+     .Where(so => so.SnackOrderId == id && so.MemberEmail == User.Identity!.Name) // Filter by SnackOrderId
+     .Join(db.Tickets, so => so.TicketId, t => t.TicketId, (so, t) => new { so, t })
+     .Join(db.SeatReservations, temp => temp.t.TicketId, sr => sr.TicketId, (temp, sr) => new { temp.so, temp.t, sr })
+     .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.so, temp.t, temp.sr, st })
+     .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.so, temp.t, temp.sr, temp.st, m })
+     .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.so, temp.t, temp.sr, temp.st, temp.m, h })
+     .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
+     {
+         temp.t.TicketId,
+         temp.t.TicketPrice,
+         temp.t.TotalPrice,
+         temp.m.MovieName,
+            temp.m.MoviePoster,
+         temp.st.ShowDate,
+         temp.st.ShowTimeId,
+         HallName = temp.h.Name, // Hall Name
+         s.SeatId, // Seat ID
+         s.SeatRow, // Seat Row
+         s.SeatColumn // Seat Column
+     })
+     .GroupBy(x => new
+     {
+         x.TicketId,
+         x.MovieName,
+         x.MoviePoster,
+         x.ShowDate,
+         x.HallName,
+         x.ShowTimeId,
+         x.TicketPrice,
+         x.TotalPrice
+     })
+     .Select(g => new TicketDetailViewModel
+     {
+         TicketId = g.Key.TicketId,
+         MovieName = g.Key.MovieName,
+         MoviePhoto = g.Key.MoviePoster,
+         ShowDate = g.Key.ShowDate,
+         HallName = g.Key.HallName,
+         ShowTimeId = g.Key.ShowTimeId,
+         TicketPrice = g.Key.TicketPrice,
+         TotalPrice = g.Key.TotalPrice,
+         Seats = string.Join(", ", g.Select(x => $"R- {x.SeatRow}, C- {x.SeatColumn}"))
+     })
+     .ToList();
+
         // Generate QR Code only if the order is paid
-        if (m.Paid)
+        if (snackOrder.Paid)
         {
-            string qrCodeText = $"Order ID: {m.SnackOrderId}";
+            string qrCodeText = $"Order ID: {snackOrder.SnackOrderId}";
             byte[] qrCodeBytes = qRCodeGeneratorHelper.GenerateQRCode(qrCodeText);
             string qrCodeBase64 = $"data:image/png;base64,{Convert.ToBase64String(qrCodeBytes)}";
 
@@ -421,8 +617,17 @@ public class CheckOutController : Controller
             ViewBag.QRCodeImageUrl = qrCodeBase64;
         }
 
-        return View(m);
+        // Prepare the view model
+        var model = new SnackOrderViewModel
+        {
+            SnackOrder = snackOrder, // Assign the snack order
+            Tickets = tickets // Assign the tickets list
+        };
+
+        return View(model);
     }
+
+
     [HttpPost]
     public IActionResult ClaimOrder([FromBody] ClaimOrderRequest request)
     {
@@ -463,5 +668,17 @@ public class CheckOutController : Controller
     public class ClaimOrderRequest
     {
         public string QrCodeText { get; set; }
+    }
+
+    private int GetCurrentPersonId()
+    {
+        var personId = HttpContext.Session.GetInt32("PersonId");
+        if (personId.HasValue)
+        {
+            return personId.Value;
+        }
+
+        // If session does not contain PersonId, handle the case (e.g., redirect to login)
+        throw new InvalidOperationException("PersonId is not available. Please log in.");
     }
 }
