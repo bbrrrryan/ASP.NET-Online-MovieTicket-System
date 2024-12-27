@@ -26,6 +26,9 @@ public class MoviesManagementController : Controller
         var searched = db.Movies.Include(m => m.MovieCategory)
                                 .Where(m => m.MovieName.Contains(name));
 
+        // 总记录数
+        ViewBag.TotalMoviesCount = db.Movies.Count(); // 计算整个 Movie 表的记录数
+
         // Add chart data: Get NumOfPurchase for the movies
         ViewBag.PurchasesData = searched.Select(m => m.NumOfPurchase).ToList();
 
@@ -48,9 +51,6 @@ public class MoviesManagementController : Controller
             })
             .ToList();
 
-
-
-
         var latestMovie = db.Movies
                             .Where(m => m.ReleaseDate >= DateOnly.FromDateTime(DateTime.Now))
                             .OrderBy(m => m.ReleaseDate)
@@ -58,7 +58,6 @@ public class MoviesManagementController : Controller
 
         ViewBag.Sort = sort;
         ViewBag.Dir = dir;
-
 
         ViewBag.LatestMovie = latestMovie;
 
@@ -94,7 +93,6 @@ public class MoviesManagementController : Controller
         if (Request.IsAjax())
         {
             return PartialView("_MoviesTablePartial", viewModel);
-
         }
 
         if (TempData["Info"] == null) // 仅在没有成功消息时显示欢迎信息

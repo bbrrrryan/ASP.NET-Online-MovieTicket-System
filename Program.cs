@@ -58,15 +58,16 @@ app.UseRequestLocalization("en-MY");
 // Enable session before authentication
 app.UseSession();
 
+app.UseRouting();  // Ensure routing happens before authentication/authorization
+
 // Add authentication and authorization middleware
 app.UseAuthentication();    
-app.UseAuthorization();
-
-app.UseRouting();
+app.UseAuthorization();  // This should be after UseRouting() and before the next mapping
 
 // Map controller routes
 app.MapDefaultControllerRoute();
 
-app.MapHub<ChatHub>("/chatHub");    
+app.MapHub<ChatHub>("/chatHub");
+
 // Run the application
 app.Run();
