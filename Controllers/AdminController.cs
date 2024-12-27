@@ -378,17 +378,23 @@ public class AdminController : Controller
 
 
 
-    public IActionResult ShowTimeManagement(string? name, string? sort, string? dir, int page = 1)
+    public IActionResult ShowTimeManagement(string? name, string? sort, string? dir, DateTime? startDate, DateTime? endDate, int page = 1)
     {
         // (1) Searching ------------------------
         ViewBag.Name = name = name?.Trim() ?? "";
+        ViewBag.StartDate = startDate;
+        ViewBag.EndDate = endDate;
 
         var searchedShowTimes = db.ShowTimes
-                                  .Include(s => s.Movie)  // Include related entities if needed
-                                  .Include(s => s.Hall)
-                                  .Where(s => string.IsNullOrEmpty(name)
-                                  || s.Movie.MovieName.Contains(name)
-                                  || s.Hall.Name.Contains(name));
+                                   .Include(s => s.Movie) // Include related entities if needed
+                                   .Include(s => s.Hall)
+                                   .Where(s =>
+                                       (string.IsNullOrEmpty(name) ||
+                                       s.Movie.MovieName.Contains(name) ||
+                                       s.Hall.Name.Contains(name)) &&
+                                       (!startDate.HasValue || s.ShowDate >= startDate.Value) &&
+                                       (!endDate.HasValue || s.ShowDate <= endDate.Value)
+                                   );
 
         // (2) Sorting --------------------------
         ViewBag.Sort = sort;
@@ -412,14 +418,14 @@ public class AdminController : Controller
         // (3) Pagination -----------------------
         if (page < 1)
         {
-            return RedirectToAction(null, new { name, sort, dir, page = 1 });
+            return RedirectToAction(null, new { name, sort, dir, startDate, endDate, page = 1 });
         }
 
         var paginatedShowTimes = sortedShowTimes.ToPagedList(page, 10);
 
         if (page > paginatedShowTimes.PageCount && paginatedShowTimes.PageCount > 0)
         {
-            return RedirectToAction(null, new { name, sort, dir, page = paginatedShowTimes.PageCount });
+            return RedirectToAction(null, new { name, sort, dir, startDate, endDate, page = paginatedShowTimes.PageCount });
         }
 
         // (4) Preparing the ViewModel ----------
@@ -472,59 +478,49 @@ public class AdminController : Controller
     {
         if (vm.ShowTimes == null || !vm.ShowTimes.Any())
         {
-            ModelState.AddModelError("", "Please add at least one showtime.");
+            TempData["Info"] = "Please add at least one showtime.";
+            return RedirectToAction("ShowTimeAdd");
         }
 
         foreach (var showtime in vm.ShowTimes)
         {
             if (showtime.ShowTimeSpan.Hours >= 1 && showtime.ShowTimeSpan.Hours < 10)
             {
-                ModelState.AddModelError("ShowTimes", "Showtime cannot be between 1 AM and 10 AM.");
-                continue;
+                TempData["Info"] = "Showtime cannot be between 1 AM and 10 AM.";
+                return RedirectToAction("ShowTimeAdd");
             }
 
             var selectedHall = db.Halls.FirstOrDefault(h => h.HallId == showtime.HallId);
 
             if (selectedHall == null)
             {
-                ModelState.AddModelError("ShowTimes", "Invalid Hall selected.");
-                continue;
+                TempData["Info"] = "Invalid Hall selected.";
+                return RedirectToAction("ShowTimeAdd");
             }
 
             if (showtime.SeatsAvailable > selectedHall.NumberOfSeats)
             {
-                ModelState.AddModelError("ShowTimes", $"Seats available cannot exceed {selectedHall.NumberOfSeats} for Hall {selectedHall.Name}.");
-                continue;
+                TempData["Info"] = $"Seats available cannot exceed {selectedHall.NumberOfSeats} for Hall {selectedHall.Name}.";
+                return RedirectToAction("ShowTimeAdd");
             }
 
-            if (ModelState.IsValid)
+            var newShowTime = new ShowTime
             {
-                var newShowTime = new ShowTime
-                {
-                    MovieId = showtime.MovieId,
-                    HallId = showtime.HallId,
-                    ShowDate = showtime.ShowDate,
-                    ShowTimeSpan = showtime.ShowTimeSpan,
-                    SeatsAvailable = showtime.SeatsAvailable
-                };
+                MovieId = showtime.MovieId,
+                HallId = showtime.HallId,
+                ShowDate = showtime.ShowDate,
+                ShowTimeSpan = showtime.ShowTimeSpan,
+                SeatsAvailable = showtime.SeatsAvailable
+            };
 
-                db.ShowTimes.Add(newShowTime);
-            }
+            db.ShowTimes.Add(newShowTime);
         }
 
-        if (ModelState.IsValid)
-        {
-            db.SaveChanges();
-            TempData["Info"] = "Showtimes added successfully.";
-            return RedirectToAction("ShowTimeManagement");
-        }
-
-        // Repopulate select lists on validation failure
-        vm.Movies = db.Movies.Select(m => new SelectListItem { Value = m.MovieId.ToString(), Text = m.MovieName }).ToList();
-        vm.Halls = db.Halls.Select(h => new SelectListItem { Value = h.HallId.ToString(), Text = h.Name }).ToList();
-
-        return View("ShowTime/ShowTimeAdd", vm);
+        db.SaveChanges();
+        TempData["Info"] = "Showtimes added successfully.";
+        return RedirectToAction("ShowTimeManagement");
     }
+
 
     private void MarkSeatsAsAvailable(Hall selectedHall, int seatsAvailable)
     {
