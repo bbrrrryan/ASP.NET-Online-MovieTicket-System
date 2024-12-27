@@ -247,6 +247,12 @@ public class SnacksManagementController : Controller
     {
         var snack = db.Snacks.Find(id);
 
+        if (snack == null)
+        {
+            TempData["Info"] = $"Snack not found. Provided ID: {id}";
+        }
+
+
         if (snack != null)
         {
             try
@@ -269,4 +275,52 @@ public class SnacksManagementController : Controller
 
         return RedirectToAction("SnackManagement");
     }
+
+    [HttpPost]
+    public IActionResult SnackBulkDelete(string[] selectedIds)
+    {
+        if (selectedIds == null || !selectedIds.Any())
+        {
+            TempData["Info"] = "No snacks selected for deletion.";
+            return RedirectToAction("SnackManagement");
+        }
+
+        foreach (var id in selectedIds)
+        {
+            var snack = db.Snacks.Find(id);
+            if (snack != null)
+            {
+                try
+                {
+                    // 删除图片文件
+                    hp.DeletePhoto(snack.SnackPhotoURL, "snack");
+                    // 删除数据库中的记录
+                    db.Snacks.Remove(snack);
+                }
+                catch (Exception ex)
+                {
+                    TempData["Info"] = $"Error deleting snack with ID {id}: {ex.Message}";
+                    continue; // 继续删除其他项目
+                }
+            }
+            else
+            {
+                TempData["Info"] = $"Snack with ID {id} not found.";
+            }
+        }
+
+        try
+        {
+            db.SaveChanges();
+            TempData["Info"] = "Selected snacks deleted successfully.";
+        }
+        catch (Exception ex)
+        {
+            TempData["Info"] = $"Error saving changes: {ex.Message}";
+        }
+
+        return RedirectToAction("SnackManagement");
+    }
+
+
 }

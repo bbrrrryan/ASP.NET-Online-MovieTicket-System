@@ -344,12 +344,12 @@ table tbody tr:hover {
 }
 
 .sort-link.asc::after {
-    content: "▲"; /* 升序箭头 */
+    content: "▼"; /* 升序箭头 */
     margin-left: 5px;
 }
 
 .sort-link.des::after {
-    content: "▼"; /* 降序箭头 */
+    content: "▲"; /* 降序箭头 */
     margin-left: 5px;
 }
 
@@ -488,6 +488,28 @@ table img {
     font-weight: bold;
     color: #007bff;
 }
+
+/* Styles for the Delete Selected button */
+#deleteButton {
+    margin: 20px 0;
+    background: #0056b3; /* Dark blue */
+    border-radius: 5px;
+    padding: 10px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+    width: 130px;
+    text-decoration: none;
+    text-align: center; /* Center the text */
+    margin-right:20px;
+}
+
+    /* Hover effect for the Delete Selected button */
+    #deleteButton:hover {
+        background: #1e40af; /* Darker blue on hover */
+        transform: scale(1.05); /* Slight zoom effect */
+    }
 
 
 /* General styles for the button and form */

@@ -141,17 +141,21 @@
 		<form data-ajax="true"
 			  data-ajax-update="#movieTableBody"
 			  data-ajax-loading="#loader"
-			  id="f">
-			<div class="search-container">
+			  id="f"
+			  style="display: flex; align-items: center; justify-content: space-between;">
+			<div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
 				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
 				<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
 			</div>
+
+			<button type="submit" form="bulkDeleteForm" id="deleteButton">Delete Selected</button>
 		</form>
 
-
+		<form asp-action="MovieBulkDelete" method="post" id="bulkDeleteForm">
 		<div id="movieTableBody">
 			<partial name="_MoviesTablePartial">
 		</div>
+		</form>
 	</div>
 
 	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; align-items: center; width:600px; margin-top: 0;height:1130px
@@ -181,6 +185,11 @@
 
 @section foot {
 	<script>
+		document.getElementById("selectAll").addEventListener("change", function () {
+			const checkboxes = document.querySelectorAll(".select-item");
+			checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+		});
+
 		// 防抖处理输入事件
 		let debounceTimer = null;
 

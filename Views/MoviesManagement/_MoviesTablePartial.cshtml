@@ -5,7 +5,7 @@
 
 
 @{
-    string[] fields = ["Id", "Name", "Duration", "Price", "Category", "Num Of Purchase", "Release Date"];
+    string[] fields = ["Name", "Duration", "Price", "Category", "Num Of Purchase", "Release Date"];
 }
 
 @Html.Hidden("sort", "", new { form = "f" })
@@ -80,6 +80,8 @@
 
     <thead>
         <tr>
+            <th><input type="checkbox" id="selectAll" /></th>
+            <th>Id</th>
             @foreach (var f in fields)
             {
                 string d = "asc";
@@ -111,6 +113,7 @@
             @foreach (var movie in Model.Movies)
             {
                 <tr>
+                    <td><input type="checkbox" name="selectedIds" value="@movie.MovieId" class="select-item" /></td>
                     <td>@movie.MovieId</td>
                     <td>@movie.MovieName</td>
                     <td>@movie.Duration</td>
@@ -145,6 +148,14 @@
     </tbody>
 
 </table>
+
+<script>
+    document.getElementById("selectAll").addEventListener("change", function () {
+        const checkboxes = document.querySelectorAll(".select-item");
+        checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+    });
+
+</script>
 
 @{
     var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
