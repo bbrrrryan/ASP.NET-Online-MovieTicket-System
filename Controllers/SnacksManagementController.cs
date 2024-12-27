@@ -49,6 +49,8 @@ public class SnacksManagementController : Controller
 
         var s = sorted.ToPagedList(page, 10);
 
+        ViewBag.TotalSnackCount = db.Snacks.Count(); // 计算整个 Movie 表的记录数
+
         var totalPurchases = db.SnackItems.Sum(si => si.Quantity);
         var totalRevenue = db.SnackItems.Sum(si => si.totalprice);
         var newSnack = db.Snacks.OrderByDescending(sn => sn.SnackId).FirstOrDefault();
