@@ -50,13 +50,27 @@
 
 	<!-- Wave Chart Container -->
 	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
+		<!-- Title and Download Icon Row -->
+		<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+			<h3 style="margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
+			<!-- Download Icon for Wave Chart -->
+			<a href="#" style="font-size: 20px; color: #000;">
+				<i class="fa fa-download" aria-hidden="true"></i>
+			</a>
+		</div>
 		<canvas id="waveChart" width="400" height="250"></canvas>
 	</div>
 
 	<!-- Pie Chart Container -->
 	<div class="stat-card" style="flex: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Analytics</h3> <!-- Add Analysis Title -->
+		<!-- Title and Download Icon Row -->
+		<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+			<h3 style="margin-left: 10px; font-size: 24px;">Analytics</h3> <!-- Add Analysis Title -->
+			<!-- Download Icon for Pie Chart -->
+			<a href="#" style="font-size: 20px; color: #000;">
+				<i class="fa fa-download" aria-hidden="true"></i>
+			</a>
+		</div>
 		<canvas id="pieChart" width="200" height="100"></canvas>
 	</div>
 
