@@ -5,18 +5,48 @@
 }
 
 <style>
-    select{
-        border-radius:10px;
-        border:1px solid white;
-        width:80px;
-        background:black;
-        color:white;
+    select {
+        border-radius: 10px;
+        border: 1px solid white;
+        width: 80px;
+        background: black;
+        color: white;
     }
+
+    h1 {
+        color: #ffc107; /* Gold color reflecting GSC branding */
+    }
+
+    .confirm-button {
+       
+  
+        background-color: yellow;
+        color: black;
+        padding: 10px 20px;
+        margin-left:1200px;
+        margin-top:50px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        
+    }
+
+        .confirm-button:hover {
+            background-color: gold; /* Optional hover effect */
+        }
 </style>
+
 
 
 <!-- Menu Section -->
 <section class="menu">
+    <div style="display:flex;">
+    <h1>Food and beverage Selection</h1>
+    <a href="/Checkout/ShoppingCart">
+        <button class="confirm-button"type="button">Confirm</button>
+    </a>
+    </div>
+
     <h2 class="menu-title">Menu (Showing @Model.Count() items)</h2>
     <div class="menu-items">
         @foreach (var snack in Model)
@@ -51,40 +81,3 @@
     </div>
 </section>
 
-
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const dropdowns = document.querySelectorAll("select[name='quantity']");
-        const confirmButton = document.createElement("button");
-
-        // Create the confirm button
-        confirmButton.textContent = "Confirm";
-        confirmButton.style.display = "none";
-        confirmButton.style.position = "fixed";
-        confirmButton.style.bottom = "10px";
-      
-        confirmButton.style.backgroundColor = "yellow";
-        confirmButton.style.color = "black";
-        confirmButton.style.padding = "10px 20px";
-        confirmButton.style.width = "100%";
-        confirmButton.style.border = "none";
-        confirmButton.style.borderRadius = "5px";
-        confirmButton.style.cursor = "pointer";
-
-        document.body.appendChild(confirmButton);
-
-        // Add event listeners to all dropdowns
-        dropdowns.forEach(dropdown => {
-            dropdown.addEventListener("change", function () {
-                if (parseInt(this.value) > 0) {
-                    confirmButton.style.display = "block";
-                }
-            });
-        });
-
-        // Add click event to the confirm button
-        confirmButton.addEventListener("click", function () {
-            window.location.href = "/CheckOut/ShoppingCart"; // Replace with your desired URL
-        });
-    });
-</script>

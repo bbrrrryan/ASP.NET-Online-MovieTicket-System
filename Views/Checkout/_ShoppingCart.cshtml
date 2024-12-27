@@ -1,4 +1,89 @@
-﻿@model IEnumerable<CartItem>
+﻿
+
+
+@model ShoppingCartViewModel
+
+<div>
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Snacks Section -->
+            @foreach (var i in Model.Snacks)
+            {
+                var list = new SelectList(Enumerable.Range(1, 10), i.Quantity); <!-- Dropdown for quantities -->
+                <tr>
+                    <td>
+                        <img src="/products/@i.Snack.SnackPhotoURL" alt="@i.Snack.SnackName" class="product-image">
+                        <span>@i.Snack.SnackName</span>
+                    </td>
+                    <td>RM @i.Snack.SnackPrice.ToString("F2")</td>
+                    <td>
+                        <form data-ajax="true"
+                              data-ajax-update="#target"
+                              method="post"
+                              action="/CheckOut/UpdateCart">
+                            @Html.DropDownList("quantity", list, new { @class = "dropdown-quantity" })
+                            @Html.Hidden("snackId", i.Snack.SnackId)
+                            
+                        </form>
+                    </td>
+                    <td>RM @i.Subtotal.ToString("F2")</td>
+                </tr>
+            }
+
+            <!-- Tickets Section -->
+            @foreach (var ticket in Model.SeatReservations)
+            {
+                <tr>
+                    <td>
+                        <img src="/movies/@ticket.MoviePhoto" alt="@ticket.MovieName" class="movie-poster">
+                        <span>@ticket.MovieName</span><br />
+                        <span>Seat(s): @ticket.SeatId</span><br />
+                        <span>Hall: @ticket.HallName</span><br />
+                        <span>Show Date: @ticket.ShowDate.ToString("dd/MM/yyyy")</span>
+                    </td>
+                    <td colspan="2">1 Ticket</td> <!-- Single ticket per row -->
+                    <td>@ticket.SeatPrice.ToString("F2")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2"></td>
+                <td class="bold">Total Snacks</td>
+                <td class="bold">RM @Model.Snacks.Sum(i => i.Subtotal).ToString("F2")</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="cart-summary">
+        <p>Snacks Total: @Model.Snacks.Sum(i => i.Subtotal)</p>
+        <p>Tickets Total: @Model.SeatReservations.Sum(ticket => ticket.SeatPrice).ToString("F2")</p>
+        <p>Total Amount: @((Model.Snacks.Sum(i => i.Subtotal) + Model.SeatReservations.Sum(ticket => ticket.SeatPrice)).ToString("F2"))</p>
+        <button class="checkout-button" data-post="/CheckOut/Checkout">Confirm Order</button>
+    </div>
+</div>
+
+
+
+
+<script>
+    $(document).on('click', '[data-post]', function (e) {
+        e.preventDefault();
+        const url = e.target.dataset.post;
+        const f = $('<form>').appendTo(document.body)[0];
+        f.method = 'post';
+        f.action = url || location;
+        f.submit();
+    });
+</script>
 
 <style>
     /* General Table Styling */
@@ -66,66 +151,4 @@
         border-radius: 5px;
     }
 
-    
-
-    }
 </style>
-
-<div>
-    <table class="cart-table">
-        <thead>
-            <tr>
-                <th>Product</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Subtotal</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (CartItem i in Model)
-            {
-                var list = new SelectList(Enumerable.Range(1, 10), i.Quantity);
-                <tr>
-                    <td>
-                        <img src="/products/@i.Snack.SnackPhotoURL" alt="@i.Snack.SnackName">
-                        @i.Snack.SnackId - @i.Snack.SnackName
-                    </td>
-                    <td>RM @i.Snack.SnackPrice.ToString("F2")</td>
-                    <td>
-                        <form data-ajax="true"
-                              data-ajax-update="#target"
-                              method="post"
-                              action="/CheckOut/UpdateCart">
-                            @Html.DropDownList("quantity", list, new { @class = "dropdown-quantity" })
-                            @Html.Hidden("snacksId", i.Snack.SnackId)
-                        </form>
-                    </td>
-                    <td>RM @i.Subtotal.ToString("F2")</td>
-                </tr>
-            }
-        </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="2"></td>
-                <td class="bold">Total Quantity</td>
-                <td class="bold">RM @Model.Sum(i => i.Subtotal).ToString("F2")</td>
-            </tr>
-        </tfoot>
-    </table>
-
-    <div class="cart-summary">
-        <p><span class="bold">Grand Total: </span>RM @Model.Sum(i => i.Subtotal).ToString("F2")</p>
-        <button class="checkout-button" data-post="/CheckOut/Checkout">Confirm Order</button>
-    </div>
-</div>
-
-<script>
-    $(document).on('click', '[data-post]', function (e) {
-        e.preventDefault();
-        const url = e.target.dataset.post;
-        const f = $('<form>').appendTo(document.body)[0];
-        f.method = 'post';
-        f.action = url || location;
-        f.submit();
-    });
-</script>

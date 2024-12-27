@@ -272,7 +272,7 @@ public class MovieController : Controller
             db.SaveChanges();
 
             TempData["Info"] = "Successfully made a reservation.";
-            return RedirectToAction("Movies");
+            return RedirectToAction("Index","Checkout");
         }
         catch (InvalidOperationException ex)
         {

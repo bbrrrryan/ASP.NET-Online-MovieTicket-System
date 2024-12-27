@@ -1,109 +1,146 @@
-﻿@model SnackOrder
+﻿@model SnackOrderViewModel
 
 @{
     ViewBag.Title = "Product | Order Detail";
 }
 
-    <style>
-        td img {
-            width: 50px;
-            height: 50px;
-            border: 1px solid #333;
-            border-radius: 5px;
-            vertical-align: middle;
-        }
-
-        td:nth-child(3),
-        td:nth-child(4),
-        td:nth-child(5) {
-            text-align: right;
-        }
-
-        .bold {
-            font-weight: bold;
-        }
-    </style>
-
-
-
+<div style="display:flex;">
+    <p>
+        <button style="margin-right:30px;" data-get="/CheckOut/Order">Back</button>
+    </p>
+    @if (!Model.SnackOrder.Paid)
+    {
+        <p>
+            <form method="post" action="/CheckOut/ReCheckout">
+                <input type="hidden" name="orderId" value="@Model.SnackOrder.SnackOrderId" />
+                <button type="submit">Proceed to Checkout</button>
+            </form>
+        </p>
+    }
+</div>
 
 <h2>Order Detail</h2>
 
 <form class="form">
     <label>Id</label>
-    <span>@Model.SnackOrderId</span>
+    <span>@Model.SnackOrder.SnackOrderId</span>
     <br>
 
     <label>Date</label>
-    <span>@Model.Date.ToString("yyyy-MM-dd")</span>
+    <span>@Model.SnackOrder.Date.ToString("yyyy-MM-dd")</span>
     <br>
 
     <label>Paid</label>
-    <span>@(Model.Paid ? "Yes" : "No")</span>
+    <span>@(Model.SnackOrder.Paid ? "Yes" : "No")</span>
     <br>
 </form>
 
-@if (!Model.Paid)
+@if (Model.SnackOrder.Paid)
 {
-    <p>
-        <form method="post" action="/Product/ReCheckout">
-            <input type="hidden" name="orderId" value="@Model.SnackOrderId" />
-            <button type="submit" class="btn btn-primary">Proceed to Checkout</button>
-        </form>
-    </p>
+    <div class="qr-code" style="margin-top: 20px;">
+        <h4>QR Code for this Order</h4>
+        <img src="@ViewBag.QRCodeImageUrl" alt="QR Code" style="width: 150px; height: 150px; border: 1px solid #ccc;">
+    </div>
+}
+
+@if (Model.Tickets.Any())
+{
+    <h3>Tickets</h3>
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Movie</th>
+                <th>Hall</th>
+                <th>Show Date</th>
+                <th>Seats</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ticket in Model.Tickets) // Tickets is now IEnumerable<TicketDetailViewModel>
+            {
+                <tr>
+                    <td style="width:200px; height:300px;">
+                        <img src="~/poster/@ticket.MoviePhoto" alt="@ticket.MovieName" style="max-width: 100%; height: auto; object-fit: contain; display: block; filter: brightness(100%) contrast(100%);">
+                        @ticket.MovieName
+                    </td>
+                    <td>@ticket.HallName</td>
+                    <td>@ticket.ShowDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                       @foreach (var seat in ticket.Seats.Split(", "))
+                        {
+                          
+                                var seatDetails = seat.Split(' ');
+                                var row = seatDetails[0];
+                                var column = seatDetails[1];
+                            
+                            <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                                <span style="margin-right: 10px; font-weight: bold;">@row</span>
+                                <div style="width: 30px; height: 30px; background-color: #4CAF50; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-weight: bold;">
+                                    @column
+                                </div>
+                            </div>
+                        }
+                    </td>
+                    <td>@ticket.TicketPrice.ToString("C")</td>
+                </tr>
+            }
+
+            <tr>
+                <td colspan="4" class="bold">Total Ticket Price</td>
+                <td class="bold">@Model.Tickets.Sum(ticket => ticket.TicketPrice).ToString("C")</td>
+            </tr>
+        </tbody>
+    </table>
 }
 
 
-<p>
-    <button data-get="/CheckOut/Order">Back</button>
-</p>
+@if (Model.SnackOrder.SnackItems.Any())
+{
+    <h3>Snacks</h3>
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var snackItem in Model.SnackOrder.SnackItems)
+            {
+                decimal subtotal = snackItem.Snack.SnackPrice * snackItem.Quantity;
 
-
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>Id</th>
-            <th>Product</th>
-            <th>Price</th>
-            <th>Quantity</th>
-            <th>Subtotal</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var snackItem in Model.SnackItems)
-        {
-            // Assuming SnackItems has a navigation property `Snack` to access the product details
-            decimal subtotal = snackItem.Snack.SnackPrice * snackItem.Quantity;
+                <tr>
+                    <td>@snackItem.SnackItemId</td>
+                    <td>
+                        <img src="~/combo/@snackItem.Snack.SnackPhotoURL" alt="@snackItem.Snack.SnackName" style="width: 50px; height: 50px; margin-right: 10px;">
+                        @snackItem.Snack.SnackName
+                    </td>
+                    <td>@snackItem.Snack.SnackPrice.ToString("C")</td>
+                    <td>@snackItem.Quantity</td>
+                    <td>@subtotal.ToString("C")</td>
+                </tr>
+            }
 
             <tr>
-                <td>@snackItem.SnackItemId</td>
-                <td>
-                    <img src="@snackItem.Snack.SnackPhotoURL" alt="@snackItem.Snack.SnackName" style="width: 50px; height: 50px; margin-right: 10px;">
-                    @snackItem.Snack.SnackName
-                </td>
-                <td>@snackItem.Snack.SnackPrice.ToString("C")</td>
-                <td>@snackItem.Quantity</td>
-                <td>@subtotal.ToString("C")</td>
-                <td>
-                    @if (Model.Paid)
-                    {
-                        <div class="qr-code" style="margin-top: 20px;">
-                            <h4>QR Code for this Order</h4>
-                            <img src="@ViewBag.QRCodeImageUrl" alt="QR Code" style="width: 150px; height: 150px; border: 1px solid #ccc;">
-                        </div>
-                    }
-                </td>
+                <td colspan="3"></td>
+                <td class="bold">Total Quantity</td>
+                <td class="bold">@Model.SnackOrder.SnackItems.Sum(ol => ol.Snack.SnackPrice * ol.Quantity).ToString("C")</td>
             </tr>
-        }
+        </tbody>
+    </table>
+}
 
-        <tr>
-            <td colspan="3"></td>
-            <td class="bold">Total Quantity</td>
-            <td class="bold">@Model.SnackItems.Sum(ol => ol.Snack.SnackPrice * ol.Quantity).ToString("C")</td>
-        </tr>
-    </tbody>
-</table>
+
+
+<h3>Total</h3>
+<p class="bold">
+    Grand Total:
+    @((Model.SnackOrder.SnackItems.Sum(i => i.Snack.SnackPrice * i.Quantity) + Model.Tickets.Sum(t => t.TicketPrice)).ToString("C"))
+</p>
 
 <h2>Scan QR Code to Claim Order</h2>
 <button id="start-scanner" style="margin-bottom: 10px;">Start QR Code Scanner</button>
@@ -155,3 +192,120 @@
         html5QrcodeScanner.render(onScanSuccess, onScanFailure);
     });
 </script>
+
+
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Arial', sans-serif;
+        background-color: #121212;
+        color: #ffffff;
+        margin: 0;
+        padding: 0;
+    }
+
+    h2 {
+        font-size: 1.8rem;
+        color: #ffc107; /* Gold color reflecting GSC branding */
+        border-bottom: 2px solid #ffc107;
+        padding-bottom: 5px;
+        margin-bottom: 20px;
+    }
+
+    .form {
+        margin-bottom: 20px;
+        padding: 20px;
+        background-color: #1e1e1e;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    label {
+        font-weight: bold;
+        color: #ffc107;
+        margin-right: 10px;
+    }
+
+    span {
+        color: #ffffff;
+    }
+
+    /* Table Styles */
+    .cart-table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        background-color: #1e1e1e;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+        .cart-table th, .cart-table td {
+            text-align: left;
+            padding: 10px;
+            border: 1px solid #333333;
+        }
+
+        .cart-table th {
+            background-color: #ffc107;
+            color: #121212;
+            font-weight: bold;
+        }
+
+        .cart-table tr:nth-child(even) {
+            background-color: #2b2b2b;
+        }
+
+        .cart-table img {
+            border-radius: 4px;
+            border: 1px solid #333333;
+        }
+
+    .bold {
+        font-weight: bold;
+        color: #ffc107;
+    }
+
+    /* Button Styles */
+    button {
+        background-color: #ffc107;
+        color: #121212;
+        border: none;
+        padding: 10px 15px;
+        font-size: 1rem;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+        button:hover {
+            background-color: #e6a806;
+        }
+
+    /* QR Code Styles */
+    .qr-code {
+        text-align: center;
+        margin-top: 20px;
+        padding: 20px;
+        background-color: #1e1e1e;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+        .qr-code h4 {
+            color: #ffc107;
+            margin-bottom: 10px;
+        }
+
+    /* QR Code Scanner Styles */
+    #reader {
+        margin: 0 auto;
+        border: 2px dashed #ffc107;
+        border-radius: 10px;
+        background-color: #2b2b2b;
+    }
+
+    #result {
+        text-align: center;
+        margin-top: 10px;
+    }
+</style>
