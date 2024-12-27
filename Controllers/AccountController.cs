@@ -94,7 +94,7 @@ public class AccountController : Controller
 
     public IActionResult Logout(string? returnURL)
     {
-        // 清除 Session 或任何其他相关的信息
+        // 清除 Session 或其他相关信息
         TempData["Info"] = "Logout successfully.";
         HttpContext.Session.Remove("PersonId");
 
@@ -104,7 +104,7 @@ public class AccountController : Controller
         // 如果是通过 AJAX 请求登出，返回 JSON 响应
         if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
         {
-            return Json(new { success = true, message = "Logout successfully." });
+            return Json(new { success = true, redirectURL = returnURL });
         }
 
         // 如果是普通的重定向请求，继续正常的重定向
