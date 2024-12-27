@@ -8,7 +8,7 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
-//[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
+[Authorize(Roles = "Admin")]
 public class AdminController : Controller
 {
     private readonly DB db;
@@ -30,12 +30,12 @@ public class AdminController : Controller
 
     public IActionResult HallManagement(string? name, string? sort, string? dir, int page = 1)
     {
-        // (1) Searching ------------------------
+        // Searching
         ViewBag.Name = name = name?.Trim() ?? "";
 
         var searched = db.Halls.Where(h => h.Name.Contains(name));
 
-        // (2) Sorting --------------------------
+        // Sorting
         ViewBag.Sort = sort;
         ViewBag.Dir = dir;
 
@@ -51,7 +51,7 @@ public class AdminController : Controller
             ? searched.OrderByDescending(sortFunction)
             : searched.OrderBy(sortFunction);
 
-        // (3) Pagination -----------------------
+        // Pagination
         if (page < 1)
         {
             return RedirectToAction(null, new { name, sort, dir, page = 1 });
@@ -64,20 +64,56 @@ public class AdminController : Controller
             return RedirectToAction(null, new { name, sort, dir, page = paginatedHalls.PageCount });
         }
 
-        // (4) Preparing the ViewModel ----------
+        // Fetch Hall Availability
+        var currentDateTime = DateTime.Now;
+        var showtimes = db.ShowTimes
+            .Include(s => s.Movie)
+            .Include(s => s.Hall)
+            .Where(s => s.ShowDate == currentDateTime.Date)
+            .ToList();
+
+        var hallAvailability = new List<HallAvailabilityVM>();
+        var halls = db.Halls.ToList();
+
+        foreach (var hall in halls)
+        {
+            var currentShowtime = showtimes.FirstOrDefault(st =>
+            {
+                var movieDuration = ParseMovieDuration(st.Movie.Duration);
+                if (movieDuration == null) return false;
+
+                var showEndTime = st.ShowTimeSpan + movieDuration.Value;
+                return st.HallId == hall.HallId &&
+                       currentDateTime.TimeOfDay >= st.ShowTimeSpan &&
+                       currentDateTime.TimeOfDay <= showEndTime;
+            });
+
+            hallAvailability.Add(new HallAvailabilityVM
+            {
+                HallId = hall.HallId,
+                HallName = hall.Name,
+                IsAvailable = currentShowtime == null,
+                CurrentMovie = currentShowtime?.Movie?.MovieName
+            });
+        }
+
+        // Prepare ViewModel
         var model = new HallInsertVM
         {
             Halls = paginatedHalls
         };
 
-        // (5) AJAX Support ---------------------
+        // Return the full page or partial for AJAX
         if (Request.IsAjax())
         {
-            return PartialView("Hall/_HallsTablePartial", model); // Only return the updated partial
+            return PartialView("Hall/_HallsTablePartial", model);
         }
 
-        return View("Hall/HallManagement", model); // Full page load for non-AJAX requests
+        // Combine both hall availability and hall management data into the view model
+        ViewBag.HallAvailability = hallAvailability;
+        return View("Hall/HallManagement", model);
     }
+
 
     [HttpPost]
     public IActionResult HallAdd(HallInsertVM vm)
@@ -254,11 +290,20 @@ public class AdminController : Controller
 
         if (hall != null)
         {
-            // Delete all seats associated with this hall first
+            // Check if there are any seat reservations associated with this hall
+            var seatReservations = db.SeatReservations
+                .Any(sr => sr.Seat.HallId == hall.HallId);
+
+            if (seatReservations)
+            {
+                TempData["Info"] = "Cannot delete the hall because it has existing seat reservations.";
+                return RedirectToAction("HallManagement");
+            }
+
+            // No seat reservations, proceed with deletion
             var seatsToDelete = db.Seats.Where(s => s.HallId == hall.HallId).ToList();
             db.Seats.RemoveRange(seatsToDelete);
 
-            // Then delete the hall
             db.Halls.Remove(hall);
             db.SaveChanges();
 
@@ -267,6 +312,7 @@ public class AdminController : Controller
 
         return RedirectToAction("HallManagement");
     }
+
 
     public IActionResult HallAvailability()
     {
@@ -332,17 +378,23 @@ public class AdminController : Controller
 
 
 
-    public IActionResult ShowTimeManagement(string? name, string? sort, string? dir, int page = 1)
+    public IActionResult ShowTimeManagement(string? name, string? sort, string? dir, DateTime? startDate, DateTime? endDate, int page = 1)
     {
         // (1) Searching ------------------------
         ViewBag.Name = name = name?.Trim() ?? "";
+        ViewBag.StartDate = startDate;
+        ViewBag.EndDate = endDate;
 
         var searchedShowTimes = db.ShowTimes
-                                  .Include(s => s.Movie)  // Include related entities if needed
-                                  .Include(s => s.Hall)
-                                  .Where(s => string.IsNullOrEmpty(name)
-                                  || s.Movie.MovieName.Contains(name)
-                                  || s.Hall.Name.Contains(name));
+                                   .Include(s => s.Movie) // Include related entities if needed
+                                   .Include(s => s.Hall)
+                                   .Where(s =>
+                                       (string.IsNullOrEmpty(name) ||
+                                       s.Movie.MovieName.Contains(name) ||
+                                       s.Hall.Name.Contains(name)) &&
+                                       (!startDate.HasValue || s.ShowDate >= startDate.Value) &&
+                                       (!endDate.HasValue || s.ShowDate <= endDate.Value)
+                                   );
 
         // (2) Sorting --------------------------
         ViewBag.Sort = sort;
@@ -366,14 +418,14 @@ public class AdminController : Controller
         // (3) Pagination -----------------------
         if (page < 1)
         {
-            return RedirectToAction(null, new { name, sort, dir, page = 1 });
+            return RedirectToAction(null, new { name, sort, dir, startDate, endDate, page = 1 });
         }
 
         var paginatedShowTimes = sortedShowTimes.ToPagedList(page, 10);
 
         if (page > paginatedShowTimes.PageCount && paginatedShowTimes.PageCount > 0)
         {
-            return RedirectToAction(null, new { name, sort, dir, page = paginatedShowTimes.PageCount });
+            return RedirectToAction(null, new { name, sort, dir, startDate, endDate, page = paginatedShowTimes.PageCount });
         }
 
         // (4) Preparing the ViewModel ----------
@@ -424,93 +476,51 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult ShowTimeAdd(ShowTimeInsertVM vm)
     {
-        if (ModelState.IsValid)
+        if (vm.ShowTimes == null || !vm.ShowTimes.Any())
         {
-            // Validate ShowDate
-            if (vm.ShowDate < DateTime.Today || vm.ShowDate > DateTime.Today.AddDays(7))
-            {
-                ModelState.AddModelError("ShowDate", "Show date must be within 7 days from today.");
-            }
-
-            // Validate ShowTimeSpan (1 AM to 10 AM should not be allowed)
-            if (vm.ShowTimeSpan.Hours >= 1 && vm.ShowTimeSpan.Hours < 10)
-            {
-                ModelState.AddModelError("ShowTimeSpan", "Showtime cannot be between 1 AM and 10 AM.");
-            }
-
-            if (ModelState.IsValid)
-            {
-                // Fetch the selected hall from the database to get the number of seats
-                var selectedHall = db.Halls.FirstOrDefault(h => h.HallId == vm.HallId);
-
-                if (selectedHall != null)
-                {
-                    // Ensure SeatsAvailable does not exceed the hall's number of seats
-                    if (vm.SeatsAvailable > selectedHall.NumberOfSeats)
-                    {
-                        ModelState.AddModelError("SeatsAvailable", $"Seats available cannot exceed the number of seats ({selectedHall.NumberOfSeats}) in the selected hall.");
-                        vm.SeatsAvailable = selectedHall.NumberOfSeats; // Default to the hall's number of seats
-                    }
-                }
-                else
-                {
-                    ModelState.AddModelError("HallId", "The selected hall is invalid.");
-                }
-
-                if (ModelState.IsValid)
-                {
-                    try
-                    {
-                        var newShowTime = new ShowTime
-                        {
-                            MovieId = vm.MovieId,
-                            HallId = vm.HallId,
-                            ShowDate = vm.ShowDate,
-                            ShowTimeSpan = vm.ShowTimeSpan,
-                            SeatsAvailable = vm.SeatsAvailable
-                        };
-
-                        // Add the new showtime to the database
-                        db.ShowTimes.Add(newShowTime);
-                        db.SaveChanges();
-
-                        // Mark the appropriate number of seats as available
-                        MarkSeatsAsAvailable(selectedHall, vm.SeatsAvailable);
-
-                        TempData["Info"] = "Showtime added successfully.";
-                        return RedirectToAction("ShowTimeManagement");
-                    }
-                    catch (Exception ex)
-                    {
-                        TempData["Error"] = "An error occurred while adding the showtime. Please try again.";
-                    }
-                }
-            }
+            TempData["Info"] = "Please add at least one showtime.";
+            return RedirectToAction("ShowTimeAdd");
         }
 
-        // If validation fails, repopulate the SelectLists for movies and halls
-        var movies = db.Movies.ToList();
-        var halls = db.Halls.ToList();
-
-        var movieSelectList = movies.Select(m => new SelectListItem
+        foreach (var showtime in vm.ShowTimes)
         {
-            Value = m.MovieId.ToString(),
-            Text = m.MovieName,
-            Selected = m.MovieId == vm.MovieId
-        }).ToList();
+            if (showtime.ShowTimeSpan.Hours >= 1 && showtime.ShowTimeSpan.Hours < 10)
+            {
+                TempData["Info"] = "Showtime cannot be between 1 AM and 10 AM.";
+                return RedirectToAction("ShowTimeAdd");
+            }
 
-        var hallSelectList = halls.Select(h => new SelectListItem
-        {
-            Value = h.HallId.ToString(),
-            Text = h.Name,
-            Selected = h.HallId == vm.HallId
-        }).ToList();
+            var selectedHall = db.Halls.FirstOrDefault(h => h.HallId == showtime.HallId);
 
-        vm.Movies = movieSelectList;
-        vm.Halls = hallSelectList;
+            if (selectedHall == null)
+            {
+                TempData["Info"] = "Invalid Hall selected.";
+                return RedirectToAction("ShowTimeAdd");
+            }
 
-        return View("ShowTime/ShowTimeAdd", vm);
+            if (showtime.SeatsAvailable > selectedHall.NumberOfSeats)
+            {
+                TempData["Info"] = $"Seats available cannot exceed {selectedHall.NumberOfSeats} for Hall {selectedHall.Name}.";
+                return RedirectToAction("ShowTimeAdd");
+            }
+
+            var newShowTime = new ShowTime
+            {
+                MovieId = showtime.MovieId,
+                HallId = showtime.HallId,
+                ShowDate = showtime.ShowDate,
+                ShowTimeSpan = showtime.ShowTimeSpan,
+                SeatsAvailable = showtime.SeatsAvailable
+            };
+
+            db.ShowTimes.Add(newShowTime);
+        }
+
+        db.SaveChanges();
+        TempData["Info"] = "Showtimes added successfully.";
+        return RedirectToAction("ShowTimeManagement");
     }
+
 
     private void MarkSeatsAsAvailable(Hall selectedHall, int seatsAvailable)
     {
@@ -690,11 +700,20 @@ public class AdminController : Controller
         try
         {
             // Find the showtime record by ID
-            var showTime = db.ShowTimes.Find(id);
+            var showTime = db.ShowTimes
+                .Include(st => st.SeatReservations)  // Make sure to load seat reservations
+                .FirstOrDefault(st => st.ShowTimeId == id);
 
             if (showTime == null)
             {
-                TempData["Error"] = "Showtime not found.";
+                TempData["Info"] = "Showtime not found.";
+                return RedirectToAction("ShowTimeManagement");
+            }
+
+            // Check if there are any seat reservations associated with this showtime
+            if (showTime.SeatReservations.Any())
+            {
+                TempData["Info"] = "Cannot delete the showtime because there are existing seat reservations.";
                 return RedirectToAction("ShowTimeManagement");
             }
 
@@ -710,11 +729,12 @@ public class AdminController : Controller
         catch (Exception ex)
         {
             // Log the exception if necessary
-            TempData["Error"] = "An error occurred while deleting the showtime. Please try again.";
+            TempData["Info"] = "An error occurred while deleting the showtime. Please try again.";
         }
 
         return RedirectToAction("ShowTimeManagement");
     }
+
 
     private void MarkAllSeatsAsAvailable(int hallId)
     {
@@ -943,6 +963,5 @@ public class AdminController : Controller
         // Return the updated available seats to the client
         return Json(new { success = true, availableSeats });
     }
-
 
 }

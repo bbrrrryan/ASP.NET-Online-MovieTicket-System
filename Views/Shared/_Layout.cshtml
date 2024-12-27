@@ -11,7 +11,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/user.css" />
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.5/signalr.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-ajax-unobtrusive/3.2.6/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/js/user.js"></script>
 </head>
 
 <body>
@@ -27,7 +29,7 @@
                 <li><a href="@Url.Action("Movies", "Movie")">Movies</a></li>
                 <li><a href="@Url.Action("Index", "CheckOut")">Food</a></li>
                 <li><a href="@Url.Action("About", "Home")">About</a></li>
-                <li><a href="@Url.Action("contactus", "Home")">Contact</a></li>
+                <li><a href="@Url.Action("Faq", "Home")">Contact</a></li>
                 <li><a href="@Url.Action("Order", "CheckOut")">Order</a></li>
                 
             </ul>
@@ -36,7 +38,7 @@
         <div class="search-bar">
             <form id="searchForm">
                 <div class="search-container">
-                    @Html.TextBox("name", "",
+                    @Html.TextBox("query", "",
                              new { type = "search", id = "searchInput", placeholder = "Search movies..." })
                     <button type="button" class="btn" id="search-button">
                         <i class="fas fa-search" id="searchIcon"></i>
@@ -72,8 +74,48 @@
     <main>
         @RenderBody()
     </main>
+    <!-- Chat Toggle Button -->
+    <button id="chatToggleButton"
+            style="position: fixed; bottom: 20px; right: 20px; padding: 15px; font-size: 24px; background-color: #FFEE00; color: #111; border: none; border-radius: 50%; cursor: pointer; z-index: 999; display: flex; justify-content: center; align-items: center;">
+        <i class="fas fa-info-circle"></i> <!-- Info icon from Font Awesome -->
+    </button>
 
-    <script src="/js/user.js" asp-append-version="true"></script>
+
+
+    <!-- Chat Container -->
+    <div id="chatContainer"
+         style="position: fixed; bottom: 20px; right: 20px; max-width: 400px; width: 100%; display: none; border: 1px solid #ddd; border-radius: 10px; padding: 20px; background-color: #111; color: #FFEE00; box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);">
+        <div style="text-align: right; margin-bottom: 10px;">
+            <button id="closeChatButton"
+                    style="background: none; border: none; font-size: 18px; color: #FFEE00; cursor: pointer;">
+                ✖
+            </button>
+        </div>
+
+        <!-- Chat Area -->
+        <div id="chatArea"
+             style="max-height: 600px; overflow-y: auto; padding: 10px; border: 1px solid #ccc; border-radius: 5px; background-color: #222; color: #FFEE00;">
+            <div id="initialMessage"
+                 style="background: #FFEE00; color: #111; padding: 10px; border-radius: 10px; margin-bottom: 10px; text-align: left;">
+                Admin: Hi, may I help you?
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <p id="typingIndicator"
+           style="font-style: italic; text-align: center; display: none; margin-top: 10px; color: #FFEE00;">Bot is typing...</p>
+
+        <!-- User Input -->
+        <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px;">
+            <textarea id="messageInput" placeholder="Enter your question"
+                      style="padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 5px; height: 50px; background-color: #333; color: #FFEE00;"></textarea>
+            <button id="sendButton"
+                    style="padding: 10px; font-size: 14px; background-color: #FFEE00; color: #111; border: none; border-radius: 5px; cursor: pointer;">
+                Send
+            </button>
+        </div>
+    </div>
+
     @RenderSection("foot", false)
 
     <footer>

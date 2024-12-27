@@ -6,19 +6,19 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
-[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
+[Authorize(Roles = "Admin")]
 public class SnacksManagementController : Controller
-    {
-        private readonly DB db;
-        private readonly IWebHostEnvironment en;
-        private readonly Helper hp;
+{
+    private readonly DB db;
+    private readonly IWebHostEnvironment en;
+    private readonly Helper hp;
 
-        public SnacksManagementController(DB db, IWebHostEnvironment en, Helper hp)
-        {
-            this.db = db;
-            this.en = en;
-            this.hp = hp;
-        }
+    public SnacksManagementController(DB db, IWebHostEnvironment en, Helper hp)
+    {
+        this.db = db;
+        this.en = en;
+        this.hp = hp;
+    }
 
     public IActionResult SnackManagement(string? name, string? sort, string? dir, int page = 1)
     {
@@ -26,10 +26,8 @@ public class SnacksManagementController : Controller
 
         var searched = db.Snacks.Where(s => s.SnackName.Contains(name));
 
-        // Get snack names for search
         ViewBag.SnackName = searched.Select(s => s.SnackName).ToList();
 
-        // Sort logic
         ViewBag.Sort = sort;
         ViewBag.Dir = dir;
 
@@ -51,27 +49,38 @@ public class SnacksManagementController : Controller
 
         var s = sorted.ToPagedList(page, 10);
 
-        // Calculate statistics
+        ViewBag.TotalSnackCount = db.Snacks.Count(); // 计算整个 Movie 表的记录数
+
         var totalPurchases = db.SnackItems.Sum(si => si.Quantity);
         var totalRevenue = db.SnackItems.Sum(si => si.totalprice);
         var newSnack = db.Snacks.OrderByDescending(sn => sn.SnackId).FirstOrDefault();
 
-        // 获取所有Snack及其购买量
         var chartData = db.Snacks
             .GroupJoin(db.SnackItems, s => s.SnackId, si => si.SnackId, (s, siGroup) => new
             {
                 SnackName = s.SnackName,
-                TotalPurchase = siGroup.Sum(si => si.Quantity) // 即使没有关联的购买记录，默认会是0
+                TotalPurchase = siGroup.Sum(si => si.Quantity)
             })
-            .OrderByDescending(d => d.TotalPurchase) // 可选：按购买量排序
+            .OrderByDescending(d => d.TotalPurchase)
             .ToList();
 
-        // 将数据传递到View
         ViewBag.SnackNames = chartData.Select(d => d.SnackName).ToList();
         ViewBag.PurchasesData = chartData.Select(d => d.TotalPurchase).ToList();
 
+        var topSellingSnacks = db.Snacks
+            .GroupJoin(db.SnackItems, s => s.SnackId, si => si.SnackId, (s, siGroup) => new
+            {
+                SnackId = s.SnackId,
+                SnackName = s.SnackName,
+                SnackPrice = s.SnackPrice,
+                SnackPhotoURL = s.SnackPhotoURL,
+                TotalPurchase = siGroup.Sum(si => si.Quantity)
+            })
+            .OrderByDescending(d => d.TotalPurchase)
+            .Take(5)
+            .ToList();
 
-
+        ViewBag.TopSellingSnacks = topSellingSnacks.Cast<dynamic>().ToList();
 
         var viewModel = new SnackInsertVM
         {
@@ -86,140 +95,234 @@ public class SnacksManagementController : Controller
             return PartialView("_SnacksTablePartial", viewModel);
         }
 
+        if (TempData["Info"] == null) // 仅在没有成功消息时显示欢迎信息
+        {
+            TempData["Info"] = "Welcome To Snacks Management.";
+        }
+
+        
+
         return View("SnackManagement", viewModel);
     }
 
+    public string NextId()
+    {
+        var snackIds = db.Snacks.Select(s => s.SnackId).ToList();
+
+        if (!snackIds.Any())
+        {
+            return "SN001";
+        }
+
+        var filteredIds = snackIds
+            .Where(id => id.Length > 2 && id.StartsWith("SN"))
+            .Select(id => int.TryParse(id.Substring(2), out var num) ? num : 0);
+
+        int maxId = filteredIds.Any() ? filteredIds.Max() : 0;
+
+        return $"SN{(maxId + 1).ToString("D3")}";
+    }
 
     [HttpPost]
-        public IActionResult SnackManagement(SnackInsertVM vm)
+    public IActionResult SnackManagement(SnackInsertVM vm)
+    {
+        if (vm.SnackPhotoURL != null)
         {
-            // Validate Snack Photo
-            if (vm.SnackPhotoURL != null)
+            var errorMessage = hp.ValidatePhoto(vm.SnackPhotoURL);
+            if (!string.IsNullOrEmpty(errorMessage))
             {
-                var errorMessage = hp.ValidatePhoto(vm.SnackPhotoURL);
-                if (!string.IsNullOrEmpty(errorMessage))
-                {
-                    ModelState.AddModelError("snack", errorMessage);
-                }
+                ModelState.AddModelError("snack", errorMessage);
             }
+        }
 
-            // If the model state is valid, save the new snack
-            if (ModelState.IsValid)
+        if (ModelState.IsValid)
+        {
+            try
             {
                 var newSnack = new Snack
                 {
+                    SnackId = NextId(),
                     SnackName = vm.SnackName,
-                    SnackPrice = vm.SnackPrice ?? 0m, // Provide a default value for null
-                    IsAvailable = vm.IsAvailable ?? false, // Provide a default value for null
+                    SnackPrice = vm.SnackPrice ?? 0m,
+                    SnackDescription = vm.SnackDescription,
+                    IsAvailable = vm.IsAvailable,
                     SnackPhotoURL = hp.SavePhoto(vm.SnackPhotoURL, "snack"),
                 };
 
                 db.Snacks.Add(newSnack);
                 db.SaveChanges();
 
-                TempData["Info"] = "Snack inserted.";
+                TempData["Info"] = "Snack inserted successfully.";
                 return RedirectToAction("SnackManagement");
             }
-
-            // Pagination for the snack list
-            var pageNumber = vm.Page ?? 1;  // Use the current page or default to 1
-            var pageSize = 10; // Define the page size
-
-            // Get the snacks as IPagedList (pagination)
-            var pagedSnacks = db.Snacks.OrderBy(s => s.SnackName) // Apply sorting logic here
-                                       .ToPagedList(pageNumber, pageSize);
-
-            // Set the Snacks property to the paged list of snacks
-            vm.Snacks = pagedSnacks;
-
-            return View("SnackManagement", vm);
+            catch (Exception ex)
+            {
+                TempData["Info"] = $"Error inserting snack: {ex.Message}";
+            }
+        }
+        else
+        {
+            TempData["Info"] = "Snack insertion failed due to invalid data.";
         }
 
-        public IActionResult SnackUpdate(string id)
+        var pageNumber = vm.Page ?? 1;
+        var pageSize = 10;
+
+        var pagedSnacks = db.Snacks.OrderBy(s => s.SnackName).ToPagedList(pageNumber, pageSize);
+
+        vm.Snacks = pagedSnacks;
+
+        return View("SnackManagement", vm);
+    }
+
+    public IActionResult SnackUpdate(string id)
+    {
+        var snack = db.Snacks.FirstOrDefault(s => s.SnackId == id);
+
+        if (snack == null)
         {
-            var snack = db.Snacks.FirstOrDefault(s => s.SnackId == id);
-
-            if (snack == null)
-            {
-                TempData["Error"] = "Snack not found.";
-                return RedirectToAction("SnackManagement");
-            }
-
-            var model = new SnackUpdateVM
-            {
-                SnackId = snack.SnackId,
-                SnackName = snack.SnackName,
-                SnackPrice = snack.SnackPrice,
-                IsAvailable = snack.IsAvailable,
-                ExistingSnackPath = snack.SnackPhotoURL,
-            };
-
-            return View("SnackUpdate", model);
+            TempData["Info"] = "Snack not found.";
+            return RedirectToAction("SnackManagement");
         }
 
-        [HttpPost]
-        public IActionResult UpdateSnack(SnackUpdateVM vm)
+        var model = new SnackUpdateVM
         {
-            var snack = db.Snacks.Find(vm.SnackId);
+            SnackId = snack.SnackId,
+            SnackName = snack.SnackName,
+            SnackPrice = snack.SnackPrice,
+            SnackDescription = snack.SnackDescription,
+            IsAvailable = snack.IsAvailable,
+            ExistingSnackPath = snack.SnackPhotoURL,
+        };
 
-            if (snack == null)
-            {
-                TempData["Error"] = "Snack not found.";
-                return RedirectToAction("SnackManagement");
-            }
+        TempData["Info"] = "Edit the details of the selected snack below.";
+        return View("SnackUpdate", model);
+    }
 
-            // Handle photo update logic
-            if (vm.SnackURL != null)
-            {
-                // Delete old photo
-                hp.DeletePhoto(snack.SnackPhotoURL, "snack");
+    [HttpPost]
+    public IActionResult UpdateSnack(SnackUpdateVM vm)
+    {
+        var snack = db.Snacks.Find(vm.SnackId);
 
-                // Save new photo and update the URL
-                snack.SnackPhotoURL = hp.SavePhoto(vm.SnackURL, "snack");
-            }
+        if (snack == null)
+        {
+            TempData["Info"] = "Snack not found.";
+            return RedirectToAction("SnackManagement");
+        }
 
-            // Validate and update snack details
-            if (ModelState.IsValid)
+        if (vm.SnackURL != null)
+        {
+            hp.DeletePhoto(snack.SnackPhotoURL, "snack");
+            snack.SnackPhotoURL = hp.SavePhoto(vm.SnackURL, "snack");
+        }
+
+        if (ModelState.IsValid)
+        {
+            try
             {
                 snack.SnackName = vm.SnackName;
                 snack.SnackPrice = vm.SnackPrice;
+                snack.SnackDescription = vm.SnackDescription;
                 snack.IsAvailable = vm.IsAvailable;
 
-                try
-                {
-                    db.SaveChanges();
-                    TempData["Info"] = "Snack updated successfully.";
-                    return RedirectToAction("SnackManagement");
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Error: " + ex.Message);  // 输出错误信息到控制台
-                    TempData["Error"] = "Error updating snack: " + ex.Message;
-                }
-            }
+                db.SaveChanges();
 
-            // Retain the existing image path if validation fails
-            vm.ExistingSnackPath = snack.SnackPhotoURL;
-            return View("SnackUpdate", vm);
+                TempData["Info"] = "Snack updated successfully.";
+                return RedirectToAction("SnackManagement");
+            }
+            catch (Exception ex)
+            {
+                TempData["Info"] = $"Error updating snack: {ex.Message}";
+            }
+        }
+        else
+        {
+            TempData["Info"] = "Snack update failed due to invalid data.";
         }
 
-        [HttpPost]
-        public IActionResult SnackDelete(int? id)
+        vm.ExistingSnackPath = snack.SnackPhotoURL;
+        return View("SnackUpdate", vm);
+    }
+
+    [HttpPost]
+    public IActionResult SnackDelete(string? id)
+    {
+        var snack = db.Snacks.Find(id);
+
+        if (snack == null)
         {
-            var snack = db.Snacks.Find(id);
+            TempData["Info"] = $"Snack not found. Provided ID: {id}";
+        }
 
-            if (snack != null)
+
+        if (snack != null)
+        {
+            try
             {
-                // Delete associated photos
                 hp.DeletePhoto(snack.SnackPhotoURL, "snack");
-
-                // Remove the snack from the database
                 db.Snacks.Remove(snack);
                 db.SaveChanges();
 
-                TempData["Info"] = "Snack deleted.";
+                TempData["Info"] = "Snack deleted successfully.";
             }
+            catch (Exception ex)
+            {
+                TempData["Info"] = $"Error deleting snack: {ex.Message}";
+            }
+        }
+        else
+        {
+            TempData["Info"] = "Snack not found.";
+        }
 
+        return RedirectToAction("SnackManagement");
+    }
+
+    [HttpPost]
+    public IActionResult SnackBulkDelete(string[] selectedIds)
+    {
+        if (selectedIds == null || !selectedIds.Any())
+        {
+            TempData["Info"] = "No snacks selected for deletion.";
             return RedirectToAction("SnackManagement");
         }
+
+        foreach (var id in selectedIds)
+        {
+            var snack = db.Snacks.Find(id);
+            if (snack != null)
+            {
+                try
+                {
+                    // 删除图片文件
+                    hp.DeletePhoto(snack.SnackPhotoURL, "snack");
+                    // 删除数据库中的记录
+                    db.Snacks.Remove(snack);
+                }
+                catch (Exception ex)
+                {
+                    TempData["Info"] = $"Error deleting snack with ID {id}: {ex.Message}";
+                    continue; // 继续删除其他项目
+                }
+            }
+            else
+            {
+                TempData["Info"] = $"Snack with ID {id} not found.";
+            }
+        }
+
+        try
+        {
+            db.SaveChanges();
+            TempData["Info"] = "Selected snacks deleted successfully.";
+        }
+        catch (Exception ex)
+        {
+            TempData["Info"] = $"Error saving changes: {ex.Message}";
+        }
+
+        return RedirectToAction("SnackManagement");
     }
+
+
+}

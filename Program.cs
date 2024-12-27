@@ -25,9 +25,9 @@ builder.Services.AddAuthentication(options =>
     options.DefaultScheme = "Cookies";
 }).AddCookie("Cookies", options =>
 {
-    options.LoginPath = "/Account/Login"; // Set the login path
-    options.LogoutPath = "/Account/Logout"; // Set the logout path
-    options.AccessDeniedPath = "/Account/AccessDenied"; // Set the access denied path
+    options.LoginPath = "/Account/Login"; // 登录路径
+    options.LogoutPath = "/Account/Logout"; // 登出路径
+    options.AccessDeniedPath = "/Account/AccessDenied"; // 权限被拒绝时跳转的路径
 });
 
 // Add HTTP Context Accessor
@@ -44,6 +44,10 @@ builder.Services.AddSession(options =>
 // Configure Stripe API key
 StripeConfiguration.ApiKey = builder.Configuration.GetSection("Stripe:SecretKey").Get<string>();
 
+// Configure SignalR
+builder.Services.AddSignalR();
+
+
 var app = builder.Build();
 
 // Configure middleware pipeline
@@ -54,12 +58,16 @@ app.UseRequestLocalization("en-MY");
 // Enable session before authentication
 app.UseSession();
 
+app.UseRouting();  // Ensure routing happens before authentication/authorization
+
 // Add authentication and authorization middleware
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseAuthentication();    
+app.UseAuthorization();  // This should be after UseRouting() and before the next mapping
 
 // Map controller routes
 app.MapDefaultControllerRoute();
+
+app.MapHub<ChatHub>("/chatHub");
 
 // Run the application
 app.Run();

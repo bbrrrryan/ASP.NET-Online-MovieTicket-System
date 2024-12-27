@@ -3,7 +3,7 @@
     ViewBag.Title = "Admin | Showtime Management";
     Layout = "_AdminLayout";
 }
-<h2>Add New Showtime</h2>
+<h2>Add Multiple Showtimes</h2>
 
 <form asp-action="ShowTimeAdd" asp-controller="Admin" method="post">
     @Html.ValidationSummary(true, "", new { @class = "text-danger" })
@@ -15,47 +15,109 @@
         </div>
     }
 
-    <div class="form-group">
-        <label for="MovieId">Movie</label>
-        <select asp-for="MovieId" class="form-control" asp-items="Model.Movies">
-            <option value="">Select a Movie</option>
-        </select>
-        <span asp-validation-for="MovieId" class="text-danger">The Movie field is required.</span>
-    </div>
+    <table class="table" id="showtimesTable">
+        <thead>
+            <tr>
+                <th>Movie</th>
+                <th>Hall</th>
+                <th>Show Date</th>
+                <th>Show Time</th>
+                <th>Seats Available</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <select name="ShowTimes[0].MovieId" class="form-control">
+                        <option value="">Select a Movie</option>
+                        @foreach (var movie in Model.Movies)
+                        {
+                            <option value="@movie.Value">@movie.Text</option>
+                        }
+                    </select>
+                </td>
+                <td>
+                    <select name="ShowTimes[0].HallId" class="form-control">
+                        <option value="">Select a Hall</option>
+                        @foreach (var hall in Model.Halls)
+                        {
+                            <option value="@hall.Value">@hall.Text</option>
+                        }
+                    </select>
+                </td>
+                <td>
+                    <input name="ShowTimes[0].ShowDate" class="form-control" type="date"
+                           min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                           max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")" />
+                </td>
+                <td>
+                    <input name="ShowTimes[0].ShowTimeSpan" class="form-control" type="time" />
+                </td>
+                <td>
+                    <input name="ShowTimes[0].SeatsAvailable" class="form-control" type="number" min="1" />
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger remove-row">Remove</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
 
-    <div class="form-group">
-        <label for="HallId">Hall</label>
-        <select asp-for="HallId" class="form-control" asp-items="Model.Halls">
-            <option value="">Select a Hall</option>
-        </select>
-        <span asp-validation-for="HallId" class="text-danger">The Hall field is required.</span>
-    </div>
-
-
-    <div class="form-group">
-        <label for="ShowDate">Show Date</label>
-        <input asp-for="ShowDate" class="form-control" type="date"
-               min="@DateTime.Now.ToString("yyyy-MM-dd")"
-               max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")"
-               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
-        <span asp-validation-for="ShowDate" class="text-danger"></span>
-    </div>
-
-    <div class="form-group">
-        <label for="ShowTimeSpan">Show Time</label>
-        <input asp-for="ShowTimeSpan" class="form-control" type="time" />
-        <span asp-validation-for="ShowTimeSpan" class="text-danger"></span>
-    </div>
-
-    <div class="form-group">
-        <label for="SeatsAvailable">Seats Available</label>
-        <input asp-for="SeatsAvailable" class="form-control" type="number" min="1" value="10"/>
-        <span asp-validation-for="SeatsAvailable" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Add Showtime</button>
+    <button type="button" class="btn btn-success" id="addRow">Add Showtime</button>
+    <button type="submit" class="btn btn-primary">Save Showtimes</button>
 </form>
 
 <a href="@Url.Action("ShowTimeManagement")" class="btn btn-secondary mt-3">Back to Showtime Management</a>
 
+<script>
+    let rowIndex = 1;
 
+    document.getElementById("addRow").addEventListener("click", () => {
+        const tableBody = document.querySelector("#showtimesTable tbody");
+        const newRow = `
+            <tr>
+                <td>
+                    <select name="ShowTimes[${rowIndex}].MovieId" class="form-control">
+                        <option value="">Select a Movie</option>
+    @foreach (var movie in Model.Movies)
+    {
+                                <option value="@movie.Value">@movie.Text</option>
+    }
+                    </select>
+                </td>
+                <td>
+                    <select name="ShowTimes[${rowIndex}].HallId" class="form-control">
+                        <option value="">Select a Hall</option>
+    @foreach (var hall in Model.Halls)
+    {
+                                <option value="@hall.Value">@hall.Text</option>
+    }
+                    </select>
+                </td>
+                <td>
+                    <input name="ShowTimes[${rowIndex}].ShowDate" class="form-control" type="date"
+                           min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                           max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")" />
+                </td>
+                <td>
+                    <input name="ShowTimes[${rowIndex}].ShowTimeSpan" class="form-control" type="time" />
+                </td>
+                <td>
+                    <input name="ShowTimes[${rowIndex}].SeatsAvailable" class="form-control" type="number" min="1" />
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger remove-row">Remove</button>
+                </td>
+            </tr>
+        `;
+        tableBody.insertAdjacentHTML("beforeend", newRow);
+        rowIndex++;
+    });
+
+    document.querySelector("#showtimesTable").addEventListener("click", (e) => {
+        if (e.target.classList.contains("remove-row")) {
+            e.target.closest("tr").remove();
+        }
+    });
+</script>

@@ -1,0 +1,41 @@
+﻿@model HallInsertVM
+
+@{
+    ViewBag.Title = "Add Hall";
+    Layout = "_AdminLayout";
+}
+
+<div class="content">
+    <h1>Add a New Hall</h1>
+
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Info"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <form asp-action="HallAdd" method="post">
+        <div class="form-group">
+            <label asp-for="HallName">Hall Name</label>
+            <input asp-for="HallName" class="form-control" required />
+            <span asp-validation-for="HallName" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="NumberOfSeats">Number of Seats</label>
+            <input asp-for="NumberOfSeats" type="number" class="form-control" required />
+            <span asp-validation-for="NumberOfSeats" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Save</button>
+        <a href="@Url.Action("HallManagement", "Admin")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

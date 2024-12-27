@@ -70,17 +70,63 @@ public class Helper
 
     public string SaveMovie(IFormFile f, string folder)
     {
-        // TODO
-        var file = Guid.NewGuid().ToString("n") + ".jpg"; //Genrate unique file name
-        var path = Path.Combine(en.WebRootPath, folder, file); //get the full local file path
+        try
+        {
+            if (f == null)
+            {
+                throw new ArgumentNullException(nameof(f), "Uploaded file is null.");
+            }
 
-        //Install the extension library that to crop and resize the photo
-        using var stream = f.OpenReadStream(); //Load the image from  the uploaded file
-        using var img = SixLabors.ImageSharp.Image.Load(stream);
-        img.Save(path);
+            // Validate file
+            if (f.Length == 0)
+            {
+                throw new ArgumentException("Uploaded file is empty.");
+            }
 
-        return file;
+            var file = Guid.NewGuid().ToString("n") + ".jpg"; // Generate unique file name
+            var path = Path.Combine(en.WebRootPath, folder, file); // Get the full local file path
+
+            // Ensure the folder exists
+            if (!Directory.Exists(Path.Combine(en.WebRootPath, folder)))
+            {
+                Directory.CreateDirectory(Path.Combine(en.WebRootPath, folder));
+            }
+
+            // Resize options
+            var options = new ResizeOptions
+            {
+                Size = new(200, 200),
+                Mode = ResizeMode.Crop, // Setting size by using crop
+            };
+
+            // Use ImageSharp to process the image
+            using var stream = f.OpenReadStream(); // Load the image from the uploaded file
+            using var img = SixLabors.ImageSharp.Image.Load(stream);
+            img.Mutate(x => x.Resize(options)); // Resize and save
+            img.Save(path);
+
+            return file;
+        }
+        catch (ArgumentNullException ex)
+        {
+            // Log the exception and rethrow or return a meaningful error message
+            Console.WriteLine($"Error: {ex.Message}");
+            return "Error: File upload failed because the file is null.";
+        }
+        catch (ArgumentException ex)
+        {
+            // Log the exception and rethrow or return a meaningful error message
+            Console.WriteLine($"Error: {ex.Message}");
+            return "Error: File upload failed because the file is empty.";
+        }
+        catch (Exception ex)
+        {
+            // Catch other exceptions
+            Console.WriteLine($"Unexpected error: {ex.Message}");
+            return "Error: An unexpected error occurred while saving the movie.";
+        }
     }
+
 
     public void DeletePhoto(string file, string folder)
     {

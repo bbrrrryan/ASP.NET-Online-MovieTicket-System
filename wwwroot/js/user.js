@@ -75,7 +75,7 @@ $(document).ready(function () {
                 $.ajax({
                     url: '/Home/SearchMovies',
                     type: 'GET',
-                    data: { name: searchQuery },
+                    data: { query: searchQuery },
                     success: function (response) {
                         $('#searchResults').empty();
 
@@ -195,4 +195,155 @@ $(document).on('click', '[data-get]', e => {
 //Data Trim
 $('[data-trim]').on('change', e => {
     e.target.value = e.target.value.trim();
+});
+
+
+$(document).ready(function () {
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+    connection.start()
+        .then(() => {
+            console.log("Connected to SignalR Hub");
+        })
+        .catch(err => console.error("SignalR Connection Error: ", err.toString()));
+
+    const $chatContainer = $("#chatContainer");
+    const $chatArea = $("#chatArea");
+    const $typingIndicator = $("#typingIndicator");
+    const $chatToggleButton = $("#chatToggleButton");
+
+    // Set a static user name
+    const user = "User";  // You can change this to any static name or generate dynamically
+
+    // Show a custom info message (this can simulate TempData["Info"] as a static message)
+    const infoMessage = "Your message has been sent successfully."; // Custom Info Message
+
+    connection.on("ReceiveMessage", (user, message) => {
+        // Hide typing indicator after response
+        $typingIndicator.hide();
+
+        // Create the bot's reply bubble with similar styling as initial message
+        const botBubble = $("<div></div>")
+            .addClass("chat-bubble bot")
+            .text(`Admin: ${message}`)
+            .css({
+                "background": "#FFEE00",
+                "color": "#111",
+                "padding": "15px",
+                "border-radius": "15px",
+                "margin-bottom": "10px",
+                "font-size": "16px",
+                "max-width": "80%",
+                "word-wrap": "break-word",
+                "margin-left": "auto"
+            });
+
+        $chatArea.append(botBubble);
+
+        // After bot's response, display the info message
+        const infoBubble = $("<div></div>")
+            .addClass("chat-bubble info")
+            .text(infoMessage)
+            .css({
+                "background": "#FFEE00",
+                "color": "#111",
+                "padding": "15px"
+            });
+
+        $chatArea.append(infoBubble);
+        $chatArea.scrollTop($chatArea[0].scrollHeight);
+    });
+
+    $("#sendButton").click(() => {
+        const message = $.trim($("#messageInput").val());
+
+        if (!message) {
+            // Show info message in the chat instead of an alert
+            const infoBubble = $("<div></div>")
+                .addClass("chat-bubble info")
+                .text("Please enter your question.")  // Custom info message instead of alert
+                .css({
+                    "background": "#f8d7da", // Red background to indicate error or missing input
+                    "color": "#111",
+                    "padding": "15px"
+                });
+
+            $chatArea.append(infoBubble);
+            $chatArea.scrollTop($chatArea[0].scrollHeight);
+            return;
+        }
+
+        // Create the user's message bubble
+        const userBubble = $("<div></div>")
+            .addClass("chat-bubble user")
+            .text(`${user}: ${message}`)
+            .css({
+                "background": "#333",
+                "color": "#FFEE00",
+                "padding": "15px",
+                "border-radius": "15px",
+                "margin-bottom": "10px",
+                "font-size": "16px",
+                "max-width": "80%",
+                "word-wrap": "break-word",
+                "text-align": "left"
+            });
+
+        $chatArea.append(userBubble);
+
+        // Show the typing indicator before sending
+        $typingIndicator.show();
+
+        // Clear the message input field
+        $("#messageInput").val("");
+
+        // Simulate typing delay of 3 seconds before invoking the bot's response
+        setTimeout(() => {
+            connection.invoke("SendMessage", message)
+                .catch(err => console.error(err.toString()));
+        }, 3000); // 3-second delay
+
+        $chatArea.scrollTop($chatArea[0].scrollHeight);
+    });
+
+    $("#chatToggleButton").click(() => {
+        $chatContainer.toggle();
+        $chatToggleButton.hide();
+    });
+
+    $("#closeChatButton").click(() => {
+        $chatContainer.hide();
+        $chatToggleButton.show();
+    });
+});
+
+
+
+
+
+
+
+
+// 快捷键监听 Ctrl + L (执行登出操作)
+$(document).keydown(function (event) {
+    if (event.ctrlKey && event.key === 'l') {
+        event.preventDefault();  // 阻止默认行为
+
+        // 发送 AJAX 请求到 AccountController 的 Logout 方法
+        $.ajax({
+            url: '/Account/Logout',  // 指向正确的控制器和方法
+            type: 'GET',             // 或 'POST'，根据你的需求
+            data: { returnURL: window.location.href },  // 可以传递当前页面的 URL 作为返回地址
+            success: function (response) {
+                if (response.success) {
+                    window.location.href = response.redirectURL || '/';  // 重定向到首页或者指定 URL
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Logout failed:', error);
+            }
+        });
+    }
 });

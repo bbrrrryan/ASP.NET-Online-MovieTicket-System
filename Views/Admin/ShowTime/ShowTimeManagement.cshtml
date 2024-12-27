@@ -4,12 +4,6 @@
 }
 
 <div class="content">
-    @if (TempData["Info"] != null)
-    {
-        <div class="alert alert-success">
-            @TempData["Info"]
-        </div>
-    }
     <h1>Showtime Management</h1>
     <form method="post" asp-action="ShowTimeAdd" style="display: inline;">
         <button type="submit" class="btn btn-sm btn-warning">Add ShowTime</button>
@@ -19,9 +13,21 @@
           data-ajax-update="#target"
           data-ajax-loading="#loader"
           id="f">
+        <!-- Search by Name -->
         @Html.TextBox("name", "",
                  new { type = "search", autofocus = "", data_trim = "" })
-        <button>Search</button>
+
+        <!-- Filter by Start Date -->
+        <input type="date" id="startDate" name="startDate"
+               value="@(ViewBag.StartDate?.ToString("yyyy-MM-dd"))" />
+
+        <!-- Filter by End Date -->
+        <input type="date" id="endDate" name="endDate"
+               value="@(ViewBag.EndDate?.ToString("yyyy-MM-dd"))" />
+
+        <!-- Search and Clear Buttons -->
+        <button type="submit">Search</button>
+        <button type="button" onclick="clearDateFields()">Clear Dates</button>
     </form>
 
     <!-- ShowTimes Table -->
@@ -38,6 +44,14 @@
             clearTimeout(timer);
             timer = setTimeout(() => $(e.target.form).submit(), 500);
         });
+        function clearDateFields() {
+            // Reset the values of the date input fields
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+
+            // Submit the form programmatically
+            document.getElementById('f').submit();
+        }
     </script>
 
 

@@ -6,7 +6,7 @@ using X.PagedList.Extensions;
 
 namespace Demo.Controllers;
 
-//[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
+[Authorize(Roles = "Admin")] 
 public class MoviesManagementController : Controller
 {
     private readonly DB db;
@@ -19,13 +19,15 @@ public class MoviesManagementController : Controller
         this.hp = hp;
     }
 
-    //[Authorize(Roles = "Admin")] // 限制整个控制器仅管理员可访问
     public IActionResult MovieManagement(string? name, string? sort, string? dir, int page = 1)
     {
         ViewBag.Name = name = name?.Trim() ?? "";
 
         var searched = db.Movies.Include(m => m.MovieCategory)
                                 .Where(m => m.MovieName.Contains(name));
+
+        // 总记录数
+        ViewBag.TotalMoviesCount = db.Movies.Count(); // 计算整个 Movie 表的记录数
 
         // Add chart data: Get NumOfPurchase for the movies
         ViewBag.PurchasesData = searched.Select(m => m.NumOfPurchase).ToList();
@@ -49,9 +51,6 @@ public class MoviesManagementController : Controller
             })
             .ToList();
 
-
-
-
         var latestMovie = db.Movies
                             .Where(m => m.ReleaseDate >= DateOnly.FromDateTime(DateTime.Now))
                             .OrderBy(m => m.ReleaseDate)
@@ -59,7 +58,6 @@ public class MoviesManagementController : Controller
 
         ViewBag.Sort = sort;
         ViewBag.Dir = dir;
-
 
         ViewBag.LatestMovie = latestMovie;
 
@@ -95,7 +93,11 @@ public class MoviesManagementController : Controller
         if (Request.IsAjax())
         {
             return PartialView("_MoviesTablePartial", viewModel);
+        }
 
+        if (TempData["Info"] == null) // 仅在没有成功消息时显示欢迎信息
+        {
+            TempData["Info"] = "Welcome To Movies Management.";
         }
 
         return View("MovieManagement", viewModel);
@@ -143,7 +145,7 @@ public class MoviesManagementController : Controller
             db.Movies.Add(newMovie);
             db.SaveChanges();
 
-            TempData["Info"] = "Movie inserted.";
+            TempData["Info"] = "New movie added successfully."; 
             return RedirectToAction("MovieManagement");
         }
 
@@ -170,6 +172,7 @@ public class MoviesManagementController : Controller
 
         if (movie == null)
         {
+            TempData["Info"] = "Movie not found.";
             return RedirectToAction("Index");
         }
 
@@ -190,6 +193,7 @@ public class MoviesManagementController : Controller
             MovieCategories = categories
         };
 
+        TempData["Info"] = "Edit the details of the selected movie below.";
         return View("MovieUpdate", model);
     }
 
@@ -200,6 +204,7 @@ public class MoviesManagementController : Controller
 
         if (movie == null)
         {
+            TempData["Info"] = "Movie not found.";
             return RedirectToAction("Index");
         }
 
@@ -276,5 +281,51 @@ public class MoviesManagementController : Controller
         return RedirectToAction("MovieManagement");
     }
 
+    [HttpPost]
+    public IActionResult MovieBulkDelete(int[] selectedIds)
+    {
+        if (selectedIds == null || !selectedIds.Any())
+        {
+            TempData["Info"] = "No movies selected for deletion.";
+            return RedirectToAction("MovieManagement");
+        }
+
+        foreach (var id in selectedIds)
+        {
+            var movie = db.Movies.Find(id);
+            if (movie != null)
+            {
+                try
+                {
+                    // 删除图片文件
+                    hp.DeletePhoto(movie.MovieBanner, "banner");
+                    hp.DeletePhoto(movie.MoviePoster, "poster");
+                    // 删除数据库中的记录
+                    db.Movies.Remove(movie);
+                }
+                catch (Exception ex)
+                {
+                    TempData["Info"] = $"Error deleting movie with ID {id}: {ex.Message}";
+                    continue; // 继续删除其他项目
+                }
+            }
+            else
+            {
+                TempData["Info"] = $"Movie with ID {id} not found.";
+            }
+        }
+
+        try
+        {
+            db.SaveChanges();
+            TempData["Info"] = "Selected movies deleted successfully.";
+        }
+        catch (Exception ex)
+        {
+            TempData["Info"] = $"Error saving changes: {ex.Message}";
+        }
+
+        return RedirectToAction("MovieManagement");
+    }
 
 }

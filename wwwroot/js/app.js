@@ -80,36 +80,70 @@ $(document).ready(function () {
         $(this).addClass('active');
         $(this).find('i').addClass('active-icon');
     });
+
 });
 
+//Short Cut Key
+// 快捷键监听 Ctrl + D
+$(document).keydown(function (event) {
+    if (event.ctrlKey && event.key === 'd') {
+        event.preventDefault();  // 阻止默认的 Ctrl+D 功能（如书签）
+        $('.sidebar').toggleClass('active'); // 切换 sidebar 的显示/隐藏
+        $('.content').toggleClass('full-width'); // 切换 content 宽度
+    }
+});
 
+// 快捷键监听 Ctrl + Z (返回上一页)
+$(document).keydown(function (event) {
+    if (event.ctrlKey && event.key === 'z') {
+        event.preventDefault();  // 阻止默认行为
+        window.history.back();  // 返回上一页
+    }
+});
 
+// 快捷键监听 Ctrl + Y (前进到下一页)
+$(document).keydown(function (event) {
+    if (event.ctrlKey && event.key === 'y') {
+        event.preventDefault();  // 阻止默认行为
+        window.history.forward();  // 前进到下一页
+    }
+});
 
+// 快捷键监听 Ctrl + L (执行登出操作)
+$(document).keydown(function (event) {
+    if (event.ctrlKey && event.key === 'l') {
+        event.preventDefault();  // 阻止默认行为
+
+        // 发送 AJAX 请求到 AccountController 的 Logout 方法
+        $.ajax({
+            url: '/Account/Logout',  // 指向正确的控制器和方法
+            type: 'GET',             // 或 'POST'，根据你的需求
+            data: { returnURL: window.location.href },  // 可以传递当前页面的 URL 作为返回地址
+            success: function (response) {
+                if (response.success) {
+                    window.location.href = response.redirectURL || '/';  // 重定向到首页或者指定 URL
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Logout failed:', error);
+            }
+        });
+    }
+});
 
 
 
 
 //Hidden form
-// JavaScript to toggle the Add Category form
-document.getElementById("addCategoryButton").addEventListener("click", function () {
-    document.getElementById("addCategoryForm").style.display = "block";
-    this.style.display = "none";
+// JavaScript to toggle form visibility
+document.getElementById('addMovieButton').addEventListener('click', function () {
+    const form = document.getElementById('addMovieForm');
+    form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
 });
 
-document.getElementById("cancelCategoryFormButton").addEventListener("click", function () {
-    document.getElementById("addCategoryForm").style.display = "none";
-    document.getElementById("addCategoryButton").style.display = "inline-block";
-});
-
-// JavaScript to toggle the Add Movie form
-document.getElementById("addMovieButton").addEventListener("click", function () {
-    document.getElementById("addMovieForm").style.display = "block";
-    this.style.display = "none";
-});
-
-document.getElementById("cancelMovieFormButton").addEventListener("click", function () {
-    document.getElementById("addMovieForm").style.display = "none";
-    document.getElementById("addMovieButton").style.display = "inline-block";
+// JavaScript to hide the form when cancel is clicked
+document.getElementById('cancelMovieFormButton').addEventListener('click', function () {
+    document.getElementById('addMovieForm').style.display = 'none';
 });
 
 // JavaScript to toggle form visibility
@@ -122,7 +156,6 @@ document.getElementById('addSnackButton').addEventListener('click', function () 
 document.getElementById('cancelSnackFormButton').addEventListener('click', function () {
     document.getElementById('addSnackForm').style.display = 'none';
 });
-
 
 
 // Preview image logic
