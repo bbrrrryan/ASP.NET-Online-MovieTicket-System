@@ -54,7 +54,7 @@
 		<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
 			<h3 style="margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
 			<!-- Download Icon for Wave Chart -->
-			<a href="#" style="font-size: 20px; color: #000;">
+			<a href="#" id="downloadMovieWave" style="font-size: 20px; color: #000;">
 				<i class="fa fa-download" aria-hidden="true"></i>
 			</a>
 		</div>
@@ -65,14 +65,16 @@
 	<div class="stat-card" style="flex: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
 		<!-- Title and Download Icon Row -->
 		<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
-			<h3 style="margin-left: 10px; font-size: 24px;">Analytics</h3> <!-- Add Analysis Title -->
+			<h3 style="margin-left: 10px; font-size: 24px;">Analytics</h3>
 			<!-- Download Icon for Pie Chart -->
-			<a href="#" style="font-size: 20px; color: #000;">
+			<a href="#" id="downloadMoviePie" style="font-size: 20px; color: #000;">
 				<i class="fa fa-download" aria-hidden="true"></i>
 			</a>
 		</div>
+		<!-- Pie Chart Canvas -->
 		<canvas id="pieChart" width="200" height="100"></canvas>
 	</div>
+
 
 </div>
 
@@ -261,6 +263,15 @@
 				}
 			});
 
+			// Download functionality for Wave Chart
+			document.getElementById('downloadMovieWave').addEventListener('click', function () {
+				const imageUrl = waveChart.toBase64Image(); // Capture chart as image
+				const link = document.createElement('a');
+				link.href = imageUrl;
+				link.download = 'MovieWaveChart.png';  // Set the file name for download
+				link.click();  // Trigger the download
+			});
+
 			// Pie Chart 数据
 			const pieLabels = movieNames;
 			const pieData = purchasesData;
@@ -295,7 +306,17 @@
 					}
 				}
 			});
+
+			// Download functionality for Pie Chart
+			document.getElementById('downloadMoviePie').addEventListener('click', function () {
+				const imageUrl = pieChart.toBase64Image(); // Capture chart as image
+				const link = document.createElement('a');
+				link.href = imageUrl;
+				link.download = 'MoviePieChart.png';  // Set the file name for download
+				link.click();  // Trigger the download
+			});
 		});
+
 
 		document.addEventListener('DOMContentLoaded', function() {
 			// 获取今天的日期
