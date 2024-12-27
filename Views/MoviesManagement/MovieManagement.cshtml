@@ -50,15 +50,31 @@
 
 	<!-- Wave Chart Container -->
 	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
+		<!-- Title and Download Icon Row -->
+		<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+			<h3 style="margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
+			<!-- Download Icon for Wave Chart -->
+			<a href="#" id="downloadMovieWave" style="font-size: 20px; color: #000;">
+				<i class="fa fa-download" aria-hidden="true"></i>
+			</a>
+		</div>
 		<canvas id="waveChart" width="400" height="250"></canvas>
 	</div>
 
 	<!-- Pie Chart Container -->
 	<div class="stat-card" style="flex: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Analytics</h3> <!-- Add Analysis Title -->
+		<!-- Title and Download Icon Row -->
+		<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+			<h3 style="margin-left: 10px; font-size: 24px;">Analytics</h3>
+			<!-- Download Icon for Pie Chart -->
+			<a href="#" id="downloadMoviePie" style="font-size: 20px; color: #000;">
+				<i class="fa fa-download" aria-hidden="true"></i>
+			</a>
+		</div>
+		<!-- Pie Chart Canvas -->
 		<canvas id="pieChart" width="200" height="100"></canvas>
 	</div>
+
 
 </div>
 
@@ -141,17 +157,21 @@
 		<form data-ajax="true"
 			  data-ajax-update="#movieTableBody"
 			  data-ajax-loading="#loader"
-			  id="f">
-			<div class="search-container">
+			  id="f"
+			  style="display: flex; align-items: center; justify-content: space-between;">
+			<div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
 				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
 				<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
 			</div>
+
+			<button type="submit" form="bulkDeleteForm" id="deleteButton">Delete Selected</button>
 		</form>
 
-
+		<form asp-action="MovieBulkDelete" method="post" id="bulkDeleteForm">
 		<div id="movieTableBody">
 			<partial name="_MoviesTablePartial">
 		</div>
+		</form>
 	</div>
 
 	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; align-items: center; width:600px; margin-top: 0;height:1130px
@@ -181,6 +201,11 @@
 
 @section foot {
 	<script>
+		document.getElementById("selectAll").addEventListener("change", function () {
+			const checkboxes = document.querySelectorAll(".select-item");
+			checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+		});
+
 		// 防抖处理输入事件
 		let debounceTimer = null;
 
@@ -238,6 +263,15 @@
 				}
 			});
 
+			// Download functionality for Wave Chart
+			document.getElementById('downloadMovieWave').addEventListener('click', function () {
+				const imageUrl = waveChart.toBase64Image(); // Capture chart as image
+				const link = document.createElement('a');
+				link.href = imageUrl;
+				link.download = 'MovieWaveChart.png';  // Set the file name for download
+				link.click();  // Trigger the download
+			});
+
 			// Pie Chart 数据
 			const pieLabels = movieNames;
 			const pieData = purchasesData;
@@ -272,7 +306,17 @@
 					}
 				}
 			});
+
+			// Download functionality for Pie Chart
+			document.getElementById('downloadMoviePie').addEventListener('click', function () {
+				const imageUrl = pieChart.toBase64Image(); // Capture chart as image
+				const link = document.createElement('a');
+				link.href = imageUrl;
+				link.download = 'MoviePieChart.png';  // Set the file name for download
+				link.click();  // Trigger the download
+			});
 		});
+
 
 		document.addEventListener('DOMContentLoaded', function() {
 			// 获取今天的日期

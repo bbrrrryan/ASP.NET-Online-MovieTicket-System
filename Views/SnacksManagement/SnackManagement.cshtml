@@ -41,13 +41,28 @@
 
 	<!-- Wave Chart Container -->
 	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Snack Sales Report</h3>
+		<!-- Title and Download Icon Row -->
+		<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+			<h3 style="margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
+			<!-- Download Icon for Wave Chart -->
+			<a href="#" id="downloadSnackWave" style="font-size: 20px; color: #000;">
+				<i class="fa fa-download" aria-hidden="true"></i>
+			</a>
+		</div>
 		<canvas id="waveChart" width="400" height="250"></canvas>
 	</div>
 
 	<!-- Pie Chart Container -->
 	<div class="stat-card" style="flex: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Snack Sales Distribution</h3>
+		<!-- Title and Download Icon Row -->
+		<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+			<h3 style="margin-left: 10px; font-size: 24px;">Analytics</h3>
+			<!-- Download Icon for Pie Chart -->
+			<a href="#" id="downloadSnackPie" style="font-size: 20px; color: #000;">
+				<i class="fa fa-download" aria-hidden="true"></i>
+			</a>
+		</div>
+		<!-- Pie Chart Canvas -->
 		<canvas id="pieChart" width="200" height="100"></canvas>
 	</div>
 
@@ -69,10 +84,22 @@
 		<input asp-for="SnackPrice" type="number">
 		<span asp-validation-for="SnackPrice"></span>
 
+		<label asp-for="SnackDescription">Description</label>
+		<input asp-for="SnackDescription">
+		<span asp-validation-for="SnackDescription"></span>
+
 		<!-- Is Available -->
 		<label asp-for="IsAvailable">Is Available</label>
-		<input asp-for="IsAvailable">
+		<div class="radio-group" style="display:flex;">
+			<div style="display:flex; ">
+				<input type="radio" asp-for="IsAvailable" value="true" id="availableTrue" />
+				<label for="availableTrue" style="padding-bottom: 10px; margin-left:5px;" padding-right:10px;>True</label>
+				<input type="radio" asp-for="IsAvailable" value="false" id="availableFalse" style="margin-left:5px" />
+				<label for="availableFalse" style="padding-bottom: 10px; margin-left:5px;">False</label>
+			</div>
+		</div>
 		<span asp-validation-for="IsAvailable"></span>
+
 
 		<!-- Snack Photo -->
 		<label asp-for="SnackPhotoURL"></label>
@@ -90,29 +117,36 @@
 
 <div class="chart-row" style="display: flex;">
 
-	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; ">
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column;">
 
 		<form data-ajax="true"
 			  data-ajax-update="#snackTableBody"
 			  data-ajax-loading="#loader"
-			  id="f">
-			<div class="search-container">
-				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search movies..." })
+			  id="f"
+			  style="display: flex; align-items: center; justify-content: space-between;">
+
+			<div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
+				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search snacks..." })
 				<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
 			</div>
+
+			<button type="submit" form="bulkDeleteForm" id="deleteButton">Delete Selected</button>
 		</form>
 
-
-		<div id="snackTableBody">
-			<partial name="_SnacksTablePartial">
-		</div>
+		<form asp-action="SnackBulkDelete" method="post" id="bulkDeleteForm">
+			<div id="snackTableBody">
+				<partial name="_SnacksTablePartial">
+			</div>
+		</form>
 	</div>
 
-	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; align-items: center; width:600px; margin-top: 0;height:1130px
-;">
-		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Top 5 Selling Movies</h3>
-			<ul style="list-style: none; padding: 0; width: 100%;">
-				@foreach (var snack in Model.Snacks)
+
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; align-items: center; width:600px; margin-top: 0;height:1130px;">
+		<h3 style="align-self: flex-start; margin-left: 10px; font-size: 24px;">Top 5 Selling Snacks</h3>
+		<ul style="list-style: none; padding: 0; width: 100%;">
+			@if (ViewBag.TopSellingSnacks != null && ViewBag.TopSellingSnacks.Count > 0)
+			{
+				@foreach (var snack in ViewBag.TopSellingSnacks as List<dynamic>)
 				{
 					<li style="display: flex; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 10px;">
 						<!-- Snack Banner -->
@@ -122,12 +156,18 @@
 						<div style="flex: 1;">
 							<h4 style="margin: 0;">@snack.SnackName</h4>
 							<p style="margin: 5px 0; font-weight: bold;">Price: RM @string.Format("{0:F2}", snack.SnackPrice)</p>
+							<p style="margin: 5px 0;">Total Purchases: @snack.TotalPurchase</p>
 						</div>
 					</li>
 				}
-			</ul>
-
+			}
+			else
+			{
+				<p>No top selling snacks available.</p>
+			}
+		</ul>
 	</div>
+
 
 </div>
 
@@ -135,6 +175,11 @@
 
 @section foot {
 	<script>
+		document.getElementById("selectAll").addEventListener("change", function () {
+			const checkboxes = document.querySelectorAll(".select-item");
+			checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+		});
+
 		// 防抖处理输入事件
 		let debounceTimer = null;
 
@@ -173,7 +218,10 @@
 							beginAtZero: true
 						},
 						x: {
-							display: true // 显示 X 轴标签（Snack 名称）
+							display: true, // 显示 X 轴标签（Snack 名称）
+							ticks: {
+								align: 'center', // Align the text in the center
+							}
 						}
 					},
 					plugins: {
@@ -188,6 +236,15 @@
 						}
 					}
 				}
+			});
+
+			// Download functionality for Wave Chart
+			document.getElementById('downloadSnackWave').addEventListener('click', function () {
+				const imageUrl = waveChart.toBase64Image(); // Capture chart as image
+				const link = document.createElement('a');
+				link.href = imageUrl;
+				link.download = 'SnackWaveChart.png';  // Set the file name for download
+				link.click();  // Trigger the download
 			});
 
 			// Pie Chart 数据
@@ -227,8 +284,16 @@
 					}
 				}
 			});
-		});
 
+			// Download functionality for Pie Chart
+			document.getElementById('downloadSnackPie').addEventListener('click', function () {
+				const imageUrl = pieChart.toBase64Image(); // Capture chart as image
+				const link = document.createElement('a');
+				link.href = imageUrl;
+				link.download = 'SnackPieChart.png';  // Set the file name for download
+				link.click();  // Trigger the download
+			});
+		});
 
 
 

@@ -123,7 +123,6 @@ public class MovieInsertVM
     public string? MovieName { get; set; }  // Nullable property
 
     [Required(ErrorMessage = "Duration is required")]
-    [RegularExpression(@"^\d{1,3}:[0-5]\d$", ErrorMessage = "Duration must be in the format HH:MM")]
     public string? Duration { get; set; }  // Nullable property
 
     public IFormFile? Banner { get; set; }
@@ -165,7 +164,6 @@ public class MovieUpdateVM
     public string? MovieName { get; set; }
 
     [Required(ErrorMessage = "Duration is required")]
-    [RegularExpression(@"^\d{1,3}:[0-5]\d$", ErrorMessage = "Duration must be in the format HH:MM")]
     public string? Duration { get; set; }
 
     [MaxLength(200, ErrorMessage = "Description cannot exceed 200 characters")]
@@ -252,8 +250,27 @@ public class ShowTimeInsertVM
     public TimeSpan ShowTimeSpan { get; set; }
     public int SeatsAvailable { get; set; }
 
+    public List<ShowTimeItemVM> ShowTimes { get; set; } = new List<ShowTimeItemVM>();
     public List<SelectListItem> Movies { get; set; } = new List<SelectListItem>();
     public List<SelectListItem> Halls { get; set; } = new List<SelectListItem>();
+}
+
+public class ShowTimeItemVM
+{
+    public int MovieId { get; set; }
+    public int HallId { get; set; }
+    public DateTime ShowDate { get; set; }
+    public TimeSpan ShowTimeSpan { get; set; }
+    public int SeatsAvailable { get; set; }
+}
+
+public class ShowTimeEntry
+{
+    public int MovieId { get; set; }
+    public int HallId { get; set; }
+    public DateTime ShowDate { get; set; }
+    public TimeSpan ShowTimeSpan { get; set; }
+    public int SeatsAvailable { get; set; }
 }
 
 public class ShowTimeUpdate
@@ -286,7 +303,7 @@ public class ShowTimeUpdate
 
 public class SnackInsertVM
 {
-    [Required]
+    [Required(ErrorMessage = "The Snack Name field is required.")]
     [MaxLength(100)]
     public string? SnackName { get; set; }
 
@@ -294,19 +311,20 @@ public class SnackInsertVM
     public decimal? SnackPrice { get; set; }
 
     [Required]
-    public bool? IsAvailable { get; set; }
+    public bool IsAvailable { get; set; }
 
-    [DataType(DataType.Upload)]
+    public string? SnackDescription { get; set; }
+
     public IFormFile? SnackPhotoURL { get; set; }
 
     public IPagedList<Snack>? Snacks { get; set; }
-    public int TotalPurchases { get; set; }
-    public decimal TotalRevenue { get; set; }
-    public string NewSnackName { get; set; }
 
     public int? Page { get; set; }
 
-    public int? SnackCategoryId { get; set; }  // Nullable property
+    public int? TotalPurchases { get; set; }
+    public decimal? TotalRevenue { get; set; }
+    public string? NewSnackName { get; set; }
+
 }
 
 public class SnackUpdateVM
@@ -322,6 +340,8 @@ public class SnackUpdateVM
 
     [Required]
     public bool IsAvailable { get; set; }
+
+    public string? SnackDescription { get; set; }
 
     public string? ExistingSnackPath { get; set; } // Current image path
 

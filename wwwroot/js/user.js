@@ -324,3 +324,26 @@ $(document).ready(function () {
 
 
 
+
+
+// 快捷键监听 Ctrl + L (执行登出操作)
+$(document).keydown(function (event) {
+    if (event.ctrlKey && event.key === 'l') {
+        event.preventDefault();  // 阻止默认行为
+
+        // 发送 AJAX 请求到 AccountController 的 Logout 方法
+        $.ajax({
+            url: '/Account/Logout',  // 指向正确的控制器和方法
+            type: 'GET',             // 或 'POST'，根据你的需求
+            data: { returnURL: window.location.href },  // 可以传递当前页面的 URL 作为返回地址
+            success: function (response) {
+                if (response.success) {
+                    window.location.href = response.redirectURL || '/';  // 重定向到首页或者指定 URL
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Logout failed:', error);
+            }
+        });
+    }
+});
