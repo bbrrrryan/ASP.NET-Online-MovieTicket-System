@@ -8,9 +8,11 @@
 <div class="content">
 
     <h1>Halls Management</h1>
+
     <!-- Add Hall Button -->
     <button id="addHallButton" class="btn btn-primary">Add Hall</button>
 
+    <!-- Search form for halls -->
     <form data-ajax="true"
           data-ajax-update="#target"
           data-ajax-loading="#loader"
@@ -19,6 +21,35 @@
                  new { type = "search", autofocus = "", data_trim = "" })
         <button>Search</button>
     </form>
+
+    <!-- Render Hall Availability -->
+    <div class="hall-availability" style="margin-top: 20px;">
+        <h3>Hall Availability</h3>
+        <div style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap;">
+            @foreach (var hall in ViewBag.HallAvailability as List<HallAvailabilityVM>)
+            {
+                <div style="text-align: center;">
+                    @if (!hall.IsAvailable)
+                    {
+                        <div style="width: 100px; height: 100px; border-radius: 50%; background-color: red; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold; margin: auto;">
+                            @hall.HallName
+                        </div>
+                        <!-- Display the current movie for non-available halls -->
+                        <div style="color: black; font-size: 14px; font-weight: bold; margin-top: 5px;">
+                            Now Showing: @hall.CurrentMovie
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="width: 100px; height: 100px; border-radius: 50%; background-color: green; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold; margin: auto;">
+                            @hall.HallName
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
     <!-- Hidden Form for Adding Hall -->
     <div id="addHallForm" style="display: none; margin-top: 20px;">
         <form asp-action="HallAdd" method="post">
@@ -35,14 +66,14 @@
             <button type="submit" class="btn btn-success">Save</button>
             <button type="button" id="cancelHallFormButton" class="btn btn-secondary">Cancel</button>
         </form>
-
     </div>
+
     <div id="target">
         <partial name="Hall/_HallsTablePartial" />
     </div>
 </div>
 
-@section foot{
+@section foot {
     <script>
         let timer = null;
 
@@ -58,7 +89,5 @@
         document.getElementById('cancelHallFormButton').addEventListener('click', function () {
             document.getElementById('addHallForm').style.display = 'none';
         });
-
     </script>
 }
-

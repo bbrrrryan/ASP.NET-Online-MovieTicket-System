@@ -30,12 +30,12 @@ public class AdminController : Controller
 
     public IActionResult HallManagement(string? name, string? sort, string? dir, int page = 1)
     {
-        // (1) Searching ------------------------
+        // Searching
         ViewBag.Name = name = name?.Trim() ?? "";
 
         var searched = db.Halls.Where(h => h.Name.Contains(name));
 
-        // (2) Sorting --------------------------
+        // Sorting
         ViewBag.Sort = sort;
         ViewBag.Dir = dir;
 
@@ -51,7 +51,7 @@ public class AdminController : Controller
             ? searched.OrderByDescending(sortFunction)
             : searched.OrderBy(sortFunction);
 
-        // (3) Pagination -----------------------
+        // Pagination
         if (page < 1)
         {
             return RedirectToAction(null, new { name, sort, dir, page = 1 });
@@ -64,20 +64,56 @@ public class AdminController : Controller
             return RedirectToAction(null, new { name, sort, dir, page = paginatedHalls.PageCount });
         }
 
-        // (4) Preparing the ViewModel ----------
+        // Fetch Hall Availability
+        var currentDateTime = DateTime.Now;
+        var showtimes = db.ShowTimes
+            .Include(s => s.Movie)
+            .Include(s => s.Hall)
+            .Where(s => s.ShowDate == currentDateTime.Date)
+            .ToList();
+
+        var hallAvailability = new List<HallAvailabilityVM>();
+        var halls = db.Halls.ToList();
+
+        foreach (var hall in halls)
+        {
+            var currentShowtime = showtimes.FirstOrDefault(st =>
+            {
+                var movieDuration = ParseMovieDuration(st.Movie.Duration);
+                if (movieDuration == null) return false;
+
+                var showEndTime = st.ShowTimeSpan + movieDuration.Value;
+                return st.HallId == hall.HallId &&
+                       currentDateTime.TimeOfDay >= st.ShowTimeSpan &&
+                       currentDateTime.TimeOfDay <= showEndTime;
+            });
+
+            hallAvailability.Add(new HallAvailabilityVM
+            {
+                HallId = hall.HallId,
+                HallName = hall.Name,
+                IsAvailable = currentShowtime == null,
+                CurrentMovie = currentShowtime?.Movie?.MovieName
+            });
+        }
+
+        // Prepare ViewModel
         var model = new HallInsertVM
         {
             Halls = paginatedHalls
         };
 
-        // (5) AJAX Support ---------------------
+        // Return the full page or partial for AJAX
         if (Request.IsAjax())
         {
-            return PartialView("Hall/_HallsTablePartial", model); // Only return the updated partial
+            return PartialView("Hall/_HallsTablePartial", model);
         }
 
-        return View("Hall/HallManagement", model); // Full page load for non-AJAX requests
+        // Combine both hall availability and hall management data into the view model
+        ViewBag.HallAvailability = hallAvailability;
+        return View("Hall/HallManagement", model);
     }
+
 
     [HttpPost]
     public IActionResult HallAdd(HallInsertVM vm)
