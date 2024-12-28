@@ -1,0 +1,88 @@
+﻿@model DeleteAccountVM
+
+@{
+    Layout = "~/Views/Shared/_AccountLayout.cshtml";
+    ViewBag.Title = "GSB | Delete Account";
+}
+
+<h2>Delete Account</h2>
+<p>This action will permanently delete your account.</p>
+
+<form id="deleteAccountForm" method="post" action="@Url.Action("DeleteAccount", "Account")">
+    <p><strong>Help us understand your reason for deleting your account:</strong></p>
+
+    <div>
+        <input type="checkbox" id="reason1" name="reason" value="I changed my phone number" />
+        <label for="reason1">I changed my phone number</label>
+    </div>
+    <div>
+        <input type="checkbox" id="reason2" name="reason" value="I find a better platform to buy movie tickets" />
+        <label for="reason2">I find a better platform to buy movie tickets</label>
+    </div>
+    <div>
+        <input type="checkbox" id="reason3" name="reason" value="I want to bring my business to elsewhere" />
+        <label for="reason3">I want to bring my business to elsewhere</label>
+    </div>
+    <div>
+        <input type="checkbox" id="reason4" name="reason" value="I no longer watch movies in cinemas" />
+        <label for="reason4">I no longer watch movies in cinemas</label>
+    </div>
+    <div>
+        <input type="checkbox" id="reason5" name="reason" value="I have privacy concerns" />
+        <label for="reason5">I have privacy concerns</label>
+    </div>
+    <div>
+        <input type="checkbox" id="reason6" name="reason" value="My account was hacked" />
+        <label for="reason6">My account was hacked</label>
+    </div>
+    <div>
+        <input type="checkbox" id="reason7" name="reason" value="I find this mobile app not user-friendly" />
+        <label for="reason7">I find this mobile app not user-friendly</label>
+    </div>
+    <div>
+        <input type="checkbox" id="reason8" name="reason" value="Others" />
+        <label for="reason8">Others</label>
+    </div>
+
+    <br />
+</form>
+
+<!-- Final Confirmation Pop-up Box -->
+<div id="finalConfirmationBox" style="display:none;">
+    <div style="background-color: black; padding: 20px; border-radius: 10px; text-align: center;">
+        <h3>Important: Confirm Your Account Deletion</h3>
+        <p>We're sad to see you leave! Please confirm if you wish to delete your account. Remember, this action is irreversible and will permanently erase all your account data, preferences, and accumulated rewards.</p>
+        <button id="confirmDeleteBtn">Confirm</button>
+        <button id="cancelDeleteBtn">Cancel</button>
+    </div>
+</div>
+
+<!-- jQuery for confirmation pop-up -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Monitor any changes in the reason checkboxes
+        $('input[name="reason"]').change(function () {
+            // If any reason is selected
+            if ($('input[name="reason"]:checked').length > 0) {
+                // Show final confirmation pop-up
+                $('#finalConfirmationBox').fadeIn();
+            } else {
+                // Hide final confirmation pop-up if no reason is selected
+                $('#finalConfirmationBox').fadeOut();
+            }
+        });
+
+        // When the user clicks "Confirm" in the final confirmation box
+        $('#confirmDeleteBtn').click(function () {
+            // Submit the form to delete the account
+            $('#deleteAccountForm').submit();
+        });
+
+        // When the user clicks "Cancel" in the final confirmation box
+        $('#cancelDeleteBtn').click(function () {
+            // Hide the final confirmation pop-up
+            $('#finalConfirmationBox').fadeOut();
+        });
+    });
+</script>

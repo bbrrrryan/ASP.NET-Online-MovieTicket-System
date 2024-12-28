@@ -83,41 +83,45 @@ public class CheckOutController : Controller
 
         // Fetch seat reservations for the current user
         var groupedReservations = db.SeatReservations
-            .Where(sr => sr.PersonId == personId) // Filter by PersonId
-            .Join(db.Tickets, sr => sr.TicketId, t => t.TicketId, (sr, t) => new { sr, t })
-            .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.sr, temp.t, st })
-            .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.t, temp.st, m })
-            .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new
-            {
-                temp.sr.ReservationId,
-                temp.t.TicketId,
-                temp.m.MovieName,
-                temp.m.MoviePoster,
-                temp.m.Price, // Add Price from Movie table
-                temp.st.ShowDate,
-                h.Name,
-                temp.sr.SeatId,
-                temp.st.ShowTimeId
-            })
-            .GroupBy(x => new
-            {
-                x.MovieName,
-                x.MoviePoster,
-                x.ShowDate,
-                x.Name, // Hall name
-                x.ShowTimeId,
-                x.Price // Include Price in the grouping key
-            })
-            .Select(g => new SeatReservationDetail
-            {
-                MovieName = g.Key.MovieName,
-                MoviePhoto = g.Key.MoviePoster,
-                ShowDate = g.Key.ShowDate,
-                HallName = g.Key.Name,
-                SeatId = string.Join(", ", g.Select(x => x.SeatId.ToString())), // Combine seat IDs into a string
-                SeatPrice = g.Key.Price * g.Count() // Multiply the movie price by the seat count
-            })
-            .ToList();
+     .Where(sr => sr.PersonId == personId) // Filter by PersonId
+     .Join(db.Tickets, sr => sr.TicketId, t => t.TicketId, (sr, t) => new { sr, t })
+     .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.sr, temp.t, st })
+     .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.t, temp.st, m })
+     .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.sr, temp.t, temp.st, temp.m, h })
+     .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
+     {
+         temp.sr.ReservationId,
+         temp.t.TicketId,
+         temp.m.MovieName,
+         temp.m.MoviePoster,
+         temp.m.Price, // Add Price from Movie table
+         temp.st.ShowDate,
+         temp.h.Name,
+         temp.sr.SeatId,
+         temp.st.ShowTimeId,
+         s.SeatRow, // SeatRow from Seats table
+         s.SeatColumn // SeatColumn from Seats table
+     })
+     .GroupBy(x => new
+     {
+         x.MovieName,
+         x.MoviePoster,
+         x.ShowDate,
+         x.Name, // Hall name
+         x.ShowTimeId,
+         x.Price // Include Price in the grouping key
+     })
+     .Select(g => new SeatReservationDetail
+     {
+         MovieName = g.Key.MovieName,
+         MoviePhoto = g.Key.MoviePoster,
+         ShowDate = g.Key.ShowDate,
+         HallName = g.Key.Name,
+         SeatRow = g.Select(x => x.SeatRow).ToList(), // Collect Seat Rows
+         SeatColumn = g.Select(x => x.SeatColumn).ToList(), // Collect Seat Columns
+         SeatPrice = g.Key.Price * g.Count() // Multiply the movie price by the seat count
+     })
+     .ToList();
 
         // Create the shopping cart view model
         var model = new ShoppingCartViewModel
@@ -561,50 +565,50 @@ public class CheckOutController : Controller
 
         // Fetch tickets associated with the snack order and ensure they are linked by SnackOrderId
         var tickets = db.SnackOrders
-     .Where(so => so.SnackOrderId == id && so.MemberEmail == User.Identity!.Name) // Filter by SnackOrderId
-     .Join(db.Tickets, so => so.TicketId, t => t.TicketId, (so, t) => new { so, t })
-     .Join(db.SeatReservations, temp => temp.t.TicketId, sr => sr.TicketId, (temp, sr) => new { temp.so, temp.t, sr })
-     .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.so, temp.t, temp.sr, st })
-     .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.so, temp.t, temp.sr, temp.st, m })
-     .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.so, temp.t, temp.sr, temp.st, temp.m, h })
-     .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
-     {
-         temp.t.TicketId,
-         temp.t.TicketPrice,
-         temp.t.TotalPrice,
-         temp.m.MovieName,
-            temp.m.MoviePoster,
-         temp.st.ShowDate,
-         temp.st.ShowTimeId,
-         HallName = temp.h.Name, // Hall Name
-         s.SeatId, // Seat ID
-         s.SeatRow, // Seat Row
-         s.SeatColumn // Seat Column
-     })
-     .GroupBy(x => new
-     {
-         x.TicketId,
-         x.MovieName,
-         x.MoviePoster,
-         x.ShowDate,
-         x.HallName,
-         x.ShowTimeId,
-         x.TicketPrice,
-         x.TotalPrice
-     })
-     .Select(g => new TicketDetailViewModel
-     {
-         TicketId = g.Key.TicketId,
-         MovieName = g.Key.MovieName,
-         MoviePhoto = g.Key.MoviePoster,
-         ShowDate = g.Key.ShowDate,
-         HallName = g.Key.HallName,
-         ShowTimeId = g.Key.ShowTimeId,
-         TicketPrice = g.Key.TicketPrice,
-         TotalPrice = g.Key.TotalPrice,
-         Seats = string.Join(", ", g.Select(x => $"R- {x.SeatRow}, C- {x.SeatColumn}"))
-     })
-     .ToList();
+             .Where(so => so.SnackOrderId == id && so.MemberEmail == User.Identity!.Name) // Filter by SnackOrderId
+             .Join(db.Tickets, so => so.TicketId, t => t.TicketId, (so, t) => new { so, t })
+             .Join(db.SeatReservations, temp => temp.t.TicketId, sr => sr.TicketId, (temp, sr) => new { temp.so, temp.t, sr })
+             .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.so, temp.t, temp.sr, st })
+             .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.so, temp.t, temp.sr, temp.st, m })
+             .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.so, temp.t, temp.sr, temp.st, temp.m, h })
+             .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
+             {
+                 temp.t.TicketId,
+                 temp.t.TicketPrice,
+                 temp.t.TotalPrice,
+                 temp.m.MovieName,
+                 temp.m.MoviePoster,
+                 temp.st.ShowDate,
+                 temp.st.ShowTimeId,
+                 HallName = temp.h.Name, // Hall Name
+                 s.SeatRow, // Seat Row
+                 s.SeatColumn // Seat Column
+             })
+             .GroupBy(x => new
+             {
+                 x.TicketId,
+                 x.MovieName,
+                 x.MoviePoster,
+                 x.ShowDate,
+                 x.HallName,
+                 x.ShowTimeId,
+                 x.TicketPrice,
+                 x.TotalPrice
+             })
+             .Select(g => new TicketDetailViewModel
+             {
+                 TicketId = g.Key.TicketId,
+                 MovieName = g.Key.MovieName,
+                 MoviePhoto = g.Key.MoviePoster,
+                 ShowDate = g.Key.ShowDate,
+                 HallName = g.Key.HallName,
+                 ShowTimeId = g.Key.ShowTimeId,
+                 TicketPrice = g.Key.TicketPrice,
+                 TotalPrice = g.Key.TotalPrice,
+                 SeatRow = g.Select(x => x.SeatRow).ToList(), // Collect Seat Rows
+                 SeatColumn = g.Select(x => x.SeatColumn).ToList() // Collect Seat Columns
+             })
+             .ToList();
 
         // Generate QR Code only if the order is paid
         if (snackOrder.Paid)
