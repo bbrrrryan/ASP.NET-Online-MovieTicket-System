@@ -8,6 +8,7 @@ public class EmailSettings
     public int SMTPPort { get; set; }
     public string SenderEmail { get; set; }
     public string SenderPassword { get; set; }
+    public string SenderName { get; set; }  // Add SenderName property
 }
 
 public class EmailService
@@ -28,7 +29,8 @@ public class EmailService
 
             var mailMessage = new MailMessage
             {
-                From = new MailAddress(_emailSettings.SenderEmail),
+                // Include the SenderName in the From address
+                From = new MailAddress(_emailSettings.SenderEmail, _emailSettings.SenderName),
                 Subject = subject,
                 Body = body,
                 IsBodyHtml = true
