@@ -117,7 +117,6 @@ public class CheckOutController : Controller
         try
         {
             int personId = GetCurrentPersonId();
-        int personId = GetCurrentPersonId();
         var snackOrder = db.SnackOrders
                            .FirstOrDefault(so => so.PersonId == personId && so.Paid == false);
 
