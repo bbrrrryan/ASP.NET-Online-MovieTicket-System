@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QRCodeGeneratorHelper.Helper.QRCodeGeneratorHelper;
+using QRCoder;
 
 namespace Demo.Controllers;
 
@@ -987,92 +988,5 @@ public class AccountController : Controller
 
         return View(model);
     }
-    // ------------------------------------------------------------------------
-    // Order Detail
-    // ------------------------------------------------------------------------
-    public IActionResult Order()
-    {
-        var m = db.SnackOrders.Include(o => o.SnackItems).ThenInclude(ol => ol.Snack).Where(o => o.MemberEmail == User.Identity!.Name).OrderByDescending(o => o.SnackOrderId);
 
-        return View(m);
-    }
-
-    public IActionResult OrderDetail(int id)
-    {
-        // Fetch the snack order, including related data
-        var snackOrder = db.SnackOrders
-            .Include(o => o.SnackItems)
-            .ThenInclude(ol => ol.Snack)
-            .FirstOrDefault(o => o.SnackOrderId == id && o.MemberEmail == User.Identity!.Name);
-
-        if (snackOrder == null)
-            return RedirectToAction("Order");
-
-        // Fetch tickets associated with the snack order and ensure they are linked by SnackOrderId
-        var tickets = db.SnackOrders
-     .Where(so => so.SnackOrderId == id && so.MemberEmail == User.Identity!.Name) // Filter by SnackOrderId
-     .Join(db.Tickets, so => so.TicketId, t => t.TicketId, (so, t) => new { so, t })
-     .Join(db.SeatReservations, temp => temp.t.TicketId, sr => sr.TicketId, (temp, sr) => new { temp.so, temp.t, sr })
-     .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.so, temp.t, temp.sr, st })
-     .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.so, temp.t, temp.sr, temp.st, m })
-     .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.so, temp.t, temp.sr, temp.st, temp.m, h })
-     .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
-     {
-         temp.t.TicketId,
-         temp.t.TicketPrice,
-         temp.t.TotalPrice,
-         temp.m.MovieName,
-         temp.m.MoviePoster,
-         temp.st.ShowDate,
-         temp.st.ShowTimeId,
-         HallName = temp.h.Name, // Hall Name
-         s.SeatId, // Seat ID
-         s.SeatRow, // Seat Row
-         s.SeatColumn // Seat Column
-     })
-     .GroupBy(x => new
-     {
-         x.TicketId,
-         x.MovieName,
-         x.MoviePoster,
-         x.ShowDate,
-         x.HallName,
-         x.ShowTimeId,
-         x.TicketPrice,
-         x.TotalPrice
-     })
-     .Select(g => new TicketDetailViewModel
-     {
-         TicketId = g.Key.TicketId,
-         MovieName = g.Key.MovieName,
-         MoviePhoto = g.Key.MoviePoster,
-         ShowDate = g.Key.ShowDate,
-         HallName = g.Key.HallName,
-         ShowTimeId = g.Key.ShowTimeId,
-         TicketPrice = g.Key.TicketPrice,
-         TotalPrice = g.Key.TotalPrice,
-         Seats = string.Join(", ", g.Select(x => $"R- {x.SeatRow}, C- {x.SeatColumn}"))
-     })
-     .ToList();
-
-        // Generate QR Code only if the order is paid
-        if (snackOrder.Paid)
-        {
-            string qrCodeText = $"Order ID: {snackOrder.SnackOrderId}";
-            byte[] qrCodeBytes = qRCodeGeneratorHelper.GenerateQRCode(qrCodeText);
-            string qrCodeBase64 = $"data:image/png;base64,{Convert.ToBase64String(qrCodeBytes)}";
-
-            // Pass the QR Code URL to the view
-            ViewBag.QRCodeImageUrl = qrCodeBase64;
-        }
-
-        // Prepare the view model
-        var model = new SnackOrderViewModel
-        {
-            SnackOrder = snackOrder, // Assign the snack order
-            Tickets = tickets // Assign the tickets list
-        };
-
-        return View(model);
-    }
 }
