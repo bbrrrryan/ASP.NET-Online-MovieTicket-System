@@ -58,7 +58,17 @@ public class UpdatePasswordVM
     [DataType(DataType.Password)]
     [Display(Name = "Confirm Password")]
     public string Confirm { get; set; }
+
+    public string? Email { get; set; }
+
+    [StringLength(100)]
+    public string Name { get; set; }
+    public string? QrCodeBase64 { get; set; }
+    public string? PhotoURL { get; set; }
+
 }
+
+
 public class VerifyEmailVM
 {
     [Required]
@@ -114,6 +124,18 @@ public class UpdateProfileVM
     public string? PhotoURL { get; set; }
 
     public IFormFile? Photo { get; set; }
+    public string? QrCodeBase64 { get; set; }
+}
+
+public class DeleteAccountVM
+{
+    public string? Email { get; set; }
+
+    [StringLength(100)]
+    public string Name { get; set; }
+
+    public string? PhotoURL { get; set; }
+    public string? QrCodeBase64 { get; set; }
 }
 
 public class MovieInsertVM

@@ -358,10 +358,5 @@ MigrationBackup/
 FodyWeavers.xsd
 /DB.mdf
 /DB_log.ldf
-/Migrations/20241225091018_createNewDB.cs
-/Migrations/20241225091018_createNewDB.Designer.cs
-/wwwroot/movies/c3de9a98331b4074977d21b36314915a.jpg
 /DB.mdf
 /DB_log.ldf
-/Migrations/20241225091018_createNewDB.cs
-/Migrations/20241225091018_createNewDB.Designer.cs
