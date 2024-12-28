@@ -19,7 +19,33 @@
     <form method="post" asp-action="ShowTimeAdd" style="display: inline;">
         <button type="submit" id="addShowTimeButton" class="btn btn-sm btn-warning">Add ShowTime</button>
     </form>
+    <!-- Search Form -->
+    <form data-ajax="true"
+          data-ajax-update="#target"
+          data-ajax-loading="#loader"
+          id="f">
+        <!-- Search by Name -->
+        <div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
+            @Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search for halls...", @class = "form-control search-input" })
+            <button type="submit" class="btn btn-primary search-button" style="background: none; border: none; cursor: pointer;">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </div>
 
+        <!-- Filter by Start Date -->
+        <input type="date" id="startDate" name="startDate"
+               value="@(ViewBag.StartDate?.ToString("yyyy-MM-dd"))" />
+
+        <!-- Filter by End Date -->
+        <input type="date" id="endDate" name="endDate"
+               value="@(ViewBag.EndDate?.ToString("yyyy-MM-dd"))" />
+
+        <!-- Search and Clear Buttons -->
+        <div class="button-container">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="button" class="btn btn-secondary" onclick="clearDateFields()">Clear Dates</button>
+        </div>
+    </form>
     <!-- ShowTimes Table -->
     <div id="target">
         <partial name="ShowTime/_ShowTimeTablePartial" />

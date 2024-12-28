@@ -1016,4 +1016,118 @@ public class AdminController : Controller
         return Json(new { success = true, availableSeats });
     }
 
+
+    public async Task<IActionResult> OrderManagement(string? searchTerm, string? sort, string? dir, int page = 1)
+    {
+        TempData["Info"] = "Welcome to Order Management. Manage your orders here.";
+
+        // Searching
+        ViewBag.SearchTerm = searchTerm = searchTerm?.Trim() ?? "";
+
+        // Start with the query including necessary data
+        IQueryable<Ticket> ticketsQuery = db.Tickets
+            .Include(t => t.Person)  // Include the person who purchased the ticket
+            .Include(t => t.SeatReservations);  // Include the seat reservations for each ticket
+
+        // If there is a search term, filter the tickets based on TicketId or PersonName
+        if (!string.IsNullOrEmpty(searchTerm))
+        {
+            ticketsQuery = ticketsQuery.Where(t => t.TicketId.ToString().Contains(searchTerm) || t.Person.Name.Contains(searchTerm));
+        }
+
+        // Sorting
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
+
+        Func<Ticket, object> sortFunction = sort switch
+        {
+            "TicketId" => t => t.TicketId,
+            "PersonName" => t => t.Person.Name,
+            "Price" => t => t.TotalPrice,
+            "Status" => t => t.IsPayment,
+            _ => t => t.TicketId // Default sorting by TicketId
+        };
+
+        var sortedTickets = dir == "des"
+            ? ticketsQuery.OrderByDescending(sortFunction)
+            : ticketsQuery.OrderBy(sortFunction);
+
+        // Pagination
+        if (page < 1)
+        {
+            return RedirectToAction(nameof(OrderManagement), new { searchTerm, sort, dir, page = 1 });
+        }
+
+        var paginatedTickets = sortedTickets.ToPagedList(page, 10);
+
+        // If the page number exceeds the page count, redirect to the last page
+        if (page > paginatedTickets.PageCount && paginatedTickets.PageCount > 0)
+        {
+            return RedirectToAction(nameof(OrderManagement), new { searchTerm, sort, dir, page = paginatedTickets.PageCount });
+        }
+
+        // Prepare the ViewModel with paginated tickets and other parameters
+        var model = new OrderManagementViewModel
+        {
+            Tickets = paginatedTickets,
+            SearchTerm = searchTerm,
+            Sort = sort,
+            Dir = dir,
+            CurrentPage = page
+        };
+
+        // Return the full page or partial for AJAX
+        if (Request.IsAjax())
+        {
+            return PartialView("Order/_OrderTablePartial", model);
+        }
+
+        return View("Order/OrderManagement", model);
+    }
+
+
+    public async Task<IActionResult> getOrderDetails(string ticketId)
+    {
+        var ticket = await db.Tickets
+            .Include(t => t.SeatReservations)
+                .ThenInclude(sr => sr.Seat) // Ensure Seat is included
+                .ThenInclude(s => s.Hall)  // Ensure Hall is included
+            .Include(t => t.SeatReservations)
+                .ThenInclude(sr => sr.ShowTime) // Ensure ShowTime is included
+            .FirstOrDefaultAsync(t => t.TicketId == ticketId);
+
+        if (ticket == null)
+            return NotFound();  // Return a 404 if the ticket is not found
+
+        var snackOrders = await db.SnackOrders
+            .Where(so => so.TicketId == ticketId)
+            .Include(so => so.SnackItems)
+            .ThenInclude(si => si.Snack)
+            .ToListAsync();
+
+        var orderDetails = new OrderDetailsViewModel
+        {
+            Ticket = ticket,
+            SnackOrders = snackOrders.Select(so => new SnackOrderViewModel
+            {
+                SnackOrderId = so.SnackOrderId,
+                Date = so.Date,
+                Paid = so.Paid,
+                Status = so.Status,
+                SnackItems = so.SnackItems.Select(si => new SnackItemViewModel
+                {
+                    SnackId = si.SnackId,
+                    SnackName = si.Snack.SnackName,
+                    Quantity = si.Quantity,
+                    TotalPrice = si.totalprice
+                }).ToList()
+            }).ToList(),
+            ShowDate = ticket.SeatReservations?.FirstOrDefault()?.ShowTime?.ShowDate, // Getting ShowDate from the first reservation
+            ShowTimeSpan = ticket.SeatReservations?.FirstOrDefault()?.ShowTime?.ShowTimeSpan // Getting ShowTimeSpan from the first reservation
+        };
+
+        return View("Order/OrderDetails", orderDetails);
+    }
+
+
 }
