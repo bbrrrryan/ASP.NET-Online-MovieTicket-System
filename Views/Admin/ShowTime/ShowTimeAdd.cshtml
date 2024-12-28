@@ -3,6 +3,97 @@
     ViewBag.Title = "Admin | Showtime Management";
     Layout = "_AdminLayout";
 }
+<style>
+    /* General table styling */
+    .table-container {
+        margin-top: 20px;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 10px;
+        margin-bottom: 20px;
+    }
+
+        .table td {
+            padding: 8px;
+        }
+
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+        font-size: 14px;
+    }
+
+    /* Red border for invalid fields */
+    .text-danger {
+        color: red;
+    }
+
+    /* Remove button styling */
+    .remove-row {
+        padding: 5px 10px;
+        background-color: #e74c3c;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+        .remove-row:hover {
+            background-color: #c0392b;
+        }
+
+    /* Add and Save buttons styling */
+    .btn {
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: bold;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        color: white;
+        border: none;
+    }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        border: none;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+    .btn:active {
+        transform: scale(0.98);
+    }
+
+</style>
 <h2>Add Multiple Showtimes</h2>
 
 <form asp-action="ShowTimeAdd" asp-controller="Admin" method="post">
@@ -15,57 +106,60 @@
         </div>
     }
 
-    <table class="table" id="showtimesTable">
-        <thead>
-            <tr>
-                <th>Movie</th>
-                <th>Hall</th>
-                <th>Show Date</th>
-                <th>Show Time</th>
-                <th>Seats Available</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>
-                    <select name="ShowTimes[0].MovieId" class="form-control">
-                        <option value="">Select a Movie</option>
-                        @foreach (var movie in Model.Movies)
-                        {
-                            <option value="@movie.Value">@movie.Text</option>
-                        }
-                    </select>
-                </td>
-                <td>
-                    <select name="ShowTimes[0].HallId" class="form-control">
-                        <option value="">Select a Hall</option>
-                        @foreach (var hall in Model.Halls)
-                        {
-                            <option value="@hall.Value">@hall.Text</option>
-                        }
-                    </select>
-                </td>
-                <td>
-                    <input name="ShowTimes[0].ShowDate" class="form-control" type="date"
-                           min="@DateTime.Now.ToString("yyyy-MM-dd")"
-                           max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")" />
-                </td>
-                <td>
-                    <input name="ShowTimes[0].ShowTimeSpan" class="form-control" type="time" />
-                </td>
-                <td>
-                    <input name="ShowTimes[0].SeatsAvailable" class="form-control" type="number" min="1" />
-                </td>
-                <td>
-                    <button type="button" class="btn btn-danger remove-row">Remove</button>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+    <div class="table-container">
+        <table class="table" id="showtimesTable">
+            <thead>
+                <tr>
+                    <th>Movie</th>
+                    <th>Hall</th>
+                    <th>Show Date</th>
+                    <th>Show Time</th>
+                    <th>Seats Available</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <select name="ShowTimes[0].MovieId" class="form-control">
+                            <option value="">Select a Movie</option>
+                            @foreach (var movie in Model.Movies)
+                            {
+                                <option value="@movie.Value">@movie.Text</option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+                        <select name="ShowTimes[0].HallId" class="form-control">
+                            <option value="">Select a Hall</option>
+                            @foreach (var hall in Model.Halls)
+                            {
+                                <option value="@hall.Value">@hall.Text</option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+                        <input name="ShowTimes[0].ShowDate" class="form-control" type="date"
+                               min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                               max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")" />
+                    </td>
+                    <td>
+                        <input name="ShowTimes[0].ShowTimeSpan" class="form-control" type="time" />
+                    </td>
+                    <td>
+                        <input name="ShowTimes[0].SeatsAvailable" class="form-control" type="number" min="1" />
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger remove-row">Remove</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
 
-    <button type="button" class="btn btn-success" id="addRow">Add Showtime</button>
-    <button type="submit" class="btn btn-primary">Save Showtimes</button>
+        <button type="button" class="btn btn-success" id="addRow">Add Showtime</button>
+        <button type="submit" class="btn btn-primary">Save Showtimes</button>
+    </div>
+
 </form>
 
 <a href="@Url.Action("ShowTimeManagement")" class="btn btn-secondary mt-3">Back to Showtime Management</a>

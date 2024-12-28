@@ -1,6 +1,18 @@
 ﻿@using X.PagedList
 @using X.PagedList.Mvc.Core
 @model HallInsertVM
+<style>
+    /* Remove underline for all links in the table */
+    table a {
+        text-decoration: none; /* Removes underline */
+        color: black; /* Keeps default color or inherit parent color */
+        transition: color 0.3s; /* Smooth transition for hover effect */
+    }
+
+        table a:hover {
+            color: #007bff; /* Change to blue or any desired hover color */
+        }
+</style>
 
 @{
     string[] fields = ["Id", "Name", "Seats"];
@@ -9,61 +21,83 @@
 @Html.Hidden("sort", "", new { form = "f" })
 @Html.Hidden("dir", "", new { form = "f" })
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            @foreach (var f in fields)
-            {
-                string d = "asc";
-                string c = "";
-
-                if (f == ViewBag.Sort)
-                {
-                    d = ViewBag.Dir == "des" ? "asc" : "des";
-                    c = ViewBag.Dir;
-                }
-
-                <th>
-                    <a data-ajax="true"
-                       data-ajax-update="#target"
-                       data-ajax-loading="#loader"
-                       href="?name=@ViewBag.Name&sort=@f&dir=@d" class="@c">@f</a>
-                </th>
-            }
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var hall in Model.Halls)
-        {
+<div class="stat-card">
+    <!-- Search form for halls -->
+    <form data-ajax="true"
+          data-ajax-update="#target"
+          data-ajax-loading="#loader"
+          id="f"
+          style="display: flex; align-items: center; justify-content: space-between;">
+        <div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
+            @Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search for halls...", @class = "form-control search-input" })
+            <button type="submit" class="search-button" style="background: none; border: none; cursor: pointer;">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </form>
+    <table>
+        <thead>
             <tr>
-                <td>@hall.HallId</td>
-                <td>@hall.Name</td>
-                <td>@hall.NumberOfSeats</td>
-                <td>
-                    <!-- Edit Button -->
-                    <form method="get" asp-action="HallUpdate" style="display: inline;">
-                        <input type="hidden" name="id" value="@hall.HallId" />
-                        <button type="submit" class="btn btn-sm btn-warning">Edit</button>
-                    </form>
+                @foreach (var f in fields)
+                {
+                    string d = "asc";
+                    string c = "";
+                    string arrow = "";
 
-                    <!-- Delete Button -->
-                    <form asp-action="HallDelete" method="post"
-                          style="display: inline;"
-                          onsubmit="return confirm('Are you sure you want to delete this hall?');">
-                        <input type="hidden" name="id" value="@hall.HallId" />
-                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                    </form>
-                    <!-- Seat Management Button -->
-                    <form method="get" asp-action="SeatManagement" style="display: inline;">
-                        <input type="hidden" name="hallId" value="@hall.HallId" />
-                        <button type="submit" class="btn btn-sm btn-primary">Seat Management</button>
-                    </form>
+                    // Check the current sorting direction for the column
+                    if (f == ViewBag.Sort)
+                    {
+                        d = ViewBag.Dir == "des" ? "asc" : "des";
+                        c = ViewBag.Dir;
+                        arrow = ViewBag.Dir == "des" ? "▼" : "▲"; // Set the arrow
+                    }
 
-                </td>
+                    <th>
+                        <a data-ajax="true"
+                           data-ajax-update="#target"
+                           data-ajax-loading="#loader"
+                           href="?name=@ViewBag.Name&sort=@f&dir=@d" class="@c">
+                            @f @arrow
+                        </a>
+                    </th>
+                }
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var hall in Model.Halls)
+            {
+                <tr>
+                    <td>@hall.HallId</td>
+                    <td>@hall.Name</td>
+                    <td>@hall.NumberOfSeats</td>
+                    <td style="display: flex; justify-content: center; align-items: center;">
+                        <div style="display: flex; gap: 10px; justify-content: center; align-items: center;">
+                            <!-- Seat Management Button -->
+                            <form method="get" asp-action="SeatManagement" style="margin: 0;">
+                                <input type="hidden" name="hallId" value="@hall.HallId" />
+                                <button type="submit" class="btn btn-sm btn-primary">Manage Seats</button>
+                            </form>
+
+                            <!-- Edit Button -->
+                            <form method="get" asp-action="HallUpdate" style="margin: 0;">
+                                <input type="hidden" name="id" value="@hall.HallId" />
+                                <button type="submit" class="btn btn-sm btn-primary">Edit</button>
+                            </form>
+
+                            <!-- Delete Button -->
+                            <form asp-action="HallDelete" method="post" style="margin: 0;"
+                                  onsubmit="return confirm('Are you sure you want to delete this hall?');">
+                                <input type="hidden" name="id" value="@hall.HallId" />
+                                <button type="submit" class="btn btn-sm btn-primary">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
 
 @{
     var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
@@ -81,7 +115,7 @@
 }
 
 @Html.PagedListPager(
-            Model.Halls,
-            p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
-            PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
-        )
+                Model.Halls,
+                p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
+                PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+            )
