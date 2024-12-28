@@ -34,6 +34,13 @@ public class AccountController : Controller
     // GET: Account/Login
     public IActionResult Login()
     {
+        // Check if the user is already logged in
+        if (User.Identity.IsAuthenticated)
+        {
+            // Redirect the user to another page (e.g., home or dashboard)
+            return RedirectToAction("Index", "Home"); // Adjust this as per your needs
+        }
+
         ViewBag.HideLayout = true;
         return View();
     }
@@ -182,6 +189,13 @@ public class AccountController : Controller
     // GET: Home/SignIn
     public IActionResult sign_in()
     {
+        // Check if the user is already logged in
+        if (User.Identity.IsAuthenticated)
+        {
+            // Redirect the user to another page (e.g., home or dashboard)
+            return RedirectToAction("Index", "Home"); // Adjust this as per your needs
+        }
+
         ViewBag.HideLayout = true;
         return View();
     }
