@@ -10,29 +10,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payment Success</title>
-
-    
-
-
 </head>
 <body>
     <div class="card">
         <div class="icon">✅</div>
         <h1>Payment Success</h1>
         <p>Thank you! Your payment was successful. You can now continue using our services.</p>
-        
 
         <!-- Hidden form for automatic submission -->
         <form id="autoSubmitForm" asp-action="QRgenerator" asp-controller="CheckOut" method="post" style="display: none;">
             <textarea name="text" required>@ViewBag.Id</textarea>
         </form>
 
-        <!-- Display the QR Code if it is generated -->
-        @if (!string.IsNullOrEmpty(QRCodeImageUrl))
+        <!-- Display the QR Code only if QRCodeImageUrl is not empty and ViewBag.Id is not 0 -->
+        @if (!string.IsNullOrEmpty(QRCodeImageUrl) && ViewBag.Id != 0)
         {
             <div class="w-50">
-                <img style="margin-left:150px;" id="qrCodeImage"  src="@Model.QRCodeImageUrl" class="img-fluid w-100 h-100 mb-3" />
-               
+                <img style="margin-left:150px;" id="qrCodeImage" src="@Model.QRCodeImageUrl" class="img-fluid w-100 h-100 mb-3" />
             </div>
         }
 
@@ -100,6 +94,7 @@
         border-radius: 8px;
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         padding: 20px;
+        margin-top:200px;
         text-align: center;
     }
 
