@@ -560,7 +560,7 @@ public class MemberUpdateVM
 
     public IFormFile? NewMemberPhoto { get; set; }
 }
-}
+
 
 public class OrderManagementViewModel
 {
