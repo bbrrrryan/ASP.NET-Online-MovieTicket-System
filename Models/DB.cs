@@ -291,6 +291,7 @@ public class SeatReservation
     public int ShowTimeId { get; set; }
     public int PersonId { get; set; }
     public bool IsReservation { get; set; }
+    public bool IsNotified { get; set; }  // New field
     public DateTime ReservationDate { get; set; }
 
     [DeleteBehavior(DeleteBehavior.NoAction)]
