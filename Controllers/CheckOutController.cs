@@ -552,9 +552,10 @@ public class CheckOutController : Controller
     [HttpPost]
     public IActionResult DeleteSnackOrder(int orderId)
     {
-        // Retrieve the snack order by ID
+        // Retrieve the snack order by ID, including related entities
         var snackOrder = db.SnackOrders
                            .Include(o => o.SnackItems)
+                           .Include(o => o.Ticket) // Include Ticket to access TicketId
                            .FirstOrDefault(o => o.SnackOrderId == orderId);
 
         if (snackOrder == null)
@@ -562,14 +563,36 @@ public class CheckOutController : Controller
             return NotFound();
         }
 
-        // Remove the snack order and related snack items
+        // Find related SeatReservations with IsReservation == false
+        var seatReservationsToDelete = db.SeatReservations
+                                  .Where(sr => !sr.IsReservation)
+                                  .ToList();
+
+        if (seatReservationsToDelete.Any())
+        {
+            // Use a batch delete to remove all matching SeatReservations
+            db.SeatReservations.RemoveRange(seatReservationsToDelete);
+        }
+
+        // Remove related SnackItems
+        db.SnackItems.RemoveRange(snackOrder.SnackItems);
+
+        // Remove the snack order
         db.SnackOrders.Remove(snackOrder);
+
+        // Save changes
         db.SaveChanges();
 
-        TempData["Info"] = "Snack order deleted successfully.";
-      
+        TempData["Info"] = "Order and associated seat reservations deleted successfully.";
         return RedirectToAction("Order"); // Redirect to a list of orders
     }
+
+
+
+
+
+
+
     public IActionResult Success(int id)
     {
         ViewBag.Id = id;

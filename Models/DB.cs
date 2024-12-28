@@ -310,8 +310,9 @@ public class SeatReservation
     public Person Person { get; set; }
 
     [ForeignKey("Ticket")]
-    public string TicketId { get; set; } 
+    public string TicketId { get; set; }
 
+    [DeleteBehavior(DeleteBehavior.Cascade)]
     public Ticket Ticket { get; set; }
 }
 
