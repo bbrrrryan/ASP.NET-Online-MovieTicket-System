@@ -386,8 +386,6 @@ public class AdminController : Controller
 
     public IActionResult ShowTimeManagement(string? name, string? sort, string? dir, DateTime? startDate, DateTime? endDate, int page = 1)
     {
-        TempData["Info"] = "Welcome to Showtime Management. Manage your showtimes here.";
-
         // (1) Searching ------------------------
         ViewBag.Name = name = name?.Trim() ?? "";
         ViewBag.StartDate = startDate;
@@ -454,8 +452,6 @@ public class AdminController : Controller
 
     public IActionResult ShowTimeAdd()
     {
-        TempData["Info"] = "Add showtimes here.";
-
         // Fetch data from the database
         var movies = db.Movies.ToList();
         var halls = db.Halls.ToList();
@@ -486,8 +482,6 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult ShowTimeAdd(ShowTimeInsertVM vm)
     {
-        TempData["Info"] = "Add showtimes here.";
-
         if (vm.ShowTimes == null || !vm.ShowTimes.Any())
         {
             TempData["Info"] = "Please add at least one showtime.";
@@ -496,26 +490,62 @@ public class AdminController : Controller
 
         foreach (var showtime in vm.ShowTimes)
         {
+            // Check if the showtime is between 1 AM and 10 AM
             if (showtime.ShowTimeSpan.Hours >= 1 && showtime.ShowTimeSpan.Hours < 10)
             {
                 TempData["Info"] = "Showtime cannot be between 1 AM and 10 AM.";
                 return RedirectToAction("ShowTimeAdd");
             }
 
+            // Validate selected hall
             var selectedHall = db.Halls.FirstOrDefault(h => h.HallId == showtime.HallId);
-
             if (selectedHall == null)
             {
                 TempData["Info"] = "Invalid Hall selected.";
                 return RedirectToAction("ShowTimeAdd");
             }
 
+            // Validate seats available
             if (showtime.SeatsAvailable > selectedHall.NumberOfSeats)
             {
                 TempData["Info"] = $"Seats available cannot exceed {selectedHall.NumberOfSeats} for Hall {selectedHall.Name}.";
                 return RedirectToAction("ShowTimeAdd");
             }
 
+            // Parse the Movie duration (e.g., "2 Hour 25 Min" -> TimeSpan)
+            var movie = db.Movies.FirstOrDefault(m => m.MovieId == showtime.MovieId);
+            if (movie == null)
+            {
+                TempData["Info"] = "Invalid movie selected.";
+                return RedirectToAction("ShowTimeAdd");
+            }
+
+            var movieDuration = ParseMovieDuration(movie.Duration);
+            if (!movieDuration.HasValue)
+            {
+                TempData["Info"] = "Invalid movie duration format.";
+                return RedirectToAction("ShowTimeAdd");
+            }
+
+            // Fetch relevant showtimes for the selected hall and date
+            var showtimesForHallAndDate = db.ShowTimes
+                .Where(st => st.HallId == showtime.HallId && st.ShowDate == showtime.ShowDate)
+                .ToList(); // Fetch data into memory
+
+            // Check for time clash in the selected hall
+            var conflictingShowtime = showtimesForHallAndDate
+                .FirstOrDefault(st =>
+                    (st.ShowTimeSpan <= showtime.ShowTimeSpan && st.ShowTimeSpan.Add(movieDuration.Value) > showtime.ShowTimeSpan) ||
+                    (showtime.ShowTimeSpan <= st.ShowTimeSpan && showtime.ShowTimeSpan.Add(movieDuration.Value) > st.ShowTimeSpan)
+                );
+
+            if (conflictingShowtime != null)
+            {
+                TempData["Info"] = $"The selected time for the movie in Hall {selectedHall.Name} clashes with an existing showtime.";
+                return RedirectToAction("ShowTimeAdd");
+            }
+
+            // Create new showtime record
             var newShowTime = new ShowTime
             {
                 MovieId = showtime.MovieId,
@@ -532,6 +562,8 @@ public class AdminController : Controller
         TempData["Info"] = "Showtimes added successfully.";
         return RedirectToAction("ShowTimeManagement");
     }
+
+
 
 
     private void MarkSeatsAsAvailable(Hall selectedHall, int seatsAvailable)
@@ -983,5 +1015,119 @@ public class AdminController : Controller
         // Return the updated available seats to the client
         return Json(new { success = true, availableSeats });
     }
+
+
+    public async Task<IActionResult> OrderManagement(string? searchTerm, string? sort, string? dir, int page = 1)
+    {
+        TempData["Info"] = "Welcome to Order Management. Manage your orders here.";
+
+        // Searching
+        ViewBag.SearchTerm = searchTerm = searchTerm?.Trim() ?? "";
+
+        // Start with the query including necessary data
+        IQueryable<Ticket> ticketsQuery = db.Tickets
+            .Include(t => t.Person)  // Include the person who purchased the ticket
+            .Include(t => t.SeatReservations);  // Include the seat reservations for each ticket
+
+        // If there is a search term, filter the tickets based on TicketId or PersonName
+        if (!string.IsNullOrEmpty(searchTerm))
+        {
+            ticketsQuery = ticketsQuery.Where(t => t.TicketId.ToString().Contains(searchTerm) || t.Person.Name.Contains(searchTerm));
+        }
+
+        // Sorting
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
+
+        Func<Ticket, object> sortFunction = sort switch
+        {
+            "TicketId" => t => t.TicketId,
+            "PersonName" => t => t.Person.Name,
+            "Price" => t => t.TotalPrice,
+            "Status" => t => t.IsPayment,
+            _ => t => t.TicketId // Default sorting by TicketId
+        };
+
+        var sortedTickets = dir == "des"
+            ? ticketsQuery.OrderByDescending(sortFunction)
+            : ticketsQuery.OrderBy(sortFunction);
+
+        // Pagination
+        if (page < 1)
+        {
+            return RedirectToAction(nameof(OrderManagement), new { searchTerm, sort, dir, page = 1 });
+        }
+
+        var paginatedTickets = sortedTickets.ToPagedList(page, 10);
+
+        // If the page number exceeds the page count, redirect to the last page
+        if (page > paginatedTickets.PageCount && paginatedTickets.PageCount > 0)
+        {
+            return RedirectToAction(nameof(OrderManagement), new { searchTerm, sort, dir, page = paginatedTickets.PageCount });
+        }
+
+        // Prepare the ViewModel with paginated tickets and other parameters
+        var model = new OrderManagementViewModel
+        {
+            Tickets = paginatedTickets,
+            SearchTerm = searchTerm,
+            Sort = sort,
+            Dir = dir,
+            CurrentPage = page
+        };
+
+        // Return the full page or partial for AJAX
+        if (Request.IsAjax())
+        {
+            return PartialView("Order/_OrderTablePartial", model);
+        }
+
+        return View("Order/OrderManagement", model);
+    }
+
+
+    public async Task<IActionResult> getOrderDetails(string ticketId)
+    {
+        var ticket = await db.Tickets
+            .Include(t => t.SeatReservations)
+                .ThenInclude(sr => sr.Seat) // Ensure Seat is included
+                .ThenInclude(s => s.Hall)  // Ensure Hall is included
+            .Include(t => t.SeatReservations)
+                .ThenInclude(sr => sr.ShowTime) // Ensure ShowTime is included
+            .FirstOrDefaultAsync(t => t.TicketId == ticketId);
+
+        if (ticket == null)
+            return NotFound();  // Return a 404 if the ticket is not found
+
+        var snackOrders = await db.SnackOrders
+            .Where(so => so.TicketId == ticketId)
+            .Include(so => so.SnackItems)
+            .ThenInclude(si => si.Snack)
+            .ToListAsync();
+
+        var orderDetails = new OrderDetailsViewModel
+        {
+            Ticket = ticket,
+            SnackOrders = snackOrders.Select(so => new SnackOrderViewModel
+            {
+                SnackOrderId = so.SnackOrderId,
+                Date = so.Date,
+                Paid = so.Paid,
+                Status = so.Status,
+                SnackItems = so.SnackItems.Select(si => new SnackItemViewModel
+                {
+                    SnackId = si.SnackId,
+                    SnackName = si.Snack.SnackName,
+                    Quantity = si.Quantity,
+                    TotalPrice = si.totalprice
+                }).ToList()
+            }).ToList(),
+            ShowDate = ticket.SeatReservations?.FirstOrDefault()?.ShowTime?.ShowDate, // Getting ShowDate from the first reservation
+            ShowTimeSpan = ticket.SeatReservations?.FirstOrDefault()?.ShowTime?.ShowTimeSpan // Getting ShowTimeSpan from the first reservation
+        };
+
+        return View("Order/OrderDetails", orderDetails);
+    }
+
 
 }

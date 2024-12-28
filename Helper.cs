@@ -95,7 +95,6 @@ public class Helper
             // Use ImageSharp to process the image
             using var stream = f.OpenReadStream(); // Load the image from the uploaded file
             using var img = SixLabors.ImageSharp.Image.Load(stream);
-
             img.Save(path);
 
             return file;

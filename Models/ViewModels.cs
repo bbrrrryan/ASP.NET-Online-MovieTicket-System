@@ -461,6 +461,11 @@ public class SnackOrderViewModel
 {
     public SnackOrder SnackOrder { get; set; }
     public IEnumerable<TicketDetailViewModel> Tickets { get; set; }
+    public int SnackOrderId { get; set; }
+    public DateOnly Date { get; set; }
+    public bool Paid { get; set; }
+    public string Status { get; set; }
+    public List<SnackItemViewModel> SnackItems { get; set; }
 }
 
 public class TicketDetailViewModel
@@ -554,4 +559,29 @@ public class MemberUpdateVM
     public string? ExistingMemberPhotoPath { get; set; }
 
     public IFormFile? NewMemberPhoto { get; set; }
+}
+
+
+public class OrderManagementViewModel
+{
+    public IPagedList<Ticket> Tickets { get; set; }
+    public string SearchTerm { get; set; }
+    public string Sort { get; set; }
+    public string Dir { get; set; }
+    public int CurrentPage { get; set; }
+}
+
+public class OrderDetailsViewModel
+{
+    public Ticket Ticket { get; set; }
+    public List<SnackOrderViewModel> SnackOrders { get; set; }
+    public DateTime? ShowDate { get; set; }  // Add ShowDate
+    public TimeSpan? ShowTimeSpan { get; set; }  // Add ShowTimeSpan
+}
+public class SnackItemViewModel
+{
+    public string SnackId { get; set; }
+    public string SnackName { get; set; }
+    public int Quantity { get; set; }
+    public decimal TotalPrice { get; set; }
 }

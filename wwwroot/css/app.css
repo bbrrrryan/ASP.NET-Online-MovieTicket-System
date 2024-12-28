@@ -429,7 +429,17 @@ table img {
     font-size: 16px;
     outline: none;
 }
-
+#searchTerm {
+    width: 100%;
+    padding: 10px 40px 10px 20px; /* Add padding to create space for the icon */
+    border: 2px solid #ccc;
+    border-radius: 50px; /* Create rounded corners for an oval shape */
+    font-size: 16px;
+    outline: none;
+}
+    #searchTerm:focus {
+        border-color: #007bff;
+    }
 /* Style the search button */
 .search-button {
     position: absolute;

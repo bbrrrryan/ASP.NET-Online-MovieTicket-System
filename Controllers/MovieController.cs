@@ -25,6 +25,7 @@ public class MovieController : Controller
             moviesQuery = moviesQuery.Where(m => m.MovieCategory.Name == categoryName);
         }
 
+        moviesQuery = moviesQuery.OrderByDescending(m => m.ReleaseDate);
         var movies = moviesQuery.ToList();
 
         ViewBag.Categories = categories;
@@ -54,8 +55,35 @@ public class MovieController : Controller
            return RedirectToAction("Movies");
         }
 
+        int? userRating = HttpContext.Session.GetInt32($"UserRating_{id}");
+        ViewBag.UserRating = userRating;
+
         return View(movie);
     }
+
+    [HttpPost]
+    public IActionResult RateMovie(int movieId, double rating)
+    {
+        var movie = db.Movies.FirstOrDefault(m => m.MovieId == movieId);
+        if (movie == null || rating < 1 || rating > 5)
+        {
+            return NotFound();
+        }
+
+
+        HttpContext.Session.SetInt32($"UserRating_{movieId}", (int)rating);
+        decimal decimalRating = (decimal)rating;
+        // Update movie's rating logic
+        movie.RatingCount++;
+        movie.AverageRating = ((movie.AverageRating * (movie.RatingCount - 1)) + decimalRating) / movie.RatingCount;
+
+        db.SaveChanges();
+
+        TempData["Info"] = "Thank for you rating.";
+        return RedirectToAction("MovieInfo", "Movie", new { id = movieId });
+    }
+
+
 
     public IActionResult MovieShowTime(int? id, string selectedDate)
     {
@@ -160,7 +188,8 @@ public class MovieController : Controller
                 SeatId = seat.SeatId,
                 SeatRow = seat.SeatRow,
                 SeatColumn = seat.SeatColumn,
-                IsAvailable = seat.IsAvailable && !reservedSeats.Contains(seat.SeatId)
+                IsAvailable = !reservedSeats.Contains(seat.SeatId),
+                IsUnderMaintenance = !seat.IsAvailable
             })
             .OrderBy(s => s.SeatRow)
             .ThenBy(s => s.SeatColumn)
@@ -198,6 +227,15 @@ public class MovieController : Controller
             {
                 TempData["Info"] = "Must Be Logged In First.";
                 return RedirectToAction("Login", "Account");
+            }
+
+            var snackOrder = db.SnackOrders
+                           .FirstOrDefault(so => so.PersonId == personId && so.Paid == false);
+
+            if (snackOrder != null)
+            {
+                TempData["Info"] = "You have order pending to payment pls do payment first";
+                return RedirectToAction("Movies", "Movie");
             }
 
             var showTime = db.ShowTimes.Include(s => s.Movie).FirstOrDefault(s => s.ShowTimeId == showTimeId);  

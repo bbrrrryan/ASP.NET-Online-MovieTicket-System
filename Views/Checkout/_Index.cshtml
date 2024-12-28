@@ -28,11 +28,23 @@
         border: none;
         border-radius: 5px;
         cursor: pointer;
+        height:40px;
         
     }
 
         .confirm-button:hover {
             background-color: gold; /* Optional hover effect */
+        }
+
+        .confirm-button:disabled {
+            background-color: #cccccc; /* Light gray background for disabled state */
+            color: #666666; /* Dark gray text for disabled state */
+            cursor: not-allowed; /* Show "not-allowed" cursor for disabled button */
+            opacity: 0.7; /* Reduce opacity to emphasize the disabled look */
+        }
+
+        .confirm-button:hover:not(:disabled) {
+            background-color: #grey; /* Slightly darker green on hover */
         }
 </style>
 
@@ -42,9 +54,13 @@
 <section class="menu">
     <div style="display:flex;">
     <h1>Food and beverage Selection</h1>
-    <a href="/Checkout/ShoppingCart">
-        <button class="confirm-button"type="button">Confirm</button>
-    </a>
+        @{
+            // TODO
+            var disabled = Model.Count() == 0 || !User.IsInRole("Member");
+        }
+  
+        <button data-post="/Checkout/ShoppingCart" class="confirm-button" disabled="@disabled">Checkout</button>
+
     </div>
 
     <h2 class="menu-title">Menu (Showing @Model.Count() items)</h2>
@@ -80,4 +96,18 @@
         }
     </div>
 </section>
+
+
+<script>
+    $(document).on('click', '[data-post]', function (e) {
+        e.preventDefault();
+        const url = e.target.dataset.post;
+        const f = $('<form>').appendTo(document.body)[0];
+        f.method = 'post';
+        f.action = url || location;
+        f.submit();
+    });
+
+   
+</script>
 

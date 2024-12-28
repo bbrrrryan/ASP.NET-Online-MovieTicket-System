@@ -100,7 +100,7 @@ public class ReservationNotifier : BackgroundService
 
             <p>We look forward to seeing you at the show! If you have any questions, feel free to contact us.</p>
 
-            <a href='http://yourcinemawebsite.com' class='button'>View Your Reservation</a>
+            <a href='https://localhost:7023/Account/Order' class='button'>View Your Reservation</a>
         </div>
     </body>
     </html>";
@@ -112,13 +112,14 @@ public class ReservationNotifier : BackgroundService
                     await _emailService.SendEmailAsync(email, "Upcoming Reservation Reminder", message);
 
                     // Mark reservation as notified
-                    reservation.IsReservation = true;
-                }
+                    reservation.IsNotified = true;
 
+                    dbContext.SaveChangesAsync();
+                }
                 await dbContext.SaveChangesAsync();
             }
 
-            await Task.Delay(TimeSpan.FromMinutes(60), stoppingToken); // Check every 60 minutes
+            await Task.Delay(TimeSpan.FromMinutes(30), stoppingToken); // Check every 60 minutes
         }
     }
 }

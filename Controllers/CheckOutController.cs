@@ -38,7 +38,7 @@ public class CheckOutController : Controller
 
             if (string.IsNullOrEmpty(snacksId))
             {
-                TempData["ErrorMessage"] = "Invalid snack ID.";
+                TempData["Info"] = "Invalid snack ID.";
                 return RedirectToAction("/Home/Index");
             }
 
@@ -67,7 +67,7 @@ public class CheckOutController : Controller
         catch (Exception ex)
         {
             // log.Error("Error updating cart", ex);
-            TempData["ErrorMessage"] = "An error occurred while updating the cart. Please try again later.";
+            TempData["Info"] = "An error occurred while updating the cart. Please try again later.";
             return RedirectToAction("/Home/Index");
         }
     }
@@ -88,7 +88,7 @@ public class CheckOutController : Controller
             // 如果 snacks 为 null，返回错误页面
             if (snacks == null)
             {
-                TempData["ErrorMessage"] = "Unable to retrieve snacks from the database.";
+                TempData["Info"] = "Unable to retrieve snacks from the database.";
                 return View("Failed");
             }
 
@@ -105,7 +105,7 @@ public class CheckOutController : Controller
         {
             // 记录异常日志
             // log.Error("Error loading product index", ex);
-            TempData["ErrorMessage"] = "An error occurred while loading the products. Please try again later.";
+            TempData["Info"] = "An error occurred while loading the products. Please try again later.";
             return View("Failed");
         }
     }
@@ -117,9 +117,16 @@ public class CheckOutController : Controller
         try
         {
             int personId = GetCurrentPersonId();
+        var snackOrder = db.SnackOrders
+                           .FirstOrDefault(so => so.PersonId == personId && so.Paid == false);
 
-            // Retrieve the cart (only snacks for this user)
-            var cart = hp.GetCart();
+        if(snackOrder != null)
+        {
+            TempData["Info"] = "You have order pending to payment pls do payment first";
+            return RedirectToAction("Movies","Movie");
+        }
+        // Retrieve the cart (only snacks for this user)
+        var cart = hp.GetCart();
 
             // Ensure cart is not null
             if (cart == null)
@@ -137,47 +144,47 @@ public class CheckOutController : Controller
                     Subtotal = s.SnackPrice * cart[s.SnackId],
                 }).ToList();
 
-            // Fetch seat reservations for the current user
-            var groupedReservations = db.SeatReservations
-                .Where(sr => sr.PersonId == personId) // Filter by PersonId
-                .Join(db.Tickets, sr => sr.TicketId, t => t.TicketId, (sr, t) => new { sr, t })
-                .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.sr, temp.t, st })
-                .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.t, temp.st, m })
-                .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.sr, temp.t, temp.st, temp.m, h })
-                .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
-                {
-                    temp.sr.ReservationId,
-                    temp.t.TicketId,
-                    temp.m.MovieName,
-                    temp.m.MoviePoster,
-                    temp.m.Price, // Add Price from Movie table
-                    temp.st.ShowDate,
-                    temp.h.Name,
-                    temp.sr.SeatId,
-                    temp.st.ShowTimeId,
-                    s.SeatRow, // SeatRow from Seats table
-                    s.SeatColumn // SeatColumn from Seats table
-                })
-                .GroupBy(x => new
-                {
-                    x.MovieName,
-                    x.MoviePoster,
-                    x.ShowDate,
-                    x.Name, // Hall name
-                    x.ShowTimeId,
-                    x.Price // Include Price in the grouping key
-                })
-                .Select(g => new SeatReservationDetail
-                {
-                    MovieName = g.Key.MovieName,
-                    MoviePhoto = g.Key.MoviePoster,
-                    ShowDate = g.Key.ShowDate,
-                    HallName = g.Key.Name,
-                    SeatRow = g.Select(x => x.SeatRow).ToList(), // Collect Seat Rows
-                    SeatColumn = g.Select(x => x.SeatColumn).ToList(), // Collect Seat Columns
-                    SeatPrice = g.Key.Price * g.Count() // Multiply the movie price by the seat count
-                })
-                .ToList();
+        // Fetch seat reservations for the current user
+        var groupedReservations = db.SeatReservations
+         .Where(sr => sr.PersonId == personId  && !sr.IsReservation) // Filter by PersonId
+         .Join(db.Tickets, sr => sr.TicketId, t => t.TicketId, (sr, t) => new { sr, t })
+         .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.sr, temp.t, st })
+         .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.t, temp.st, m })
+         .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.sr, temp.t, temp.st, temp.m, h })
+         .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
+         {
+         temp.sr.ReservationId,
+         temp.t.TicketId,
+         temp.m.MovieName,
+         temp.m.MoviePoster,
+         temp.m.Price, // Add Price from Movie table
+         temp.st.ShowDate,
+         temp.h.Name,
+         temp.sr.SeatId,
+         temp.st.ShowTimeId,
+         s.SeatRow, // SeatRow from Seats table
+         s.SeatColumn // SeatColumn from Seats table
+        })
+         .GroupBy(x => new
+         {
+             x.MovieName,
+             x.MoviePoster,
+             x.ShowDate,
+             x.Name, // Hall name
+             x.ShowTimeId,
+             x.Price // Include Price in the grouping key
+         })
+         .Select(g => new SeatReservationDetail
+         {
+             MovieName = g.Key.MovieName,
+             MoviePhoto = g.Key.MoviePoster,
+             ShowDate = g.Key.ShowDate,
+             HallName = g.Key.Name,
+             SeatRow = g.Select(x => x.SeatRow).ToList(), // Collect Seat Rows
+             SeatColumn = g.Select(x => x.SeatColumn).ToList(), // Collect Seat Columns
+             SeatPrice = g.Key.Price * g.Count() // Multiply the movie price by the seat count
+         })
+         .ToList();
 
             // Create the shopping cart view model
             var model = new ShoppingCartViewModel
@@ -197,7 +204,7 @@ public class CheckOutController : Controller
             // Log the error (you may want to log this exception)
             // log.Error("Error loading shopping cart", ex);
 
-            TempData["ErrorMessage"] = "An error occurred while loading your shopping cart. Please try again later.";
+            TempData["Info"] = "An error occurred while loading your shopping cart. Please try again later.";
             return View("Failed");
         }
     }
@@ -216,15 +223,18 @@ public class CheckOutController : Controller
         var person = db.Persons.FirstOrDefault(p => p.Email == User.Identity.Name);
       
         var tickets = db.SeatReservations
-            .Where(sr => sr.PersonId == person.PersonId)
+            .Where(sr => sr.PersonId == person.PersonId && !sr.IsReservation)
             .Join(db.ShowTimes, sr => sr.ShowTimeId, st => st.ShowTimeId, (sr, st) => new { sr, st })
             .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.st, m })
+             .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new { temp.sr, temp.st, temp.m, s })
             .Select(x => new
             {
                 x.sr.ReservationId,
                 x.sr.SeatId,
                 x.m.Price,
-                x.m.MovieName
+                x.m.MovieName,
+                    x.s.SeatRow,
+                x.s.SeatColumn
             })
             .ToList();
 
@@ -236,13 +246,27 @@ public class CheckOutController : Controller
             // Handle case where the person is not found
             return RedirectToAction("Error", new { message = "User not found in the system." });
         }
+
+
         var unpaidTicket = db.Tickets
-  .Where(sr => sr.PersonId == person.PersonId && sr.IsPayment == false)
-  .Select(sr => sr.TicketId)
-  .FirstOrDefault();
+                             .FirstOrDefault(sr => sr.PersonId == person.PersonId && sr.IsPayment == false);
+
+        if (unpaidTicket == null)
+        {
+            string newTicketId = $"T{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            unpaidTicket = new Ticket
+            {
+                TicketId = newTicketId,
+                PersonId = person.PersonId,
+                IsPayment = false
+            };
+            db.Tickets.Add(unpaidTicket);
+            db.SaveChanges();
+        }
+
         var snackOrder = new SnackOrder
         {
-            TicketId = unpaidTicket, // Set TicketId from the unpaid ticket
+            TicketId = unpaidTicket.TicketId, // Set TicketId from the unpaid ticket
             Date = DateTime.Today.ToDateOnly(),
             Paid = false,
             MemberEmail = User.Identity!.Name!,
@@ -315,7 +339,7 @@ public class CheckOutController : Controller
                     Currency = "myr",
                     ProductData = new SessionLineItemPriceDataProductDataOptions
                     {
-                        Name = $"Ticket: {ticket.MovieName} (Seat {ticket.SeatId})"
+                        Name = $"Ticket: {ticket.MovieName} Seats: (R- {ticket.SeatRow}, C- {ticket.SeatColumn})"
                     }
                 },
                 Quantity = 1
@@ -331,9 +355,8 @@ public class CheckOutController : Controller
         db.SaveChanges();
 
         // Clear shopping cart and redirect to Stripe payment page
-        //hp.SetCart(); // Clear snacks
-       
-        db.SaveChanges();
+        hp.SetCart(); // Clear snacks
+
 
         Response.Headers.Add("Location", session.Url);
         return new StatusCodeResult(303);
@@ -389,6 +412,7 @@ public class CheckOutController : Controller
                                       .Where(sr => sr.PersonId == person.PersonId)
                                       .Join(db.ShowTimes, sr => sr.ShowTimeId, st => st.ShowTimeId, (sr, st) => new { sr, st })
                                       .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.st, m })
+                                      
                                       .Select(x => new
                                       {
                                           x.sr.ReservationId,
@@ -433,7 +457,119 @@ public class CheckOutController : Controller
         return View("Failed");
     }
 
+    [HttpPost]
+    public IActionResult ReCheckout(int orderId)
+    {
+        // Retrieve the specified unpaid snack order
+        var order = db.SnackOrders.Include(o => o.SnackItems)
+                                   .ThenInclude(ol => ol.Snack)
+                                   .FirstOrDefault(o => o.SnackOrderId == orderId && !o.Paid);
 
+     
+
+        // Retrieve unpaid tickets associated with the person
+        var tickets = db.SeatReservations
+     .Where(sr => sr.PersonId == order.PersonId && sr.TicketId != null) // Ensure TicketId exists
+     .Join(db.ShowTimes, sr => sr.ShowTimeId, st => st.ShowTimeId, (sr, st) => new { sr, st })
+     .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.st, m })
+     .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new { temp.sr, temp.st, temp.m, s })
+     .Join(db.Tickets, temp => temp.sr.TicketId, t => t.TicketId, (temp, t) => new { temp, t })
+     .Where(x => !x.t.IsPayment) // Include only unpaid tickets
+     .Select(x => new
+     {
+         x.temp.sr.ReservationId,
+         x.temp.m.Price,
+         x.temp.m.MovieName,
+         x.temp.s.SeatRow,
+         x.temp.s.SeatColumn
+     })
+     .ToList();
+        if (!tickets.Any() && !order.SnackItems.Any())
+        {
+            return RedirectToAction("ShoppingCart");
+        }
+
+        // Setup Stripe Session options
+        var domain = "https://localhost:7023/";
+        var options = new SessionCreateOptions
+        {
+            SuccessUrl = domain + "CheckOut/OrderConfirmation?sessionId={CHECKOUT_SESSION_ID}",
+            CancelUrl = domain + "CheckOut/Failed",
+            LineItems = new List<SessionLineItemOptions>(),
+            Mode = "payment"
+        };
+
+        // Add snack items to Stripe session
+        foreach (var orderLine in order.SnackItems)
+        {
+            options.LineItems.Add(new SessionLineItemOptions
+            {
+                PriceData = new SessionLineItemPriceDataOptions
+                {
+                    UnitAmount = (long)(orderLine.Snack.SnackPrice * 100),
+                    Currency = "myr",
+                    ProductData = new SessionLineItemPriceDataProductDataOptions
+                    {
+                        Name = orderLine.Snack.SnackName
+                    }
+                },
+                Quantity = orderLine.Quantity
+            });
+        }
+
+        // Add ticket items to Stripe session
+        foreach (var ticket in tickets)
+        {
+            options.LineItems.Add(new SessionLineItemOptions
+            {
+                PriceData = new SessionLineItemPriceDataOptions
+                {
+                    UnitAmount = (long)(ticket.Price * 100),
+                    Currency = "myr",
+                    ProductData = new SessionLineItemPriceDataProductDataOptions
+                    {
+                        Name = $"Ticket: {ticket.MovieName} Seats: (R- {ticket.SeatRow}, C- {ticket.SeatColumn})"
+                    }
+                },
+                Quantity = 1
+            });
+        }
+
+        // Create Stripe Session
+        var service = new SessionService();
+        Session session = service.Create(options);
+
+        // Store Stripe Session ID in the Snack Order
+        order.StripeSessionId = session.Id;
+        db.SaveChanges();
+
+        // Redirect user to the Stripe-hosted payment page
+        Response.Headers.Add("Location", session.Url);
+        return new StatusCodeResult(303);
+    }
+
+
+    [HttpPost]
+    public IActionResult DeleteSnackOrder(int orderId)
+    {
+        // Retrieve the snack order by ID
+        var snackOrder = db.SnackOrders
+                           .Include(o => o.SnackItems)
+                           .FirstOrDefault(o => o.SnackOrderId == orderId);
+
+        if (snackOrder == null)
+        {
+            return NotFound();
+        }
+
+        // Remove the snack order and related snack items
+        db.SnackOrders.Remove(snackOrder);
+        db.SaveChanges();
+
+        TempData["Info"] = "Snack order deleted successfully.";
+      
+        return RedirectToAction("Order"); // Redirect to a list of orders
+    }
     public IActionResult Success(int id)
     {
         ViewBag.Id = id;
@@ -815,4 +951,6 @@ public class CheckOutController : Controller
         // If session does not contain PersonId, handle the case (e.g., redirect to login)
         throw new InvalidOperationException("PersonId is not available. Please log in again.");
     }
+
+
 }
