@@ -85,19 +85,31 @@
             }
         </tbody>
     </table>
-}    <div class="cart-summary">
+
+}    
+<div class="cart-summary">
         <p>Snacks Total: @Model.Snacks.Sum(i => i.Subtotal)</p>
         <p>Tickets Total: @Model.SeatReservations.Sum(ticket => ticket.SeatPrice).ToString("F2")</p>
         <p>Total Amount: @((Model.Snacks.Sum(i => i.Subtotal) + Model.SeatReservations.Sum(ticket => ticket.SeatPrice)).ToString("F2"))</p>
         <button class="checkout-button" data-post="/CheckOut/Checkout">Confirm Order</button>
-    </div>
 </div>
+
 
 
 
 
 <script>
     $(document).on('click', '[data-post]', function (e) {
+        e.preventDefault();
+        const url = e.target.dataset.post;
+        const f = $('<form>').appendTo(document.body)[0];
+        f.method = 'post';
+        f.action = url || location;
+        f.submit();
+    });
+
+        // Initiate POST request (AJAX-supported)
+    $(document).on('click', '[data-post]', e => {
         e.preventDefault();
         const url = e.target.dataset.post;
         const f = $('<form>').appendTo(document.body)[0];

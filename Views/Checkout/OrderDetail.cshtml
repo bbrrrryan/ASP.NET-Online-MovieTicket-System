@@ -13,9 +13,15 @@
         <p>
             <form method="post" action="/CheckOut/ReCheckout">
                 <input type="hidden" name="orderId" value="@Model.SnackOrder.SnackOrderId" />
-                <button type="submit">Proceed to Checkout</button>
+                <button type="submit" style="margin-right:30px;">Proceed to Checkout</button>
             </form>
         </p>
+
+    <form asp-action="DeleteSnackOrder" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="orderId" value="@Model.SnackOrder.SnackOrderId" />
+        <button type="submit" style="background:red; color:white;">Remove Record</button>
+    </form>
     }
 </div>
 
@@ -77,13 +83,26 @@
                             }
                         </div>
                     </td>
-                    <td>@ticket.TicketPrice.ToString("C")</td>
+                    <td>
+                        @* Calculate total price for this ticket based on the number of seats *@
+                        @{
+                            var totalSeats = ticket.SeatRow.Count; // Assuming SeatRow.Count == SeatColumn.Count
+                            var totalPrice = totalSeats * ticket.TicketPrice;
+                        }
+                        @totalPrice.ToString("C")
+                    </td>
                 </tr>
             }
 
             <tr>
                 <td colspan="4" class="bold">Total Ticket Price</td>
-                <td class="bold">@Model.Tickets.Sum(ticket => ticket.TicketPrice).ToString("C")</td>
+                <td class="bold">
+                    @* Calculate the grand total by summing up all ticket prices *@
+                    @{
+                        var grandTotal = Model.Tickets.Sum(ticket => ticket.SeatRow.Count * ticket.TicketPrice);
+                    }
+                    @grandTotal.ToString("C")
+                </td>
             </tr>
         </tbody>
     </table>
@@ -111,7 +130,7 @@
                 <tr>
                     <td>@snackItem.SnackItemId</td>
                     <td>
-                        <img src="~/combo/@snackItem.Snack.SnackPhotoURL" alt="@snackItem.Snack.SnackName" style="width: 50px; height: 50px; margin-right: 10px;">
+                        <img src="~/snack/@snackItem.Snack.SnackPhotoURL" alt="@snackItem.Snack.SnackName" style="width: 50px; height: 50px; margin-right: 10px;">
                         @snackItem.Snack.SnackName
                     </td>
                     <td>@snackItem.Snack.SnackPrice.ToString("C")</td>
@@ -134,7 +153,8 @@
 <h3>Total</h3>
 <p class="bold">
     Grand Total:
-    @((Model.SnackOrder.SnackItems.Sum(i => i.Snack.SnackPrice * i.Quantity) + Model.Tickets.Sum(t => t.TicketPrice)).ToString("C"))
+    @((Model.SnackOrder.SnackItems.Sum(i => i.Snack.SnackPrice * i.Quantity) +
+        Model.Tickets.Sum(t => t.TicketPrice * t.SeatRow.Count)).ToString("C"))
 </p>
 
 <h2>Scan QR Code to Claim Order</h2>
