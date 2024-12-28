@@ -67,9 +67,9 @@
 <body>
   <div class="card">
     <div class="icon">⚠️</div>
-    <h1>Payment Failed</h1>
-    <p>Hey there. We tried to charge your card but something went wrong. Please update your payment method below to continue.</p>
-        <a href="/Product/Index" class="button" id="actionButton">Try Again (<span id="counter">10</span>)</a>
+    <h1> Failed</h1>
+    <p>Hey there. There is something went wrong. Please check your account and or contact to the Customer Service.</p>
+        <a href="/Home/Index" class="button" id="actionButton">Try Again (<span id="counter">10</span>)</a>
     <div class="support">
       Have a question? <a href="#">Contact Support</a>
     </div>
@@ -91,7 +91,7 @@
 
         function redirectToIndex() {
             // Redirect the user to the index page
-            window.location.href = '/Product/Index';
+            window.location.href = '/Home/Index';
         }
 
         document.getElementById('actionButton').addEventListener('click', () => {
