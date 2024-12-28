@@ -5,6 +5,40 @@
     ViewBag.Title = "Admin | Order Management";
     Layout = "_AdminLayout";
 }
+<!-- Search form for halls -->
+<form data-ajax="true"
+      data-ajax-update="#target"
+      data-ajax-loading="#loader"
+      id="f"
+      method="get"
+      style="display: flex; align-items: center; justify-content: space-between;">
+    <div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
+        @Html.TextBox("searchTerm", "", new { type = "search", id = "searchTerm", autofocus = "", data_trim = "", placeholder = "Search for orders...", @class = "form-control search-input" })
+        <button type="submit" class="search-button" style="background: none; border: none; cursor: pointer;">
+            <i class="fas fa-search"></i>
+        </button>
+    </div>
+</form>
+
 <div id="target" class="stat-card">
     <partial name="Order/_OrderTablePartial" />
 </div>
+@section foot {
+    <script>
+        let timer = null;
+
+        $('#searchTerm').on('input', e => {
+            clearTimeout(timer);
+            timer = setTimeout(() => $(e.target.form).submit(), 500);
+        });
+        function clearDateFields() {
+            // Reset the values of the date input fields
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+
+            // Submit the form programmatically
+            document.getElementById('f').submit();
+        }
+    </script>
+
+}

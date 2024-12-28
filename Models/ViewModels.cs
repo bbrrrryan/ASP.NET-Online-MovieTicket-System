@@ -434,7 +434,7 @@ public class ClaimOrderRequest
 public class ReservationDetailsVM
 {
     public ShowTime ShowTime { get; set; }
-    public List<SeatReservation> Reservations { get; set; }
+    public IPagedList<SeatReservation> Reservations { get; set; }  // Use IPagedList instead of List
 }
 
 public class ShoppingCartViewModel

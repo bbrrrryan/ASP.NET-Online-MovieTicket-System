@@ -61,31 +61,37 @@
 
 </style>
 <h3>Reservations for Showtime: @Model.ShowTime.ShowDate.ToString("yyyy-MM-dd"), @Model.ShowTime.ShowTimeSpan</h3>
-
-<div class="table-responsive mt-4">
-    <table class="stat-card">
-        <thead class="table-dark">
-            <tr>
-                <th>Seat Row</th>
-                <th>Seat Column</th>
-                <th>Reserved By</th>
-                <th>Reservation Date</th>
-                <th>Availability</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var reservation in Model.Reservations)
-            {
-                <tr>
-                    <td>@reservation.Seat.SeatRow</td>
-                    <td>@reservation.Seat.SeatColumn</td>
-                    <td>@reservation.Person?.Name</td>
-                    <td>@reservation.ReservationDate.ToString("yyyy-MM-dd HH:mm")</td>
-                    <td>@(reservation.IsReservation ? "Reserved" : "Available")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<form data-ajax="true"
+      data-ajax-update="#target"
+      data-ajax-loading="#loader"
+      id="f"
+      style="display: flex; align-items: center; justify-content: space-between;">
+    <div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
+        @Html.TextBox("reservedBy", "", new { type = "search", id = "reservedBy", autofocus = "", data_trim = "", placeholder = "Search Reserved By...", @class = "form-control search-input" })
+        <button type="submit" class="search-button" style="background: none; border: none; cursor: pointer;">
+            <i class="fas fa-search"></i>
+        </button>
+    </div>
+</form>
+<div id="snackTableBody">
+    <partial name="Showtime/_ReservationsTablePartial">
 </div>
-
 <a href="@Url.Action("ShowTimeManagement", "Admin")" class="btn btn-secondary mt-3">Back to Showtime Management</a>
+@section foot {
+    <script>
+        let timer = null;
+
+        $('#reservedBy').on('input', e => {
+            clearTimeout(timer);
+            timer = setTimeout(() => $(e.target.form).submit(), 500);
+        });
+
+        document.getElementById('addHallButton').addEventListener('click', function () {
+            document.getElementById('addHallForm').style.display = 'block';
+        });
+
+        document.getElementById('cancelHallFormButton').addEventListener('click', function () {
+            document.getElementById('addHallForm').style.display = 'none';
+        });
+    </script>
+}

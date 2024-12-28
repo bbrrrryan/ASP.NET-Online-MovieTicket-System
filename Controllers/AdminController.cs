@@ -949,13 +949,11 @@ public class AdminController : Controller
         return Json(new { success = true });
     }
 
-
-    [HttpGet]
-    public IActionResult ViewReservations(int hallId, int showTimeId)
+    public IActionResult ViewReservations(int hallId, int showTimeId, string? reservedBy, string? sort, string? dir, int page = 1)
     {
         TempData["Info"] = "View reservations for your showtimes here.";
 
-        // Fetch the ShowTime along with the related Hall
+        // Fetch the ShowTime along with the related Hall using showTimeId
         var showTime = db.ShowTimes.Include(st => st.Hall)
                                    .FirstOrDefault(st => st.ShowTimeId == showTimeId);
 
@@ -965,19 +963,63 @@ public class AdminController : Controller
             return RedirectToAction("ShowTimeManagement");
         }
 
-        // Fetch the reservations for the specific showtime
-        var reservations = db.SeatReservations
-                             .Include(r => r.Seat)
-                             .Include(r => r.Person)
-                             .Where(r => r.ShowTimeId == showTimeId)
-                             .ToList();
+        ViewBag.ShowTimeId = showTimeId;
 
-        // Create ViewModel to pass data to the view
+        // Searching by Reserved By
+        ViewBag.ReservedBy = reservedBy;
+        var reservationsQuery = db.SeatReservations
+                                  .Include(r => r.Seat)
+                                  .Include(r => r.Person)
+                                  .Where(r => r.ShowTimeId == showTimeId);
+
+        if (!string.IsNullOrEmpty(reservedBy))
+        {
+            reservationsQuery = reservationsQuery.Where(r => r.Person.Name.Contains(reservedBy));
+        }
+
+        // Set default sort and direction if not provided
+        if (string.IsNullOrEmpty(sort))
+        {
+            sort = "SeatRow"; // Default sorting by SeatRow
+        }
+        if (string.IsNullOrEmpty(dir))
+        {
+            dir = "asc"; // Default direction
+        }
+
+        // Sorting
+        Func<IQueryable<SeatReservation>, IOrderedQueryable<SeatReservation>> fn = sort switch
+        {
+            "SeatRow" => r => r.OrderBy(x => x.Seat.SeatRow),
+            "SeatColumn" => r => r.OrderBy(x => x.Seat.SeatColumn),
+            "ReservedBy" => r => r.OrderBy(x => x.Person.Name),
+            "ReservationDate" => r => r.OrderBy(x => x.ReservationDate),
+            _ => r => r.OrderBy(x => x.Seat.SeatRow), // Default sorting by SeatRow
+        };
+
+        // Apply sorting direction
+        if (dir == "des")
+        {
+            reservationsQuery = fn(reservationsQuery).OrderByDescending(r => r.Seat.SeatRow);
+        }
+        else
+        {
+            reservationsQuery = fn(reservationsQuery);
+        }
+
+        // Pagination
+        var reservations = reservationsQuery.ToPagedList(page, 10);
+
         var viewModel = new ReservationDetailsVM
         {
             ShowTime = showTime,
             Reservations = reservations
         };
+
+        if (Request.IsAjax())
+        {
+            return PartialView("ShowTime/_ReservationsTablePartial", viewModel);
+        }
 
         return View("ShowTime/ViewReservations", viewModel);
     }

@@ -21,21 +21,6 @@
 
 @Html.Hidden("sort", "", new { form = "f" })
 @Html.Hidden("dir", "", new { form = "f" })
-<!-- Search form for halls -->
-<form data-ajax="true"
-      data-ajax-update="#target"
-      data-ajax-loading="#loader"
-      id="f"
-      method="get"
-      style="display: flex; align-items: center; justify-content: space-between;">
-    <div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
-        @Html.TextBox("searchTerm", "", new { type = "search", id = "searchTerm", autofocus = "", data_trim = "", placeholder = "Search for halls...", @class = "form-control search-input" })
-        <button type="submit" class="search-button" style="background: none; border: none; cursor: pointer;">
-            <i class="fas fa-search"></i>
-        </button>
-    </div>
-</form>
-
 <table>
     <thead>
         <tr>
@@ -79,19 +64,6 @@
         }
     </tbody>
 </table>
-@section foot{
-    <style>
-        let debounceTimer = null;
-
-        $('#name').on('input', function () {
-                    clearTimeout(debounceTimer);
-                    debounceTimer = setTimeout(() => {
-                        // 触发表单提交
-                        $('#f').submit();
-                    }, 500); // 延迟500ms执行
-                });
-    </style>
-}
 @{
     var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
     options.LinkToFirstPageFormat = "First";

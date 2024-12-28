@@ -1,0 +1,86 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model ReservationDetailsVM
+<style>
+    /* Remove underline for all links in the table */
+    table a {
+        text-decoration: none; /* Removes underline */
+        color: black; /* Keeps default color or inherit parent color */
+        transition: color 0.3s; /* Smooth transition for hover effect */
+    }
+
+        table a:hover {
+            color: #007bff; /* Change to blue or any desired hover color */
+        }
+</style>
+
+@{
+    string[] fields = ["Seat Row", "Seat Column", "Reserved By", "Reservation Date", "Availability"];
+}
+
+@Html.Hidden("sort", "", new { form = "f" })
+@Html.Hidden("dir", "", new { form = "f" })
+
+<div id="target" class="table-responsive mt-4">
+    <table class="stat-card">
+        <thead class="table-dark">
+            <tr>
+                @foreach (var f in fields)
+                {
+                    string d = "asc";
+                    string c = "";
+                    string arrow = "";
+
+                    // Check the current sorting direction for the column
+                    if (f == ViewBag.Sort)
+                    {
+                        d = ViewBag.Dir == "des" ? "asc" : "des";
+                        c = ViewBag.Dir;
+                        arrow = ViewBag.Dir == "des" ? "▼" : "▲"; // Set the arrow
+                    }
+
+                    <th>
+                        <a data-ajax="true"
+                           data-ajax-update="#target"
+                           data-ajax-loading="#loader"
+                           href="?showTimeId=@ViewBag.ShowTimeId&sort=@f&dir=@d&page=@ViewBag.PageNumber" class="@c">
+                            @f @arrow
+                        </a>
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var reservation in Model.Reservations)
+            {
+                <tr>
+                    <td>@reservation.Seat.SeatRow</td>
+                    <td>@reservation.Seat.SeatColumn</td>
+                    <td>@reservation.Person?.Name</td>
+                    <td>@reservation.ReservationDate.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@(reservation.IsReservation ? "Reserved" : "Available")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@{
+    var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+    options.LinkToFirstPageFormat = "First";
+    options.LinkToLastPageFormat = "Last";
+    options.LinkToPreviousPageFormat = "Previous";
+    options.LinkToNextPageFormat = "Next";
+
+    var ajaxOptions = new AjaxOptions
+            {
+                HttpMethod = "get",
+                UpdateTargetId = "target",
+                LoadingElementId = "#loader",
+            };
+}
+
+@Html.PagedListPager(
+        Model.Reservations,
+        p => $"?showTimeId={ViewBag.ShowTimeId}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
+        PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+    )
