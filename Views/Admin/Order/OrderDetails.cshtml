@@ -1,0 +1,77 @@
+﻿@model OrderDetailsViewModel
+
+<h2>Order Management</h2>
+@{
+    ViewBag.Title = "Admin | Order Details";
+    Layout = "_AdminLayout";
+}
+
+<!-- Ticket Details -->
+<h3>Ticket Details</h3>
+<div>
+    <strong>Ticket ID:</strong> @Model.Ticket.TicketId <br>
+    <strong>Price:</strong> @Model.Ticket.TotalPrice <br>
+    <strong>Status:</strong> @(Model.Ticket.IsPayment ? "Paid" : "Unpaid") <br>
+
+    <h4>Seat Reservations</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Hall</th>
+                <th>Seat Row</th>
+                <th>Seat Column</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var reservation in Model.Ticket.SeatReservations)
+            {
+                <tr>
+                    <td>@(reservation.Seat?.Hall?.Name)</td>
+                    <td>@(reservation.Seat?.SeatRow)</td>
+                    <td>@(reservation.Seat?.SeatColumn)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+
+    <hr>
+
+    <!-- Snack Orders -->
+    <h3>Snack Orders</h3>
+    @foreach (var snackOrder in Model.SnackOrders)
+    {
+        // Only display snack orders that have items
+        if (snackOrder.SnackItems.Any())
+        {
+            <div>
+                <strong>Snack Order ID:</strong> @snackOrder.SnackOrderId <br>
+                <strong>Date:</strong> @snackOrder.Date <br>
+                <strong>Status:</strong> @snackOrder.Status <br>
+                <strong>Paid:</strong> @(snackOrder.Paid ? "Yes" : "No") <br>
+
+                <h4>Snack Items</h4>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Snack Name</th>
+                            <th>Quantity</th>
+                            <th>Total Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var snackItem in snackOrder.SnackItems)
+                        {
+                            <tr>
+                                <td>@snackItem.SnackName</td>
+                                <td>@snackItem.Quantity</td>
+                                <td>@snackItem.TotalPrice</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <hr>
+        }
+    }
+

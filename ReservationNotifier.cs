@@ -119,7 +119,7 @@ public class ReservationNotifier : BackgroundService
                 await dbContext.SaveChangesAsync();
             }
 
-            await Task.Delay(TimeSpan.FromMinutes(60), stoppingToken); // Check every 60 minutes
+            await Task.Delay(TimeSpan.FromMinutes(30), stoppingToken); // Check every 60 minutes
         }
     }
 }

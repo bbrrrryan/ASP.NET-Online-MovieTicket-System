@@ -461,6 +461,11 @@ public class SnackOrderViewModel
 {
     public SnackOrder SnackOrder { get; set; }
     public IEnumerable<TicketDetailViewModel> Tickets { get; set; }
+    public int SnackOrderId { get; set; }
+    public DateOnly Date { get; set; }
+    public bool Paid { get; set; }
+    public string Status { get; set; }
+    public List<SnackItemViewModel> SnackItems { get; set; }
 }
 
 public class TicketDetailViewModel
@@ -476,4 +481,17 @@ public class TicketDetailViewModel
     public decimal TicketPrice { get; set; } // Price per ticket
     public decimal TotalPrice { get; set; } // Total price for this ticket
 
+}
+
+public class OrderDetailsViewModel
+{
+    public Ticket Ticket { get; set; }
+    public List<SnackOrderViewModel> SnackOrders { get; set; }
+}
+public class SnackItemViewModel
+{
+    public string SnackId { get; set; }
+    public string SnackName { get; set; }
+    public int Quantity { get; set; }
+    public decimal TotalPrice { get; set; }
 }
