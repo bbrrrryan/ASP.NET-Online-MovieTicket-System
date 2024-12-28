@@ -59,6 +59,10 @@
                                     <i class="fas fa-clock" style="margin-right:10px;"> </i>
                                     <span>  @movie.Duration</span>
                                 </li>
+                                <li>
+                                    <i class="fas fa-star" style="margin-right:10px;"> </i>
+                                    <span> Average Rating: @movie.AverageRating</span>
+                                </li>
                             </ul>
                             <!-- Buy Now Button -->
                             <a href="@Url.Action("MovieShowTime", "Movie", new { id = movie.MovieId })" class="buy-now"><i class="fas fa-ticket-alt"></i> Buy Now</a>
@@ -71,7 +75,7 @@
 </section>
 
 <div class="top-movies-container">
-    <h2 class="top-title">Top 10 Movies</h2>
+    <h2 class="top-title">Top 10 Sales Movies</h2>
 
     <div class="movie-list">
         @for (int i = 0; i < Model.PMovies.Count; i++)

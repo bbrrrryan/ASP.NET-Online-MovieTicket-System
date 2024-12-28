@@ -23,6 +23,7 @@ public class HomeController : Controller
                      .Where(m => m.ReleaseDate >= currentDateOnly.AddDays(-10) && m.ReleaseDate <= currentDateOnly.AddDays(30))
                      .Include(m => m.MovieCategory)
                      .OrderBy(m => m.ReleaseDate)
+                     .Take(10)
                      .ToList();
         var pMovies = db.Movies
                      .Include(m => m.MovieCategory)
