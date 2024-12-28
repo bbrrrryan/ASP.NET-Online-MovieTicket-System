@@ -483,10 +483,21 @@ public class TicketDetailViewModel
 
 }
 
+public class OrderManagementViewModel
+{
+    public IPagedList<Ticket> Tickets { get; set; }
+    public string SearchTerm { get; set; }
+    public string Sort { get; set; }
+    public string Dir { get; set; }
+    public int CurrentPage { get; set; }
+}
+
 public class OrderDetailsViewModel
 {
     public Ticket Ticket { get; set; }
     public List<SnackOrderViewModel> SnackOrders { get; set; }
+    public DateTime? ShowDate { get; set; }  // Add ShowDate
+    public TimeSpan? ShowTimeSpan { get; set; }  // Add ShowTimeSpan
 }
 public class SnackItemViewModel
 {
