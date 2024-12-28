@@ -1016,4 +1016,56 @@ public class AdminController : Controller
         return Json(new { success = true, availableSeats });
     }
 
+
+    public async Task<IActionResult> OrderManagement()
+    {
+        // Retrieve all tickets, including necessary related data (e.g., person and reservations)
+        var tickets = await db.Tickets
+            .Include(t => t.Person)  // Include the person who purchased the ticket
+            .Include(t => t.SeatReservations)
+            .ToListAsync();
+
+        // Pass the tickets to the view
+        return View("Order/OrderManagement", tickets);
+    }
+
+    public async Task<IActionResult> getOrderDetails(string ticketId)
+    {
+        var ticket = await db.Tickets
+            .Include(t => t.SeatReservations)
+                .ThenInclude(sr => sr.Seat) // Ensure Seat is included
+                .ThenInclude(s => s.Hall)  // Ensure Hall is included
+            .FirstOrDefaultAsync(t => t.TicketId == ticketId);
+
+        if (ticket == null)
+            return NotFound();  // Return a 404 if the ticket is not found
+
+        var snackOrders = await db.SnackOrders
+            .Where(so => so.TicketId == ticketId)
+            .Include(so => so.SnackItems)
+            .ThenInclude(si => si.Snack)
+            .ToListAsync();
+
+        var orderDetails = new OrderDetailsViewModel
+        {
+            Ticket = ticket,
+            SnackOrders = snackOrders.Select(so => new SnackOrderViewModel
+            {
+                SnackOrderId = so.SnackOrderId,
+                Date = so.Date,
+                Paid = so.Paid,
+                Status = so.Status,
+                SnackItems = so.SnackItems.Select(si => new SnackItemViewModel
+                {
+                    SnackId = si.SnackId,
+                    SnackName = si.Snack.SnackName,
+                    Quantity = si.Quantity,
+                    TotalPrice = si.totalprice
+                }).ToList()
+            }).ToList()
+        };
+
+        return View("Order/OrderDetails", orderDetails);
+    }
+
 }
