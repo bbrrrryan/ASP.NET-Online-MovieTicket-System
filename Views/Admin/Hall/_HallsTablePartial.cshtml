@@ -22,19 +22,6 @@
 @Html.Hidden("dir", "", new { form = "f" })
 
 <div class="stat-card">
-    <!-- Search form for halls -->
-    <form data-ajax="true"
-          data-ajax-update="#target"
-          data-ajax-loading="#loader"
-          id="f"
-          style="display: flex; align-items: center; justify-content: space-between;">
-        <div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
-            @Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search for halls...", @class = "form-control search-input" })
-            <button type="submit" class="search-button" style="background: none; border: none; cursor: pointer;">
-                <i class="fas fa-search"></i>
-            </button>
-        </div>
-    </form>
     <table>
         <thead>
             <tr>
