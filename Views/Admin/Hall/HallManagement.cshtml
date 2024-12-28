@@ -5,8 +5,11 @@
     Layout = "_AdminLayout";
 }
 <style>
-    /* Card style for the hidden form */
+    /* Adjust the form container */
     .card {
+        width: 100%;
+        max-width: 500px; /* Optional: Controls the maximum width of the card */
+        margin: 0 auto; /* Center the form */
         border-radius: 8px;
         border: 1px solid #ccc;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -23,12 +26,32 @@
         border-top-right-radius: 8px;
     }
 
-    /* Form field styling */
-    .form-control {
+    /* Align form items using flexbox */
+    .card-body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    /* Shorten the input fields and align them */
+    .form-group {
         width: 100%;
+        margin-bottom: 15px;
+    }
+
+    /* Shorten input fields and align them */
+    .form-control {
+        width: 70%; /* Set the width to 70% of the parent container */
         padding: 10px;
         border-radius: 5px;
         border: 1px solid #ccc;
+        margin-top: 5px; /* Add a small margin to create space */
+    }
+
+    /* Label styling */
+    .form-label {
+        font-weight: bold;
     }
 
     /* Button styling */
@@ -76,7 +99,6 @@
         display: none; /* Hidden by default */
         margin-top: 20px;
     }
-
 </style>
 <div class="content">
 
