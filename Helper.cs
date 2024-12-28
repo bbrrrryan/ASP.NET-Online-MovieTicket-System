@@ -92,17 +92,10 @@ public class Helper
                 Directory.CreateDirectory(Path.Combine(en.WebRootPath, folder));
             }
 
-            // Resize options
-            var options = new ResizeOptions
-            {
-                Size = new(200, 200),
-                Mode = ResizeMode.Crop, // Setting size by using crop
-            };
-
             // Use ImageSharp to process the image
             using var stream = f.OpenReadStream(); // Load the image from the uploaded file
             using var img = SixLabors.ImageSharp.Image.Load(stream);
-            img.Mutate(x => x.Resize(options)); // Resize and save
+
             img.Save(path);
 
             return file;

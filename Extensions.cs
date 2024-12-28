@@ -25,7 +25,12 @@ public static class Extensions
         return TimeOnly.FromDateTime(dt);
     }
 
-
+    public static DateTime StartOfWeek(this DateTime dateTime, DayOfWeek startOfWeek)
+    {
+        int diff = dateTime.DayOfWeek - startOfWeek;
+        if (diff < 0) diff += 7;
+        return dateTime.AddDays(-diff).Date;
+    }
 
     // ------------------------------------------------------------------------
     // Session Extension Methods
