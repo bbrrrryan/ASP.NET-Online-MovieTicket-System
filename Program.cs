@@ -6,6 +6,12 @@ using s = QRCodeGeneratorHelper.Helper.QRCodeGeneratorHelper;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHostedService<ReservationNotifier>();
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+
+builder.Services.AddSingleton<EmailService>();
+
+
 // Add services to the container
 builder.Services.AddControllersWithViews();
 
@@ -68,6 +74,8 @@ app.UseAuthorization();  // This should be after UseRouting() and before the nex
 app.MapDefaultControllerRoute();
 
 app.MapHub<ChatHub>("/chatHub");
+app.MapHub<NotificationHub>("/notificationHub");
+
 
 // Run the application
 app.Run();

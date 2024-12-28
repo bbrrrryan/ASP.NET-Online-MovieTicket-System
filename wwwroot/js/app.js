@@ -172,3 +172,13 @@ document.getElementById("banner").addEventListener("change", function (event) {
         reader.readAsDataURL(file);
     }
 });
+
+const connection = new signalR.HubConnectionBuilder()
+    .withUrl("/notificationHub")
+    .build();
+
+connection.on("ReceiveNotification", (message) => {
+    alert(message); // Or display the message in the UI
+});
+
+connection.start().catch(err => console.error(err));
