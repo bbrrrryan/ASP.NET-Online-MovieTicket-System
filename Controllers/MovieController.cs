@@ -200,6 +200,15 @@ public class MovieController : Controller
                 return RedirectToAction("Login", "Account");
             }
 
+            var snackOrder = db.SnackOrders
+                           .FirstOrDefault(so => so.PersonId == personId && so.Paid == false);
+
+            if (snackOrder != null)
+            {
+                TempData["Info"] = "You have order pending to payment pls do payment first";
+                return RedirectToAction("Movies", "Movie");
+            }
+
             var showTime = db.ShowTimes.Include(s => s.Movie).FirstOrDefault(s => s.ShowTimeId == showTimeId);  
 
             if (showTime == null)

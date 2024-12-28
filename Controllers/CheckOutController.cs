@@ -67,7 +67,14 @@ public class CheckOutController : Controller
     public IActionResult ShoppingCart()
     {
         int personId = GetCurrentPersonId();
+        var snackOrder = db.SnackOrders
+                           .FirstOrDefault(so => so.PersonId == personId && so.Paid == false);
 
+        if(snackOrder != null)
+        {
+            TempData["Info"] = "You have order pending to payment pls do payment first";
+            return RedirectToAction("Movies","Movie");
+        }
         // Retrieve the cart (only snacks for this user)
         var cart = hp.GetCart();
 
@@ -83,13 +90,13 @@ public class CheckOutController : Controller
 
         // Fetch seat reservations for the current user
         var groupedReservations = db.SeatReservations
-     .Where(sr => sr.PersonId == personId) // Filter by PersonId
-     .Join(db.Tickets, sr => sr.TicketId, t => t.TicketId, (sr, t) => new { sr, t })
-     .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.sr, temp.t, st })
-     .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.t, temp.st, m })
-     .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.sr, temp.t, temp.st, temp.m, h })
-     .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
-     {
+         .Where(sr => sr.PersonId == personId  && !sr.IsReservation) // Filter by PersonId
+         .Join(db.Tickets, sr => sr.TicketId, t => t.TicketId, (sr, t) => new { sr, t })
+         .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.sr, temp.t, st })
+         .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.t, temp.st, m })
+         .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.sr, temp.t, temp.st, temp.m, h })
+         .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
+         {
          temp.sr.ReservationId,
          temp.t.TicketId,
          temp.m.MovieName,
@@ -101,27 +108,27 @@ public class CheckOutController : Controller
          temp.st.ShowTimeId,
          s.SeatRow, // SeatRow from Seats table
          s.SeatColumn // SeatColumn from Seats table
-     })
-     .GroupBy(x => new
-     {
-         x.MovieName,
-         x.MoviePoster,
-         x.ShowDate,
-         x.Name, // Hall name
-         x.ShowTimeId,
-         x.Price // Include Price in the grouping key
-     })
-     .Select(g => new SeatReservationDetail
-     {
-         MovieName = g.Key.MovieName,
-         MoviePhoto = g.Key.MoviePoster,
-         ShowDate = g.Key.ShowDate,
-         HallName = g.Key.Name,
-         SeatRow = g.Select(x => x.SeatRow).ToList(), // Collect Seat Rows
-         SeatColumn = g.Select(x => x.SeatColumn).ToList(), // Collect Seat Columns
-         SeatPrice = g.Key.Price * g.Count() // Multiply the movie price by the seat count
-     })
-     .ToList();
+        })
+         .GroupBy(x => new
+         {
+             x.MovieName,
+             x.MoviePoster,
+             x.ShowDate,
+             x.Name, // Hall name
+             x.ShowTimeId,
+             x.Price // Include Price in the grouping key
+         })
+         .Select(g => new SeatReservationDetail
+         {
+             MovieName = g.Key.MovieName,
+             MoviePhoto = g.Key.MoviePoster,
+             ShowDate = g.Key.ShowDate,
+             HallName = g.Key.Name,
+             SeatRow = g.Select(x => x.SeatRow).ToList(), // Collect Seat Rows
+             SeatColumn = g.Select(x => x.SeatColumn).ToList(), // Collect Seat Columns
+             SeatPrice = g.Key.Price * g.Count() // Multiply the movie price by the seat count
+         })
+         .ToList();
 
         // Create the shopping cart view model
         var model = new ShoppingCartViewModel
@@ -150,7 +157,7 @@ public class CheckOutController : Controller
         var person = db.Persons.FirstOrDefault(p => p.Email == User.Identity.Name);
       
         var tickets = db.SeatReservations
-            .Where(sr => sr.PersonId == person.PersonId)
+            .Where(sr => sr.PersonId == person.PersonId && !sr.IsReservation)
             .Join(db.ShowTimes, sr => sr.ShowTimeId, st => st.ShowTimeId, (sr, st) => new { sr, st })
             .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.st, m })
             .Select(x => new
@@ -170,13 +177,27 @@ public class CheckOutController : Controller
             // Handle case where the person is not found
             return RedirectToAction("Error", new { message = "User not found in the system." });
         }
+
+
         var unpaidTicket = db.Tickets
-  .Where(sr => sr.PersonId == person.PersonId && sr.IsPayment == false)
-  .Select(sr => sr.TicketId)
-  .FirstOrDefault();
+                             .FirstOrDefault(sr => sr.PersonId == person.PersonId && sr.IsPayment == false);
+
+        if (unpaidTicket == null)
+        {
+            string newTicketId = $"T{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            unpaidTicket = new Ticket
+            {
+                TicketId = newTicketId,
+                PersonId = person.PersonId,
+                IsPayment = false
+            };
+            db.Tickets.Add(unpaidTicket);
+            db.SaveChanges();
+        }
+
         var snackOrder = new SnackOrder
         {
-            TicketId = unpaidTicket, // Set TicketId from the unpaid ticket
+            TicketId = unpaidTicket.TicketId, // Set TicketId from the unpaid ticket
             Date = DateTime.Today.ToDateOnly(),
             Paid = false,
             MemberEmail = User.Identity!.Name!,
@@ -685,4 +706,6 @@ public class CheckOutController : Controller
         // If session does not contain PersonId, handle the case (e.g., redirect to login)
         throw new InvalidOperationException("PersonId is not available. Please log in.");
     }
+
+
 }
