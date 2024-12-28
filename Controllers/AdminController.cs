@@ -30,6 +30,8 @@ public class AdminController : Controller
 
     public IActionResult HallManagement(string? name, string? sort, string? dir, int page = 1)
     {
+        TempData["Info"] = "Welcome to Hall Management. Manage your halls here.";
+
         // Searching
         ViewBag.Name = name = name?.Trim() ?? "";
 
@@ -196,6 +198,8 @@ public class AdminController : Controller
 
     public IActionResult HallUpdate(int id)
     {
+        TempData["Info"] = "Edit halls here.";
+
         var hall = db.Halls.Find(id);
         if (hall == null)
         {
@@ -215,6 +219,8 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult HallUpdate(HallUpdateVM vm)
     {
+        TempData["Info"] = "Update your halls here.";
+
         var hall = db.Halls.Find(vm.HallId);
 
         if (hall == null)
@@ -380,6 +386,8 @@ public class AdminController : Controller
 
     public IActionResult ShowTimeManagement(string? name, string? sort, string? dir, DateTime? startDate, DateTime? endDate, int page = 1)
     {
+        TempData["Info"] = "Welcome to Showtime Management. Manage your showtimes here.";
+
         // (1) Searching ------------------------
         ViewBag.Name = name = name?.Trim() ?? "";
         ViewBag.StartDate = startDate;
@@ -446,6 +454,8 @@ public class AdminController : Controller
 
     public IActionResult ShowTimeAdd()
     {
+        TempData["Info"] = "Add showtimes here.";
+
         // Fetch data from the database
         var movies = db.Movies.ToList();
         var halls = db.Halls.ToList();
@@ -476,6 +486,8 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult ShowTimeAdd(ShowTimeInsertVM vm)
     {
+        TempData["Info"] = "Add showtimes here.";
+
         if (vm.ShowTimes == null || !vm.ShowTimes.Any())
         {
             TempData["Info"] = "Please add at least one showtime.";
@@ -554,6 +566,8 @@ public class AdminController : Controller
 
     public IActionResult ShowTimeUpdate(int id)
     {
+        TempData["Info"] = "Edit showtimes here.";
+
         // Fetch the showtime by ID
         var showTime = db.ShowTimes.FirstOrDefault(s => s.ShowTimeId == id);
 
@@ -596,6 +610,8 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult ShowTimeUpdate(ShowTimeInsertVM vm)
     {
+        TempData["Info"] = "Update your showtimes here.";
+
         // Validate ShowTimeSpan (1 AM to 10 AM should not be allowed)
         if (vm.ShowTimeSpan.Hours >= 1 && vm.ShowTimeSpan.Hours < 10)
         {
@@ -788,6 +804,8 @@ public class AdminController : Controller
     [HttpGet]
     public IActionResult SeatManagement(int hallId)
     {
+        TempData["Info"] = "Welcome to Seat Management. Manage your seats here.";
+
         // Fetch the hall based on hallId
         var hall = db.Halls.FirstOrDefault(h => h.HallId == hallId);
 
@@ -903,6 +921,8 @@ public class AdminController : Controller
     [HttpGet]
     public IActionResult ViewReservations(int hallId, int showTimeId)
     {
+        TempData["Info"] = "View reservations for your showtimes here.";
+
         // Fetch the ShowTime along with the related Hall
         var showTime = db.ShowTimes.Include(st => st.Hall)
                                    .FirstOrDefault(st => st.ShowTimeId == showTimeId);
