@@ -81,6 +81,11 @@
             cursor: not-allowed;
         }
 
+        .seat.maintenance {
+            background-color: #ff5800;
+            cursor: not-allowed;
+        }
+
     .legend {
         display: flex;
         justify-content: center;
@@ -198,8 +203,11 @@
                     <!-- Display Seats in the Row -->
                     @foreach (var seat in row)
                     {
-                        <div class="seat @((seat.IsAvailable ? "available" : "reserved")) text-center"
-                             data-seat-id="@seat.SeatId">
+                        var seatClass = seat.IsUnderMaintenance
+                        ? "maintenance"
+                        : seat.IsAvailable ? "available" : "reserved";
+
+                        <div class="seat @(seatClass) text-center" data-seat-id="@seat.SeatId">
                             C-@seat.SeatColumn
                         </div>
                     }
@@ -211,6 +219,7 @@
         <div class="legend mt-4">
             <div><span class="seat available"></span> Available</div>
             <div><span class="seat reserved"></span> Occupied</div>
+            <div><span class="seat maintenance"></span> Under Maintenance</div>
         </div>
 
         <div class="bottom-bar mt-4">

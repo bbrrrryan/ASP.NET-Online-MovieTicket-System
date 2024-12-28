@@ -140,6 +140,12 @@ public class Movie
 
     public int NumOfPurchase { get; set; }
 
+    [Range(1, 5)]
+    [Precision(5, 4)]
+    public decimal AverageRating { get; set; }
+
+    public int RatingCount { get; set; }
+
     [ForeignKey("MovieCategory")]
     public int MovieCategoryId { get; set; }
 

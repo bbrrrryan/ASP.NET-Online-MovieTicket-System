@@ -1,0 +1,258 @@
+﻿@model MemberInsertVM
+
+
+
+@{
+	ViewBag.Title = "Admin | Members Management";
+	Layout = "_AdminLayout";
+}
+
+
+<br>
+
+<div class="stats-container">
+	<!-- Total Members -->
+	<div class="stat-card">
+		<h3>Total Members</h3>
+		<p>@(ViewBag.TotalMemberCount ?? 0)</p> <!-- Default to 0 if null -->
+	</div>
+
+	<!-- Total Registration This Week -->
+	<div class="stat-card">
+		<h3>Total Registration This Week</h3>
+		<p>@(ViewBag.TotalRegistrationsThisWeek ?? 0)</p> <!-- Default to 0 if null -->
+	</div>
+
+	<!-- Total Registration This Month -->
+	<div class="stat-card">
+		<h3>Total Registration This Month</h3>
+		<p>@(ViewBag.TotalRegistrationsThisMonth ?? 0)</p> <!-- Default to 0 if null -->
+	</div>
+
+	<!-- New Member -->
+	<div class="stat-card">
+		<h3>New Member</h3>
+		<p>@(ViewBag.LatestMemberName ?? "No Members Available")</p> <!-- Default to "No Members Available" if null -->
+	</div>
+</div>
+
+
+
+
+<!-- Chart Row Container -->
+<div class="chart-row" style="display: flex; justify-content: space-between; gap: 20px; margin-top: 50px;">
+
+	<!-- Wave Chart Container -->
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+		<!-- Title and Download Icon Row -->
+		<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+			<h3 style="margin-left: 10px; font-size: 24px;">Reports</h3> <!-- Add Report Title -->
+			<!-- Download Icon for Wave Chart -->
+			<a href="#" id="downloadMemberWave" style="font-size: 20px; color: #000;">
+				<i class="fa fa-download" aria-hidden="true"></i>
+			</a>
+		</div>
+		<canvas id="waveChart" width="400" height="250"></canvas>
+	</div>
+
+	<!-- Pie Chart Container -->
+	<div class="stat-card" style="flex: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+		<!-- Title and Download Icon Row -->
+		<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+			<h3 style="margin-left: 10px; font-size: 24px;">Analytics</h3>
+			<!-- Download Icon for Pie Chart -->
+			<a href="#" id="downloadMemberPie" style="font-size: 20px; color: #000;">
+				<i class="fa fa-download" aria-hidden="true"></i>
+			</a>
+		</div>
+		<!-- Pie Chart Canvas -->
+		<canvas id="pieChart" width="200" height="100"></canvas>
+	</div>
+
+</div>
+
+<br />
+
+
+<div class="chart-row" style="display: flex;">
+
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column;">
+
+		<form data-ajax="true"
+			  data-ajax-update="#memberTableBody"
+			  data-ajax-loading="#loader"
+			  id="f"
+			  style="display: flex; align-items: center; justify-content: space-between;">
+
+			<div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
+				@Html.TextBox("name", "", new { type = "search", id = "name", autofocus = "", data_trim = "", placeholder = "Search members..." })
+				<button type="submit" class="search-button"><i class="fas fa-search"></i></button>
+			</div>
+
+			<button type="submit" form="bulkActivateForm" id="deleteButton">Deactivate Selected</button>
+		</form>
+
+		<form asp-action="MemberBulkDeactivate" method="post" id="bulkActivateForm">
+			<div id="memberTableBody">
+				<partial name="_MembersTablePartial">
+			</div>
+		</form>
+	</div>
+
+
+	<div class="stat-card" style="flex: 3; display: flex; flex-direction: column; align-items: center; width:600px; margin-top: 0;height:1130px;">
+		<h3 style="align-self: flex-start; margin-left: 10px;margin-bottom: 20px; font-size: 24px;">Top 5 Spending Members</h3>
+		<ul style="list-style: none; padding: 0; width: 100%;">
+			@if (ViewBag.TopSpendingMembers != null && ViewBag.TopSpendingMembers.Count > 0)
+			{
+				@foreach (var member in ViewBag.TopSpendingMembers)
+				{
+					<li style="display: flex; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 10px;">
+						<!-- Member Photo on the Left -->
+						<div style="flex: 1; display: flex; align-items: center;">
+							@if (!string.IsNullOrEmpty(member.MemberPhotoURL))
+							{
+								<img src="/User_photos/@member.MemberPhotoURL" alt="Member Photo" style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%; margin-right: 10px;">
+							}
+							else
+							{
+								<img src="/poster/photo.jpg" alt="Default Avatar" style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%; margin-right: 10px;">
+							}
+						</div>
+
+						<!-- User Name and Total Spending on the Right -->
+						<div style="flex: 1; display: flex; justify-content: space-between; align-items: center;">
+							<div>
+								<h4 style="margin: 0;">@member.UserName</h4> <!-- Displaying the User's Name -->
+							</div>
+							<div>
+								<p style="margin: 0; font-weight: bold;">RM @string.Format("{0:F2}", member.TotalSpent)</p> <!-- Total Spending -->
+							</div>
+						</div>
+					</li>
+				}
+			}
+			else
+			{
+				<p>No top spending members available.</p>
+			}
+		</ul>
+	</div>
+
+
+
+</div>
+
+
+
+@section foot {
+    <script>
+		// Select All functionality
+		document.getElementById("selectAll").addEventListener("change", function () {
+			const checkboxes = document.querySelectorAll(".select-item");
+			checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+		});
+
+		// 防抖处理输入事件 (Debounce input event)
+		let debounceTimer = null;
+
+		$('#name').on('input', function () {
+			clearTimeout(debounceTimer);
+			debounceTimer = setTimeout(() => {
+				// 触发表单提交 (Trigger form submit)
+				$('#f').submit();
+			}, 500); // 延迟500ms执行 (Execute after 500ms delay)
+		});
+
+		$(document).ready(function () {
+			// 获取总消费数据和饼图数据 (Get total spending data and pie chart data)
+			var totalSpentData = @Html.Raw(Json.Serialize(Model.TotalSpendPerMember)); // 从视图模型获取总消费数据
+
+			console.log(totalSpentData); // 确保数据正确 (Make sure data is correct)
+
+			// 绘制 Wave Chart（折线图）(Draw Wave Chart / Line Chart)
+			var labels = Object.keys(totalSpentData); // 会员ID (Member IDs)
+			var data = Object.values(totalSpentData); // 对应的总消费 (Total spending values)
+
+			var ctxWave = document.getElementById('waveChart').getContext('2d');
+			var waveChart = new Chart(ctxWave, {
+				type: 'line',
+				data: {
+					labels: labels,
+					datasets: [{
+						label: 'Total Spending by User',
+						data: data,
+						borderColor: 'rgba(75, 192, 192, 1)',
+						backgroundColor: 'rgba(75, 192, 192, 0.2)',
+						fill: true,
+						tension: 0.1
+					}]
+				},
+				options: {
+					responsive: true,
+					scales: {
+						x: {
+							display: false  // 这行代码会隐藏 X 轴
+							},
+						y: {
+							beginAtZero: true
+						}
+					}
+				}
+			});
+
+			// 画饼图 (Draw Pie Chart)
+			var maleCount = @Html.Raw(Json.Serialize(Model.TotalMale));  // From ViewBag
+			var femaleCount = @Html.Raw(Json.Serialize(Model.TotalFemale)); // From ViewBag
+
+			var ctxPie = document.getElementById('pieChart').getContext('2d');
+			var genderPieChart = new Chart(ctxPie, {
+				type: 'pie',
+				data: {
+					labels: ['Male', 'Female'], // 性别标签 (Gender labels)
+					datasets: [{
+						data: [maleCount, femaleCount], // 男女会员数量 (Male and Female counts)
+						backgroundColor: ['#36A2EB', '#FF6384'], // 设置不同的颜色 (Set different colors)
+						hoverOffset: 4
+					}]
+				},
+				options: {
+					responsive: true,
+					plugins: {
+						legend: {
+							position: 'top',
+						},
+						tooltip: {
+							callbacks: {
+								label: function (tooltipItem) {
+									return tooltipItem.label + ': ' + tooltipItem.raw; // 显示标签和计数 (Display label and count)
+								}
+							}
+						}
+					}
+				}
+			});
+
+			// 下载 Wave Chart (Download Wave Chart)
+			document.getElementById('downloadMemberWave').addEventListener('click', function () {
+				const imageUrl = waveChart.toBase64Image();
+				const link = document.createElement('a');
+				link.href = imageUrl;
+				link.download = 'MemberWaveChart.png';
+				link.click();
+			});
+
+			// 下载 Pie Chart (Download Pie Chart)
+			document.getElementById('downloadMemberPie').addEventListener('click', function () {
+				const imageUrl = genderPieChart.toBase64Image();
+				const link = document.createElement('a');
+				link.href = imageUrl;
+				link.download = 'GenderPieChart.png';
+				link.click();
+			});
+		});
+
+    </script>
+
+
+}

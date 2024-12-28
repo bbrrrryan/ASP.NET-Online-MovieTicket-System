@@ -1,32 +1,10 @@
-﻿@model IEnumerable<Demo.Models.Ticket>
+﻿@model OrderManagementViewModel
 
 <h2>Order Management</h2>
 @{
     ViewBag.Title = "Admin | Order Management";
     Layout = "_AdminLayout";
 }
-<table class="table">
-    <thead>
-        <tr>
-            <th>Ticket ID</th>
-            <th>Person Name</th>
-            <th>Price</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var ticket in Model)
-        {
-            <tr>
-                <td>@ticket.TicketId</td>
-                <td>@ticket.Person.Name</td>
-                <td>@ticket.TotalPrice</td>
-                <td>@(ticket.IsPayment ? "Paid" : "Unpaid")</td>
-                <td>
-                    <a href="@Url.Action("GetOrderDetails", new { ticketId = ticket.TicketId })" class="btn btn-info">View Details</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div id="target" class="stat-card">
+    <partial name="Order/_OrderTablePartial" />
+</div>

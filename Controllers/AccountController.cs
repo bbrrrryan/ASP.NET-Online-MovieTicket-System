@@ -34,6 +34,13 @@ public class AccountController : Controller
     // GET: Account/Login
     public IActionResult Login()
     {
+        // Check if the user is already logged in
+        if (User.Identity.IsAuthenticated)
+        {
+            // Redirect the user to another page (e.g., home or dashboard)
+            return RedirectToAction("Index", "Home"); // Adjust this as per your needs
+        }
+
         ViewBag.HideLayout = true;
         return View();
     }
@@ -43,6 +50,8 @@ public class AccountController : Controller
     public IActionResult Login(LoginVM vm, string? returnURL)
     {
         ViewBag.HideLayout = true;
+        // (1) Get user (admin or member) record based on email
+        var u = db.Persons.FirstOrDefault(p => p.Email == vm.Email);
 
         if (string.IsNullOrWhiteSpace(vm.Password))
         {
@@ -50,32 +59,47 @@ public class AccountController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        // (1) Get user (admin or member) record based on email
-        var u = db.Persons.FirstOrDefault(p => p.Email == vm.Email);
-
-        // (2) Check if user exists and is active
         if (u == null)
         {
-            TempData["Info"] = "Login credentials not matched.";
-            ModelState.AddModelError("", "Login credentials not matched.");
+            TempData["Info"] = "The email is not exist.";
+            return RedirectToAction("Login", "Account");
+        }
+
+
+        // Keys for tracking attempts and lockout
+        string attemptKey = $"FailedAttempts_{vm.Email}";
+        string lockoutKey = $"LockoutTime_{vm.Email}";
+
+        // Retrieve failed attempts and lockout time from session
+        int failedAttempts = HttpContext.Session.GetInt32(attemptKey) ?? 0;
+        DateTime? lockoutTime = HttpContext.Session.Get<DateTime?>(lockoutKey);
+
+        // Check if the account is locked
+        if (lockoutTime.HasValue && lockoutTime > DateTime.Now)
+        {
+            TempData["Info"] = $"Account locked until {lockoutTime.Value:HH:mm:ss}. Please try again later.";
+            return RedirectToAction("Login", "Account");
+        }
+
+        // (2) Check if user exists and is active
+        if (u == null || !hp.VerifyPassword(u.Password, vm.Password))
+        {
+            HandleFailedLogin(attemptKey, lockoutKey, ref failedAttempts);
             return RedirectToAction("Login", "Account");
         }
         else if (!u.IsActive) // Check if the user's account is inactive
         {
             TempData["Info"] = "Your account is not activated. Please activate your email to continue.";
-            ModelState.AddModelError("", "Your account is not activated. Please activate your email to continue.");
-            return RedirectToAction("Login", "Account");
-        }
-        else if (!hp.VerifyPassword(u.Password, vm.Password)) // Verify password
-        {
-            TempData["Info"] = "Login credentials not matched.";
-            ModelState.AddModelError("", "Login credentials not matched.");
             return RedirectToAction("Login", "Account");
         }
 
         // (3) If all validations pass
         if (ModelState.IsValid)
         {
+            // Reset failed attempts on successful login
+            HttpContext.Session.Remove(attemptKey);
+            HttpContext.Session.Remove(lockoutKey);
+
             TempData["Info"] = "Login successfully.";
 
             // (4) Sign in
@@ -98,6 +122,24 @@ public class AccountController : Controller
         }
 
         return View(vm);
+    }
+
+    // Helper Method
+    private void HandleFailedLogin(string attemptKey, string lockoutKey, ref int failedAttempts)
+    {
+        failedAttempts++;
+        HttpContext.Session.SetInt32(attemptKey, failedAttempts);
+
+        if (failedAttempts >= 3)
+        {
+            var lockoutTime = DateTime.Now.AddSeconds(15);
+            HttpContext.Session.Set(lockoutKey, lockoutTime);
+            TempData["Info"] = "Too many failed attempts. Account locked for 15 seconds.";
+        }
+        else
+        {
+            TempData["Info"] = $"Invalid credentials. Attempt {failedAttempts}/3.";
+        }
     }
 
 
@@ -140,13 +182,20 @@ public class AccountController : Controller
     }
 
 
-
+    // ------------------------------------------------------------------------
     // Register
     // ------------------------------------------------------------------------
 
     // GET: Home/SignIn
     public IActionResult sign_in()
     {
+        // Check if the user is already logged in
+        if (User.Identity.IsAuthenticated)
+        {
+            // Redirect the user to another page (e.g., home or dashboard)
+            return RedirectToAction("Index", "Home"); // Adjust this as per your needs
+        }
+
         ViewBag.HideLayout = true;
         return View();
     }
@@ -204,6 +253,7 @@ public class AccountController : Controller
                 Password = hashedPassword,
                 Role = "Member",
                 MembershipType = "Standard",
+                MemberRegistrationDate = DateTime.Now,
             };
 
             db.Members.Add(member);
@@ -823,7 +873,8 @@ public class AccountController : Controller
     }
 
     [Authorize]
-    public IActionResult DeleteAccount() {
+    public IActionResult DeleteAccount()
+    {
         // Retrieve user record based on their email from the Identity
         var user = db.Persons.FirstOrDefault(p => p.Email == User.Identity!.Name);
         if (user == null) return RedirectToAction("Index", "Home");
@@ -873,7 +924,7 @@ public class AccountController : Controller
         // Example: Save the reason in a 'DeactivationReasons' table or log file
 
         // Delete the user (soft delete or permanent deletion)
-        db.Persons.Remove(user); 
+        db.Persons.Remove(user);
         db.SaveChanges();
 
         // Send the email with the reason for account deletion

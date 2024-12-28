@@ -197,7 +197,7 @@ $('[data-trim]').on('change', e => {
     e.target.value = e.target.value.trim();
 });
 
-
+//Live Chart
 $(document).ready(function () {
     const connection = new signalR.HubConnectionBuilder()
         .withUrl("/chatHub")
@@ -319,12 +319,42 @@ $(document).ready(function () {
     });
 });
 
+//Movie Rating
+$(document).ready(function () {
+    const $stars = $('.star');
+    const $ratingInput = $('#rating');
 
+    // Handle mouseover to highlight stars
+    $stars.on('mouseover', function () {
+        const value = $(this).data('value');
+        highlightStars(value);
+    });
 
+    // Reset stars when mouse leaves
+    $stars.on('mouseout', function () {
+        const value = $ratingInput.val();
+        highlightStars(value);
+    });
 
+    // Set the rating when a star is clicked
+    $stars.on('click', function () {
+        const value = $(this).data('value');
+        $ratingInput.val(value);
+        highlightStars(value);
+    });
 
-
-
+    // Function to highlight the stars based on value
+    function highlightStars(value) {
+        $stars.each(function () {
+            const starValue = $(this).data('value');
+            if (starValue <= value) {
+                $(this).css('color', 'gold');  // Highlight the star
+            } else {
+                $(this).css('color', 'lightgray');  // Reset to light gray
+            }
+        });
+    }
+});
 
 // 快捷键监听 Ctrl + L (执行登出操作)
 $(document).keydown(function (event) {

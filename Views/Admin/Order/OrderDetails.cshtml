@@ -8,7 +8,7 @@
 
 <!-- Ticket Details -->
 <h3>Ticket Details</h3>
-<div>
+<div class="stat-card">
     <strong>Ticket ID:</strong> @Model.Ticket.TicketId <br>
     <strong>Price:</strong> @Model.Ticket.TotalPrice <br>
     <strong>Status:</strong> @(Model.Ticket.IsPayment ? "Paid" : "Unpaid") <br>
@@ -20,6 +20,8 @@
                 <th>Hall</th>
                 <th>Seat Row</th>
                 <th>Seat Column</th>
+                <th>Show Date</th>
+                <th>Show Time</th>
             </tr>
         </thead>
         <tbody>
@@ -29,16 +31,19 @@
                     <td>@(reservation.Seat?.Hall?.Name)</td>
                     <td>@(reservation.Seat?.SeatRow)</td>
                     <td>@(reservation.Seat?.SeatColumn)</td>
+                    <td>@(reservation.ShowTime?.ShowDate.ToString("yyyy-MM-dd"))</td>
+                    <td>@(reservation.ShowTime?.ShowTimeSpan.ToString(@"hh\:mm"))</td>
                 </tr>
             }
         </tbody>
     </table>
-
+</div>
 
     <hr>
 
     <!-- Snack Orders -->
     <h3>Snack Orders</h3>
+    <div class="stat-card">
     @foreach (var snackOrder in Model.SnackOrders)
     {
         // Only display snack orders that have items
@@ -75,3 +80,5 @@
         }
     }
 
+    </div>
+   

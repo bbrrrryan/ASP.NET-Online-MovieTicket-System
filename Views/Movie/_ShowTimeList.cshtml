@@ -11,7 +11,8 @@
         {
             <div class="mb-4">
                 <h4 style="color:#FFEE00">@hallGroup.Key</h4>
-                <div class="d-flex flex-wrap">
+                <div class="d-flex flex-row flex-wrap">
+                    <!-- Changed flex-wrap to flex-row for horizontal display -->
                     @foreach (var showTime in hallGroup)
                     {
                         <div class="p-4 m-1 border rounded text-center" style="min-width: 80px; background-color: transparent;">
@@ -19,8 +20,9 @@
                                 @DateTime.Today.Add(showTime.ShowTimeSpan).ToString("hh:mm tt")
                             </a>
                         </div>
-                        <hr style="border-top: 2px solid #FFEE00; width: 100%; margin-top: 10px; margin-bottom: 20px;">
+                       
                     }
+                    <hr style="border-top: 2px solid #FFEE00; width: 100%; margin-top: 10px; margin-bottom: 20px;">
                 </div>
             </div>
         }

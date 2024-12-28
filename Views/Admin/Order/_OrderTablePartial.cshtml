@@ -1,0 +1,114 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model OrderManagementViewModel
+
+<style>
+    /* Remove underline for all links in the table */
+    table a {
+        text-decoration: none; /* Removes underline */
+        color: black; /* Keeps default color or inherit parent color */
+        transition: color 0.3s; /* Smooth transition for hover effect */
+    }
+
+    table a:hover {
+        color: #007bff; /* Change to blue or any desired hover color */
+    }
+</style>
+
+@{
+    string[] fields = ["Ticket Id", "Name", "Price", "Status"];
+}
+
+@Html.Hidden("sort", "", new { form = "f" })
+@Html.Hidden("dir", "", new { form = "f" })
+<!-- Search form for halls -->
+<form data-ajax="true"
+      data-ajax-update="#target"
+      data-ajax-loading="#loader"
+      id="f"
+      method="get"
+      style="display: flex; align-items: center; justify-content: space-between;">
+    <div class="search-container" style="flex: 1; display: flex; align-items: center; gap: 8px;">
+        @Html.TextBox("searchTerm", "", new { type = "search", id = "searchTerm", autofocus = "", data_trim = "", placeholder = "Search for halls...", @class = "form-control search-input" })
+        <button type="submit" class="search-button" style="background: none; border: none; cursor: pointer;">
+            <i class="fas fa-search"></i>
+        </button>
+    </div>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            @foreach (var f in fields)
+            {
+                string d = "asc";
+                string c = "";
+                string arrow = "";
+
+                // Check the current sorting direction for the column
+                if (f == ViewBag.Sort)
+                {
+                    d = ViewBag.Dir == "des" ? "asc" : "des";
+                    c = ViewBag.Dir;
+                    arrow = ViewBag.Dir == "des" ? "▼" : "▲"; // Set the arrow
+                }
+
+                <th>
+                    <a data-ajax="true"
+                       data-ajax-update="#target"
+                       data-ajax-loading="#loader"
+                       href="?searchTerm=@ViewBag.SearchTerm&sort=@f&dir=@d&page=@Model.CurrentPage" class="@c">
+                        @f @arrow
+                    </a>
+                </th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ticket in Model.Tickets)
+        {
+            <tr>
+                <td>@ticket.TicketId</td>
+                <td>@ticket.Person.Name</td>
+                <td>@ticket.TotalPrice</td>
+                <td>@(ticket.IsPayment ? "Paid" : "Unpaid")</td>
+                <td>
+                    <a href="@Url.Action("GetOrderDetails", new { ticketId = ticket.TicketId })" class="btn btn-info">View Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@section foot{
+    <style>
+        let debounceTimer = null;
+
+        $('#name').on('input', function () {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        // 触发表单提交
+                        $('#f').submit();
+                    }, 500); // 延迟500ms执行
+                });
+    </style>
+}
+@{
+    var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+    options.LinkToFirstPageFormat = "First";
+    options.LinkToLastPageFormat = "Last";
+    options.LinkToPreviousPageFormat = "Previous";
+    options.LinkToNextPageFormat = "Next";
+
+    var ajaxOptions = new AjaxOptions
+    {
+        HttpMethod = "get",
+        UpdateTargetId = "target",
+        LoadingElementId = "#loader",
+    };
+}
+
+@Html.PagedListPager(
+        Model.Tickets,
+        p => $"?searchTerm={ViewBag.SearchTerm}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
+        PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+    )
