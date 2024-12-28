@@ -113,9 +113,11 @@ public class ReservationNotifier : BackgroundService
 
                     // Mark reservation as notified
                     reservation.IsReservation = true;
+
+                    await dbContext.SaveChangesAsync();
                 }
 
-                await dbContext.SaveChangesAsync();
+
             }
 
             await Task.Delay(TimeSpan.FromMinutes(60), stoppingToken); // Check every 60 minutes
