@@ -2,7 +2,7 @@
 
 @{
     Layout = "~/Views/Shared/_AccountLayout.cshtml";
-    ViewBag.Title = "Update Profile";
+    ViewBag.Title = "GSB | Update Profile";
 
      string min = new DateTime(1990, 1, 1).ToString("yyyy-MM-dd");
     string max = DateTime.Today.ToString("yyyy-MM-dd");             
@@ -10,7 +10,7 @@
 }
 
 <div class="edit-profile-container">
-    <h2>Edit Your Profile</h2>
+    <h2>Edit Profile</h2>
     <form method="post" asp-action="UpdateProfile" enctype="multipart/form-data">
         <div class="form-group">
             <label>Profile Photo</label>
@@ -84,7 +84,7 @@
 
 <style>
     .edit-profile-container {
-        background: black;
+        background: #2e2e2e;
         color: #fff;
         padding: 20px;
         border-radius: 10px;

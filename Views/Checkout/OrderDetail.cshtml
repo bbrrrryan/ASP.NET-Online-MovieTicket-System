@@ -67,20 +67,15 @@
                     <td>@ticket.HallName</td>
                     <td>@ticket.ShowDate.ToString("dd/MM/yyyy")</td>
                     <td>
-                       @foreach (var seat in ticket.Seats.Split(", "))
-                        {
-                          
-                                var seatDetails = seat.Split(' ');
-                                var row = seatDetails[0];
-                                var column = seatDetails[1];
-                            
-                            <div style="display: flex; align-items: center; margin-bottom: 5px;">
-                                <span style="margin-right: 10px; font-weight: bold;">@row</span>
-                                <div style="width: 30px; height: 30px; background-color: #4CAF50; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-weight: bold;">
-                                    @column
+                        <!-- Iterate over SeatRows and SeatColumns using a loop -->
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            @for (int i = 0; i < ticket.SeatRow.Count; i++)
+                            {
+                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                                    <span style="font-weight: bold;">R- @ticket.SeatRow[i] C- @ticket.SeatColumn[i]</span> <!-- Combine row and column -->
                                 </div>
-                            </div>
-                        }
+                            }
+                        </div>
                     </td>
                     <td>@ticket.TicketPrice.ToString("C")</td>
                 </tr>
