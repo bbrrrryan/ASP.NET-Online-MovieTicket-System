@@ -4,33 +4,119 @@
     ViewBag.Title = "Update Hall";
     Layout = "_AdminLayout";
 }
+<style>
+    /* General form styling */
+    .form-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 10px;
+        margin-top: 20px;
+    }
 
+        .form-table td {
+            padding: 8px;
+        }
+
+    .form-label {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+        font-size: 14px;
+    }
+
+    /* Red border for invalid fields */
+    .text-danger {
+        color: red;
+    }
+
+    /* Buttons styling */
+    .form-buttons {
+        text-align: center;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: bold;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+        transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        border: none;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+    .btn:active {
+        transform: scale(0.98);
+    }
+
+</style>
 <h2>Update Hall</h2>
 
 <div class="container mt-4">
     <form asp-action="HallUpdate" method="post" class="form">
-        <!-- Hidden field to store HallId -->
-        <input type="hidden" asp-for="HallId" />
+        <table class="form-table">
+            <!-- Hidden field to store HallId -->
+            <tr>
+                <td colspan="2">
+                    <input type="hidden" asp-for="HallId" />
+                </td>
+            </tr>
 
-        <!-- Hall Name field -->
-        <div class="form-group mb-3">
-            <label asp-for="HallName" class="form-label"></label>
-            <input asp-for="HallName" class="form-control" />
-            <span asp-validation-for="HallName" class="text-danger"></span>
-        </div>
+            <!-- Hall Name field -->
+            <tr>
+                <td><label asp-for="HallName" class="form-label"></label></td>
+                <td>
+                    <input asp-for="HallName" class="form-control" />
+                    <span asp-validation-for="HallName" class="text-danger"></span>
+                </td>
+            </tr>
 
-        <!-- Number of Seats field -->
-        <div class="form-group mb-3">
-            <label asp-for="NumberOfSeats" class="form-label"></label>
-            <input asp-for="NumberOfSeats" class="form-control" type="number" min="1" />
-            <span asp-validation-for="NumberOfSeats" class="text-danger"></span>
-        </div>
+            <!-- Number of Seats field -->
+            <tr>
+                <td><label asp-for="NumberOfSeats" class="form-label"></label></td>
+                <td>
+                    <input asp-for="NumberOfSeats" class="form-control" type="number" min="1" />
+                    <span asp-validation-for="NumberOfSeats" class="text-danger"></span>
+                </td>
+            </tr>
 
-        <!-- Submit and Cancel buttons -->
-        <div class="form-group">
-            <button type="submit" class="btn btn-primary">Update</button>
-            <a asp-action="HallManagement" class="btn btn-secondary">Cancel</a>
-        </div>
+            <!-- Submit and Cancel buttons -->
+            <tr>
+                <td colspan="2" class="form-buttons">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                    <a asp-action="HallManagement" class="btn btn-secondary">Cancel</a>
+                </td>
+            </tr>
+        </table>
     </form>
 </div>
-
