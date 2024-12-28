@@ -475,4 +475,5 @@ public class TicketDetailViewModel
     public List<int> SeatColumn { get; set; } // Comma-separated list of seat numbers
     public decimal TicketPrice { get; set; } // Price per ticket
     public decimal TotalPrice { get; set; } // Total price for this ticket
+
 }
