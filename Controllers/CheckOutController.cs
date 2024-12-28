@@ -32,110 +32,176 @@ public class CheckOutController : Controller
     [HttpPost]
     public IActionResult UpdateCart(string snacksId, int quantity)
     {
-        // TODO
-        var cart = hp.GetCart();
-
-        if (quantity >= 1 && quantity <= 10)
+        try
         {
-            // TODO
-            cart[snacksId] = quantity;
-        }
-        else
-        {
-            // TODO     
-            cart.Remove(snacksId);
-        }
+            var cart = hp.GetCart();
 
-        // TODO
-        hp.SetCart(cart);
-        return Redirect(Request.Headers.Referer.ToString());
+            if (string.IsNullOrEmpty(snacksId))
+            {
+                TempData["ErrorMessage"] = "Invalid snack ID.";
+                return RedirectToAction("/Home/Index");
+            }
+
+            if (cart == null)
+            {
+                cart = new Dictionary<string, int>();
+            }
+
+            if (quantity >= 1 && quantity <= 10)
+            {
+                cart[snacksId] = quantity;
+            }
+            else
+            {
+                if (cart.ContainsKey(snacksId))
+                {
+                    cart.Remove(snacksId);
+                }
+            }
+
+            hp.SetCart(cart);
+
+            var referer = Request.Headers.Referer.ToString();
+            return Redirect(!string.IsNullOrEmpty(referer) ? referer : "/");
+        }
+        catch (Exception ex)
+        {
+            // log.Error("Error updating cart", ex);
+            TempData["ErrorMessage"] = "An error occurred while updating the cart. Please try again later.";
+            return RedirectToAction("/Home/Index");
+        }
     }
+
 
     // GET: Product/Index
     public IActionResult Index()
     {
-        // TODO
-        ViewBag.Cart = hp.GetCart();
-        var m = db.Snacks;
+        try
+        {
+            // 获取购物车数据
+            var cart = hp.GetCart() ?? new Dictionary<string, int>();
+            ViewBag.Cart = cart;
 
-        if (Request.IsAjax()) return PartialView("_Index", m);
+            // 获取商品数据
+            var snacks = db?.Snacks;
 
-        return View(m);
+            // 如果 snacks 为 null，返回错误页面
+            if (snacks == null)
+            {
+                TempData["ErrorMessage"] = "Unable to retrieve snacks from the database.";
+                return View("Failed");
+            }
+
+            // 如果是 Ajax 请求，返回局部视图
+            if (Request.IsAjax())
+            {
+                return PartialView("_Index", snacks);
+            }
+
+            // 返回完整的视图
+            return View(snacks);
+        }
+        catch (Exception ex)
+        {
+            // 记录异常日志
+            // log.Error("Error loading product index", ex);
+            TempData["ErrorMessage"] = "An error occurred while loading the products. Please try again later.";
+            return View("Failed");
+        }
     }
+
 
     // GET: Product/ShoppingCart
     public IActionResult ShoppingCart()
     {
-        int personId = GetCurrentPersonId();
-
-        // Retrieve the cart (only snacks for this user)
-        var cart = hp.GetCart();
-
-        // Get snacks for the current user
-        var snacks = db.Snacks
-            .Where(s => cart.Keys.Contains(s.SnackId))
-            .Select(s => new CartItem
-            {
-                Snack = s,
-                Quantity = cart[s.SnackId],
-                Subtotal = s.SnackPrice * cart[s.SnackId],
-            }).ToList();
-
-        // Fetch seat reservations for the current user
-        var groupedReservations = db.SeatReservations
-     .Where(sr => sr.PersonId == personId) // Filter by PersonId
-     .Join(db.Tickets, sr => sr.TicketId, t => t.TicketId, (sr, t) => new { sr, t })
-     .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.sr, temp.t, st })
-     .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.t, temp.st, m })
-     .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.sr, temp.t, temp.st, temp.m, h })
-     .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
-     {
-         temp.sr.ReservationId,
-         temp.t.TicketId,
-         temp.m.MovieName,
-         temp.m.MoviePoster,
-         temp.m.Price, // Add Price from Movie table
-         temp.st.ShowDate,
-         temp.h.Name,
-         temp.sr.SeatId,
-         temp.st.ShowTimeId,
-         s.SeatRow, // SeatRow from Seats table
-         s.SeatColumn // SeatColumn from Seats table
-     })
-     .GroupBy(x => new
-     {
-         x.MovieName,
-         x.MoviePoster,
-         x.ShowDate,
-         x.Name, // Hall name
-         x.ShowTimeId,
-         x.Price // Include Price in the grouping key
-     })
-     .Select(g => new SeatReservationDetail
-     {
-         MovieName = g.Key.MovieName,
-         MoviePhoto = g.Key.MoviePoster,
-         ShowDate = g.Key.ShowDate,
-         HallName = g.Key.Name,
-         SeatRow = g.Select(x => x.SeatRow).ToList(), // Collect Seat Rows
-         SeatColumn = g.Select(x => x.SeatColumn).ToList(), // Collect Seat Columns
-         SeatPrice = g.Key.Price * g.Count() // Multiply the movie price by the seat count
-     })
-     .ToList();
-
-        // Create the shopping cart view model
-        var model = new ShoppingCartViewModel
+        try
         {
-            Snacks = snacks,
-            SeatReservations = groupedReservations
-        };
+            int personId = GetCurrentPersonId();
 
-        // Return partial view for AJAX or full view for normal requests
-        if (Request.IsAjax())
-            return PartialView("_ShoppingCart", model);
+            // Retrieve the cart (only snacks for this user)
+            var cart = hp.GetCart();
 
-        return View(model);
+            // Ensure cart is not null
+            if (cart == null)
+            {
+                cart = new Dictionary<string, int>();
+            }
+
+            // Get snacks for the current user
+            var snacks = db.Snacks
+                .Where(s => cart.Keys.Contains(s.SnackId))
+                .Select(s => new CartItem
+                {
+                    Snack = s,
+                    Quantity = cart[s.SnackId],
+                    Subtotal = s.SnackPrice * cart[s.SnackId],
+                }).ToList();
+
+            // Fetch seat reservations for the current user
+            var groupedReservations = db.SeatReservations
+                .Where(sr => sr.PersonId == personId) // Filter by PersonId
+                .Join(db.Tickets, sr => sr.TicketId, t => t.TicketId, (sr, t) => new { sr, t })
+                .Join(db.ShowTimes, temp => temp.sr.ShowTimeId, st => st.ShowTimeId, (temp, st) => new { temp.sr, temp.t, st })
+                .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.t, temp.st, m })
+                .Join(db.Halls, temp => temp.st.HallId, h => h.HallId, (temp, h) => new { temp.sr, temp.t, temp.st, temp.m, h })
+                .Join(db.Seats, temp => temp.sr.SeatId, s => s.SeatId, (temp, s) => new
+                {
+                    temp.sr.ReservationId,
+                    temp.t.TicketId,
+                    temp.m.MovieName,
+                    temp.m.MoviePoster,
+                    temp.m.Price, // Add Price from Movie table
+                    temp.st.ShowDate,
+                    temp.h.Name,
+                    temp.sr.SeatId,
+                    temp.st.ShowTimeId,
+                    s.SeatRow, // SeatRow from Seats table
+                    s.SeatColumn // SeatColumn from Seats table
+                })
+                .GroupBy(x => new
+                {
+                    x.MovieName,
+                    x.MoviePoster,
+                    x.ShowDate,
+                    x.Name, // Hall name
+                    x.ShowTimeId,
+                    x.Price // Include Price in the grouping key
+                })
+                .Select(g => new SeatReservationDetail
+                {
+                    MovieName = g.Key.MovieName,
+                    MoviePhoto = g.Key.MoviePoster,
+                    ShowDate = g.Key.ShowDate,
+                    HallName = g.Key.Name,
+                    SeatRow = g.Select(x => x.SeatRow).ToList(), // Collect Seat Rows
+                    SeatColumn = g.Select(x => x.SeatColumn).ToList(), // Collect Seat Columns
+                    SeatPrice = g.Key.Price * g.Count() // Multiply the movie price by the seat count
+                })
+                .ToList();
+
+            // Create the shopping cart view model
+            var model = new ShoppingCartViewModel
+            {
+                Snacks = snacks,
+                SeatReservations = groupedReservations
+            };
+
+            // Return partial view for AJAX or full view for normal requests
+            if (Request.IsAjax())
+                return PartialView("_ShoppingCart", model);
+
+            return View(model);
+        }
+        catch (Exception ex)
+        {
+            // Log the error (you may want to log this exception)
+            // log.Error("Error loading shopping cart", ex);
+
+            TempData["ErrorMessage"] = "An error occurred while loading your shopping cart. Please try again later.";
+            return View("Failed");
+        }
     }
+
 
 
 
@@ -278,21 +344,26 @@ public class CheckOutController : Controller
 
     public IActionResult OrderConfirmation(string sessionId)
     {
+        // 1. Get the person based on their email
         var person = db.Persons.FirstOrDefault(p => p.Email == User.Identity.Name);
+
+        // 2. Check if the sessionId is invalid, clear cart and unpaid tickets
         if (string.IsNullOrEmpty(sessionId))
         {
             hp.SetCart(); // Clear snacks
             db.SeatReservations.RemoveRange(db.SeatReservations.Where(sr => sr.PersonId == person.PersonId && !sr.IsReservation)); // Clear tickets where IsReservation is false
-            db.SaveChanges(); // Make sure changes are saved
+            db.SaveChanges(); // Save changes
             return View("Failed");
         }
-      
+
+        // 3. Retrieve the Stripe session details
         var sessionService = new SessionService();
         Session session = sessionService.Get(sessionId);
 
+        // 4. Check if the payment status is 'paid'
         if (session.PaymentStatus == "paid")
         {
-            // Fetch the SnackOrder using the Stripe session ID
+            // 5. Retrieve the SnackOrder associated with the Stripe session
             var snackOrder = db.SnackOrders
                                .Include(o => o.SnackItems) // Include related SnackItems
                                .ThenInclude(i => i.Snack)  // Include related Snacks
@@ -301,66 +372,67 @@ public class CheckOutController : Controller
 
             if (snackOrder != null)
             {
-                // Mark the SnackOrder as paid
+                // 6. Mark the SnackOrder as paid
                 snackOrder.Paid = true;
-                var ticketss = db.Tickets
+
+                // 7. Mark tickets as paid
+                var tickets = db.Tickets
                             .Where(t => t.PersonId == snackOrder.PersonId && !t.IsPayment)
                             .ToList();
-                foreach (var ticket in ticketss)
-                {
-                    ticket.IsPayment = true; // Mark tickets as paid
-
-                    
-                }
-                var tickets = db.SeatReservations
-     .Where(sr => sr.PersonId == person.PersonId)
-     .Join(db.ShowTimes, sr => sr.ShowTimeId, st => st.ShowTimeId, (sr, st) => new { sr, st })
-     .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.st, m })
-     .Select(x => new
-     {
-         x.sr.ReservationId,
-         x.sr.SeatId,
-         x.m.Price,
-         x.m.MovieName,
-         x.m.MovieId // Include MovieId in the projection
-     })
-     .ToList();
                 foreach (var ticket in tickets)
                 {
-                    
+                    ticket.IsPayment = true; // Mark tickets as paid
+                }
 
-                    // Update NumOfPurchase in Movies based on ticket purchases
+                // 8. Update Movie's NumOfPurchase based on the tickets purchased
+                var ticketDetails = db.SeatReservations
+                                      .Where(sr => sr.PersonId == person.PersonId)
+                                      .Join(db.ShowTimes, sr => sr.ShowTimeId, st => st.ShowTimeId, (sr, st) => new { sr, st })
+                                      .Join(db.Movies, temp => temp.st.MovieId, m => m.MovieId, (temp, m) => new { temp.sr, temp.st, m })
+                                      .Select(x => new
+                                      {
+                                          x.sr.ReservationId,
+                                          x.sr.SeatId,
+                                          x.m.Price,
+                                          x.m.MovieName,
+                                          x.m.MovieId // Include MovieId in the projection
+                                      })
+                                      .ToList();
+
+                foreach (var ticket in ticketDetails)
+                {
+                    // Increment the number of purchases for each movie
                     var movie = db.Movies.SingleOrDefault(m => m.MovieId == ticket.MovieId);
                     if (movie != null)
                     {
-                        movie.NumOfPurchase++; // Increment the number of purchases
+                        movie.NumOfPurchase++; // Increment purchase count
                     }
                 }
 
-                // Update IsReservation for SeatReservations
+                // 9. Mark seat reservations as confirmed
                 var seatReservations = db.SeatReservations
                                           .Where(sr => sr.PersonId == snackOrder.PersonId && !sr.IsReservation)
                                           .ToList();
                 foreach (var reservation in seatReservations)
                 {
-                    reservation.IsReservation = true; // Mark reservations as reserved
+                    reservation.IsReservation = true; // Confirm reservation
                 }
 
                 db.SaveChanges();
 
-                // Fetch the SnackId(s) from the related SnackItems
-                var snackIds = snackOrder.SnackItems.Select(i => i.SnackId).ToList();
-
-                // Generate and send receipt email
+                // 10. Generate receipt and send it with QR code
                 SendEReceiptWithQrCode(snackOrder);
 
+                // 11. Redirect to the success page
+                var snackIds = snackOrder.SnackItems.Select(i => i.SnackId).ToList();
                 return RedirectToAction("Success", new { snackIds = string.Join(",", snackIds) });
             }
         }
-      
 
+        // 12. If payment was not successful, show the Failed view
         return View("Failed");
     }
+
 
     public IActionResult Success(int id)
     {
@@ -395,15 +467,21 @@ public class CheckOutController : Controller
 
     private void SendEReceiptWithQrCode(SnackOrder snackOrder)
     {
+        if (snackOrder == null)
+        {
+            throw new ArgumentNullException(nameof(snackOrder), "Snack order cannot be null.");
+        }
+
         // Fetch the user's email from the Users table
         var user = db.Persons.SingleOrDefault(u => u.Email == snackOrder.MemberEmail);
 
+        // Null check for the user and email
         if (user == null || string.IsNullOrEmpty(user.Email))
         {
-            // Handle case where user is not found or email is missing
             throw new Exception("User or email not found for this order.");
         }
 
+        // Prepare email content
         var emailVM = new EmailVM
         {
             Email = user.Email,
@@ -411,6 +489,12 @@ public class CheckOutController : Controller
             Body = GenerateEmailBody(snackOrder),
             IsBodyHtml = true
         };
+
+        // Validate that the subject and body are not null
+        if (string.IsNullOrEmpty(emailVM.Subject) || string.IsNullOrEmpty(emailVM.Body))
+        {
+            throw new Exception("Email subject or body is missing.");
+        }
 
         // Construct email
         var mail = new MailMessage
@@ -420,99 +504,145 @@ public class CheckOutController : Controller
             IsBodyHtml = emailVM.IsBodyHtml
         };
 
-        mail.To.Add(new MailAddress(emailVM.Email, user.Name ?? "Valued Customer"));
+        // Add recipient email address
+        if (!string.IsNullOrEmpty(user.Name))
+        {
+            mail.To.Add(new MailAddress(emailVM.Email, user.Name));
+        }
+        else
+        {
+            mail.To.Add(new MailAddress(emailVM.Email, "Valued Customer"));
+        }
 
-        // Generate QR Code
+        // Generate QR Code content
+        if (snackOrder.SnackOrderId == 0 || snackOrder.Date == null)
+        {
+            throw new Exception("Invalid SnackOrder ID or Date.");
+        }
+
         var qrContent = $"Order ID: {snackOrder.SnackOrderId}, Date: {snackOrder.Date:yyyy-MM-dd}";
+
+        // Generate QR code bytes and ensure it is not null
         var qrCodeBytes = GenerateQrCodeBytes(qrContent);
+        if (qrCodeBytes == null || qrCodeBytes.Length == 0)
+        {
+            throw new Exception("Failed to generate QR code.");
+        }
 
         // Attach QR code as a file
         var qrAttachment = new Attachment(new MemoryStream(qrCodeBytes), "QRCode.png", MediaTypeNames.Image.Png);
         mail.Attachments.Add(qrAttachment);
 
         // Send email
-        hp.SendEmail(mail);
-
-
+        try
+        {
+            hp.SendEmail(mail);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"Failed to send email: {ex.Message}", ex);
+        }
     }
+
 
     private byte[] GenerateQrCodeBytes(string qrContent)
     {
-        var qrGenerator = new QRCodeGenerator();
-        var qrCodeData = qrGenerator.CreateQrCode(qrContent, QRCodeGenerator.ECCLevel.Q);
-        var qrCode = new PngByteQRCode(qrCodeData);
-        return qrCode.GetGraphic(20); // Returns byte array
+        if (string.IsNullOrEmpty(qrContent))
+        {
+            throw new ArgumentException("QR content cannot be null or empty.", nameof(qrContent));
+        }
+
+        try
+        {
+            var qrGenerator = new QRCodeGenerator();
+            var qrCodeData = qrGenerator.CreateQrCode(qrContent, QRCodeGenerator.ECCLevel.Q);
+            var qrCode = new PngByteQRCode(qrCodeData);
+            return qrCode.GetGraphic(20); // Returns byte array
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Failed to generate QR code.", ex);
+        }
     }
 
-    private string GenerateEmailBody(SnackOrder snackorder)
+
+    private string GenerateEmailBody(SnackOrder snackOrder)
     {
-        var total = db.SnackItems
-         .Where(item => item.SnackOrderId == snackorder.SnackOrderId) // Filter by the current order
-         .Join(
-             db.Snacks,
-             item => item.SnackId, // Foreign key in SnackItem
-             snack => snack.SnackId, // Primary key in Snack
-             (item, snack) => new
-             {
-                 snack.SnackPrice,
-                 item.Quantity
-             }
-         )
-         .Sum(x => x.SnackPrice * x.Quantity); // Calculate the total
+        if (snackOrder == null)
+        {
+            throw new ArgumentNullException(nameof(snackOrder), "Snack order cannot be null.");
+        }
 
+        // Calculate total for the order
+        var total = db.SnackItems
+                      .Where(item => item.SnackOrderId == snackOrder.SnackOrderId)
+                      .Join(
+                          db.Snacks,
+                          item => item.SnackId, // Foreign key in SnackItem
+                          snack => snack.SnackId, // Primary key in Snack
+                          (item, snack) => new
+                          {
+                              snack.SnackPrice,
+                              item.Quantity
+                          }
+                      )
+                      .Sum(x => x.SnackPrice * x.Quantity); // Calculate the total
+
+        // Generate HTML email body
         return $@"
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <style>
-            body {{
-                font-family: Arial, sans-serif;
-                line-height: 1.6;
-                color: #333;
-                margin: 0;
-                padding: 0;
-            }}
-            h1 {{
-                color: #4CAF50;
-            }}
-            p {{
-                font-size: 14px;
-                margin: 10px 0;
-            }}
-            ul {{
-                list-style-type: none;
-                padding: 0;
-            }}
-            li {{
-                margin-bottom: 8px;
-            }}
-            strong {{
-                color: #000;
-            }}
-            .footer {{
-                font-size: 12px;
-                color: #888;
-                margin-top: 20px;
-            }}
-        </style>
-    </head>
-    <body>
-        <h1>Thank you for your purchase!</h1>
-        <p>Your order <strong>#{snackorder.SnackOrderId}</strong> has been successfully processed.</p>
-        <p><strong>Order Details:</strong></p>
-        <ul>
-            <li>Order Date: {snackorder.Date:yyyy-MM-dd}</li>
-            <li>Total: {total:C}</li>
-        </ul>
-        <p>A QR code for your order has been attached to this email. Please present it when needed.</p>
-        <p>We hope to see you again soon!</p>
-        <div class='footer'>
-            <p>&copy; 2024 Your Company. All rights reserved.</p>
-        </div>
-    </body>
-    </html>
-    ";
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {{
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }}
+        h1 {{
+            color: #4CAF50;
+        }}
+        p {{
+            font-size: 14px;
+            margin: 10px 0;
+        }}
+        ul {{
+            list-style-type: none;
+            padding: 0;
+        }}
+        li {{
+            margin-bottom: 8px;
+        }}
+        strong {{
+            color: #000;
+        }}
+        .footer {{
+            font-size: 12px;
+            color: #888;
+            margin-top: 20px;
+        }}
+    </style>
+</head>
+<body>
+    <h1>Thank you for your purchase!</h1>
+    <p>Your order <strong>#{snackOrder.SnackOrderId}</strong> has been successfully processed.</p>
+    <p><strong>Order Details:</strong></p>
+    <ul>
+        <li>Order Date: {snackOrder.Date:yyyy-MM-dd}</li>
+        <li>Total: {total:C}</li>
+    </ul>
+    <p>A QR code for your order has been attached to this email. Please present it when needed.</p>
+    <p>We hope to see you again soon!</p>
+    <div class='footer'>
+        <p>&copy; 2024 Your Company. All rights reserved.</p>
+    </div>
+</body>
+</html>
+";
     }
+
 
 
     // POST: Home/Email
@@ -683,6 +813,6 @@ public class CheckOutController : Controller
         }
 
         // If session does not contain PersonId, handle the case (e.g., redirect to login)
-        throw new InvalidOperationException("PersonId is not available. Please log in.");
+        throw new InvalidOperationException("PersonId is not available. Please log in again.");
     }
 }
