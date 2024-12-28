@@ -430,7 +430,8 @@ public class SeatReservationDetail
     public string MoviePhoto { get; set; }
     public DateTime ShowDate { get; set; }
     public string HallName { get; set; }
-    public string SeatId { get; set; }
+    public List<int> SeatRow { get; set; } // Comma-separated list of seat numbers
+    public List<int> SeatColumn { get; set; } // Comma-separated list of seat numbers
     public decimal SeatPrice { get; set; }
 }
 
@@ -448,7 +449,8 @@ public class TicketDetailViewModel
     public DateTime ShowDate { get; set; } // Showtime date
     public string HallName { get; set; } // Name of the hall
     public int ShowTimeId { get; set; } // ID of the showtime
-    public string Seats { get; set; } // Comma-separated list of seat numbers
+    public List<int> SeatRow { get; set; } // Comma-separated list of seat numbers
+    public List<int> SeatColumn { get; set; } // Comma-separated list of seat numbers
     public decimal TicketPrice { get; set; } // Price per ticket
     public decimal TotalPrice { get; set; } // Total price for this ticket
 }
