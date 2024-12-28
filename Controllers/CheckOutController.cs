@@ -732,20 +732,19 @@ public class CheckOutController : Controller
             throw new ArgumentNullException(nameof(snackOrder), "Snack order cannot be null.");
         }
 
-        // Calculate total for the order
-        var total = db.SnackItems
-                      .Where(item => item.SnackOrderId == snackOrder.SnackOrderId)
-                      .Join(
-                          db.Snacks,
-                          item => item.SnackId, // Foreign key in SnackItem
-                          snack => snack.SnackId, // Primary key in Snack
-                          (item, snack) => new
-                          {
-                              snack.SnackPrice,
-                              item.Quantity
-                          }
-                      )
-                      .Sum(x => x.SnackPrice * x.Quantity); // Calculate the total
+        // Calculate total for the SnackItems in the order
+        var snackItemsTotal = db.SnackItems
+                                 .Where(item => item.SnackOrderId == snackOrder.SnackOrderId)
+                                 .Sum(item => item.totalprice);
+
+        // Retrieve the Ticket's TotalPrice
+        var ticketTotal = db.Tickets
+                            .Where(ticket => ticket.TicketId == snackOrder.TicketId)
+                            .Select(ticket => ticket.TotalPrice)
+                            .FirstOrDefault();
+
+        // Final Total: SnackItems total + Ticket total
+        var total = snackItemsTotal + ticketTotal;
 
         // Generate HTML email body
         return $@"
@@ -790,7 +789,9 @@ public class CheckOutController : Controller
     <p><strong>Order Details:</strong></p>
     <ul>
         <li>Order Date: {snackOrder.Date:yyyy-MM-dd}</li>
-        <li>Total: {total:C}</li>
+        <li>Snack Items Total: {snackItemsTotal:C}</li>
+        <li>Ticket Total: {ticketTotal:C}</li>
+        <li><strong>Grand Total: {total:C}</strong></li>
     </ul>
     <p>A QR code for your order has been attached to this email. Please present it when needed.</p>
     <p>We hope to see you again soon!</p>
@@ -836,7 +837,7 @@ public class CheckOutController : Controller
     public IActionResult Order()
     {
         //TODO
-        var m = db.SnackOrders.Include(o => o.SnackItems).ThenInclude(ol => ol.Snack).Where(o => o.MemberEmail == User.Identity!.Name).OrderByDescending(o => o.SnackOrderId);
+        var m = db.SnackOrders.Include(o => o.SnackItems).ThenInclude(ol => ol.Snack).Where(o => o.MemberEmail == User.Identity!.Name).OrderBy(o => o.SnackOrderId);
 
         return View(m);
     }
