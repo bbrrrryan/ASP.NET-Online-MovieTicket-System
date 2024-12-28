@@ -4,26 +4,107 @@
     ViewBag.Title = "Admin | Hall Management";
     Layout = "_AdminLayout";
 }
+<style>
+    /* Adjust the form container */
+    .card {
+        width: 100%;
+        max-width: 500px; /* Optional: Controls the maximum width of the card */
+        margin: 0 auto; /* Center the form */
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        background-color: #f9f9f9;
+    }
 
+    /* Card header style */
+    .card-header {
+        background-color: #007bff;
+        color: white;
+        padding: 10px 15px;
+        font-size: 18px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+
+    /* Align form items using flexbox */
+    .card-body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    /* Shorten the input fields and align them */
+    .form-group {
+        width: 100%;
+        margin-bottom: 15px;
+    }
+
+    /* Shorten input fields and align them */
+    .form-control {
+        width: 70%; /* Set the width to 70% of the parent container */
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        margin-top: 5px; /* Add a small margin to create space */
+    }
+
+    /* Label styling */
+    .form-label {
+        font-weight: bold;
+    }
+
+    /* Button styling */
+    .btn {
+        padding: 8px 15px;
+        font-size: 14px;
+        font-weight: bold;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        color: white;
+        border: none;
+    }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        border: none;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+    .btn:active {
+        transform: scale(0.98);
+    }
+
+    /* Validation error styling */
+    .text-danger {
+        color: red;
+    }
+
+    /* For the hidden form visibility toggling */
+    #addHallForm {
+        display: none; /* Hidden by default */
+        margin-top: 20px;
+    }
+</style>
 <div class="content">
 
     <h1>Halls Management</h1>
-
-    <!-- Add Hall Button -->
-    <button id="addHallButton" class="btn btn-primary">Add Hall</button>
-
-    <!-- Search form for halls -->
-    <form data-ajax="true"
-          data-ajax-update="#target"
-          data-ajax-loading="#loader"
-          id="f">
-        @Html.TextBox("name", "",
-                 new { type = "search", autofocus = "", data_trim = "" })
-        <button>Search</button>
-    </form>
-
     <!-- Render Hall Availability -->
-    <div class="hall-availability" style="margin-top: 20px;">
+    <div class="stat-card" style="margin-top: 20px;">
         <h3>Hall Availability</h3>
         <div style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap;">
             @foreach (var hall in ViewBag.HallAvailability as List<HallAvailabilityVM>)
@@ -49,28 +130,43 @@
             }
         </div>
     </div>
+    <!-- Add Hall Button -->
+    <button id="addHallButton" class="btn btn-primary">Add Hall</button>
+
 
     <!-- Hidden Form for Adding Hall -->
     <div id="addHallForm" style="display: none; margin-top: 20px;">
-        <form asp-action="HallAdd" method="post">
-            <div class="form-group">
-                <label asp-for="HallName">Hall Name</label>
-                <input asp-for="HallName" class="form-control" required />
-                <span asp-validation-for="HallName" class="text-danger"></span>
+        <div class="card">
+            <div class="card-header">
+                <h5>Add New Hall</h5>
             </div>
-            <div class="form-group">
-                <label asp-for="NumberOfSeats">Number of Seats</label>
-                <input asp-for="NumberOfSeats" type="number" class="form-control" required />
-                <span asp-validation-for="NumberOfSeats" class="text-danger"></span>
+            <div class="card-body">
+                <form asp-action="HallAdd" method="post">
+                    <div class="form-group mb-3">
+                        <label asp-for="HallName" class="form-label">Hall Name</label>
+                        <input asp-for="HallName" class="form-control" required />
+                        <span asp-validation-for="HallName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="NumberOfSeats" class="form-label">Number of Seats</label>
+                        <input asp-for="NumberOfSeats" type="number" class="form-control" required />
+                        <span asp-validation-for="NumberOfSeats" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-success">Save</button>
+                        <button type="button" id="cancelHallFormButton" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
             </div>
-            <button type="submit" class="btn btn-success">Save</button>
-            <button type="button" id="cancelHallFormButton" class="btn btn-secondary">Cancel</button>
-        </form>
+        </div>
     </div>
 
     <div id="target">
         <partial name="Hall/_HallsTablePartial" />
     </div>
+
 </div>
 
 @section foot {

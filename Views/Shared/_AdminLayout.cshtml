@@ -12,7 +12,11 @@
     @RenderSection("head", false)
 </head>
 <body>
-    
+    @if (TempData["Info"] != null)
+    {
+        <div class="info">@Html.Raw(TempData["Info"])</div>
+    }
+
     <main>
         <div class="sidebar">
             <ul>
@@ -27,7 +31,6 @@
             <div class="navbar">
                 <button class="menu-toggle"><i class="fas fa-bars"></i></button>
             </div>
-			<div class="info"><b>@Html.Raw(TempData["Info"])</b></div>
             @RenderBody()
         </div>
         

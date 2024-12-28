@@ -4,48 +4,146 @@
     ViewBag.Title = "Admin | Showtime Update";
     Layout = "_AdminLayout";
 }
+<style>
+    /* General form styling */
+    .form-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 10px;
+        margin-top: 20px;
+    }
 
+        .form-table td {
+            padding: 8px;
+        }
+
+    .form-label {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+        font-size: 14px;
+    }
+
+    /* Red border for invalid fields */
+    .text-danger {
+        color: red;
+    }
+
+    /* Buttons styling */
+    .form-buttons {
+        text-align: center;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: bold;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+        transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        border: none;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+    .btn:active {
+        transform: scale(0.98);
+    }
+
+</style>
 <h2>Update Showtime</h2>
 
-<form asp-action="ShowTimeUpdate" method="post">
-    @Html.HiddenFor(model => model.ShowTimeId) <!-- Hidden field for ShowTimeId -->
+<div class="container mt-4">
+    <form asp-action="ShowTimeUpdate" method="post" class="form">
+        @Html.HiddenFor(model => model.ShowTimeId) <!-- Hidden field for ShowTimeId -->
 
-    <div class="form-group">
-        <label>Movie</label>
-        <select asp-for="MovieId" asp-items="Model.Movies" class="form-control" readonly>
-            <option value="">Select a Movie</option>
-        </select>
-    </div>
+        <table class="form-table">
+            <!-- Movie Field -->
+            <tr>
+                <td><label>Movie</label></td>
+                <td>
+                    <select asp-for="MovieId" asp-items="Model.Movies" class="form-control" readonly>
+                        <option value="">Select a Movie</option>
+                    </select>
+                </td>
+            </tr>
 
-    <div class="form-group">
-        <label>Hall</label>
-        <select asp-for="HallId" asp-items="Model.Halls" class="form-control">
-            <option value="">Select a Hall</option>
-        </select>
-    </div>
+            <!-- Hall Field -->
+            <tr>
+                <td><label>Hall</label></td>
+                <td>
+                    <select asp-for="HallId" asp-items="Model.Halls" class="form-control">
+                        <option value="">Select a Hall</option>
+                    </select>
+                </td>
+            </tr>
 
-    <div class="form-group">
-        <label for="ShowDate">Show Date</label>
-        <input asp-for="ShowDate" class="form-control" type="date"
-               min="@DateTime.Now.ToString("yyyy-MM-dd")"
-               max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")"
-               value="@Model.ShowDate.ToString("yyyy-MM-dd")" />
-        <span asp-validation-for="ShowDate" class="text-danger"></span>
-    </div>
+            <!-- Show Date Field -->
+            <tr>
+                <td><label for="ShowDate">Show Date</label></td>
+                <td>
+                    <input asp-for="ShowDate" class="form-control" type="date"
+                           min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                           max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")"
+                           value="@Model.ShowDate.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="ShowDate" class="text-danger"></span>
+                </td>
+            </tr>
 
-    <div class="form-group">
-        <label>Show Time</label>
-        <input asp-for="ShowTimeSpan" type="time" class="form-control" value="@Model.ShowTimeSpan" />
-        <span asp-validation-for="ShowTimeSpan" class="text-danger"></span>
-    </div>
+            <!-- Show Time Field -->
+            <tr>
+                <td><label>Show Time</label></td>
+                <td>
+                    <input asp-for="ShowTimeSpan" type="time" class="form-control" value="@Model.ShowTimeSpan" />
+                    <span asp-validation-for="ShowTimeSpan" class="text-danger"></span>
+                </td>
+            </tr>
 
-    <div class="form-group">
-        <label>Seats Available</label>
-        <!-- Disable the Seats Available field to prevent changes -->
-        <input asp-for="SeatsAvailable" type="number" class="form-control" readonly />
-        <span asp-validation-for="SeatsAvailable" class="text-danger"></span>
-    </div>
+            <!-- Seats Available Field -->
+            <tr>
+                <td><label>Seats Available</label></td>
+                <td>
+                    <input asp-for="SeatsAvailable" type="number" class="form-control" readonly />
+                    <span asp-validation-for="SeatsAvailable" class="text-danger"></span>
+                </td>
+            </tr>
 
-    <button type="submit" class="btn btn-primary">Update</button>
-    <a asp-action="ShowTimeManagement" class="btn btn-secondary">Cancel</a>
-</form>
+            <!-- Submit and Cancel buttons -->
+            <tr>
+                <td colspan="2" class="form-buttons">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                    <a asp-action="ShowTimeManagement" class="btn btn-secondary">Cancel</a>
+                </td>
+            </tr>
+        </table>
+    </form>
+</div>

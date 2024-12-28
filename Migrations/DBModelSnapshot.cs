@@ -246,6 +246,9 @@ namespace Demo.Migrations
                     b.Property<string>("ReservationId")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<bool>("IsNotified")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsReservation")
                         .HasColumnType("bit");
 
@@ -534,7 +537,7 @@ namespace Demo.Migrations
                         .IsRequired();
 
                     b.HasOne("Demo.Models.ShowTime", "ShowTime")
-                        .WithMany()
+                        .WithMany("SeatReservations")
                         .HasForeignKey("ShowTimeId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -632,6 +635,11 @@ namespace Demo.Migrations
             modelBuilder.Entity("Demo.Models.Movie", b =>
                 {
                     b.Navigation("ShowTimes");
+                });
+
+            modelBuilder.Entity("Demo.Models.ShowTime", b =>
+                {
+                    b.Navigation("SeatReservations");
                 });
 
             modelBuilder.Entity("Demo.Models.Snack", b =>

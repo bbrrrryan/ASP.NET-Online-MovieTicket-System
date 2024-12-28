@@ -2,32 +2,22 @@
     ViewBag.Title = "Admin | ShowTime Management";
     Layout = "_AdminLayout";
 }
+<style>
+    /* Remove underline for all links in the table */
+    table a {
+        text-decoration: none; /* Removes underline */
+        color: black; /* Keeps default color or inherit parent color */
+        transition: color 0.3s; /* Smooth transition for hover effect */
+    }
 
+        table a:hover {
+            color: #007bff; /* Change to blue or any desired hover color */
+        }
+</style>
 <div class="content">
     <h1>Showtime Management</h1>
     <form method="post" asp-action="ShowTimeAdd" style="display: inline;">
-        <button type="submit" class="btn btn-sm btn-warning">Add ShowTime</button>
-    </form>
-    <!-- Search Form -->
-    <form data-ajax="true"
-          data-ajax-update="#target"
-          data-ajax-loading="#loader"
-          id="f">
-        <!-- Search by Name -->
-        @Html.TextBox("name", "",
-                 new { type = "search", autofocus = "", data_trim = "" })
-
-        <!-- Filter by Start Date -->
-        <input type="date" id="startDate" name="startDate"
-               value="@(ViewBag.StartDate?.ToString("yyyy-MM-dd"))" />
-
-        <!-- Filter by End Date -->
-        <input type="date" id="endDate" name="endDate"
-               value="@(ViewBag.EndDate?.ToString("yyyy-MM-dd"))" />
-
-        <!-- Search and Clear Buttons -->
-        <button type="submit">Search</button>
-        <button type="button" onclick="clearDateFields()">Clear Dates</button>
+        <button type="submit" id="addShowTimeButton" class="btn btn-sm btn-warning">Add ShowTime</button>
     </form>
 
     <!-- ShowTimes Table -->

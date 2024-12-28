@@ -951,6 +951,127 @@ input[type="radio"] {
     margin-right: 5px; /* 使 radio button 与标签文字之间有一定间距 */
 }
 
+#addHallButton {
+    margin: 20px 0;
+    background: #0056b3; /* Dark grey */
+    border-radius: 5px;
+    padding: 10px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+    width: 130px;
+}
 
+/* General styles for Hall Management Buttons */
+td div form button {
+    margin: 5px; /* Space between buttons */
+    padding: 8px 12px; /* Adjust padding for a balanced size */
+    border-radius: 5px; /* Rounded corners */
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+    width: 140px; /* Consistent width for buttons */
+}
 
+/* Buttons Container */
+td div {
+    display: flex;
+    flex-direction: row; /* Arrange buttons in a row */
+    gap: 10px; /* Space between buttons */
+    justify-content: center; /* Center buttons horizontally */
+}
 
+    /* Blue button styling for all buttons */
+    td div form .btn {
+        background-color: #007bff; /* Blue background */
+    }
+
+        td div form .btn:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+        }
+
+    td div form button:active {
+        transform: scale(0.97); /* Slightly shrink on press */
+    }
+
+#addShowTimeButton {
+    margin: 20px 0;
+    background: #0056b3; /* Dark grey */
+    border-radius: 5px;
+    padding: 10px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+    width: 130px;
+}
+/* Container for buttons to align them horizontally */
+.button-container {
+    display: flex;
+    gap: 10px;
+    justify-content: center; /* Center buttons horizontally */
+    align-items: center;
+}
+
+    /* General styles for buttons */
+    .button-container form button, .button-container button {
+        margin: 5px; /* Space between buttons */
+        padding: 8px 12px; /* Adjust padding for a balanced size */
+        border-radius: 5px; /* Rounded corners */
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        text-align: center;
+        transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+        width: 140px; /* Consistent width for buttons */
+    }
+
+    /* Blue button styling for all buttons */
+    .button-container form .btn, .button-container .btn-primary {
+        background-color: #007bff; /* Blue background */
+    }
+
+        .button-container form .btn:hover, .button-container .btn-primary:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+        }
+
+    .button-container form button:active, .button-container button:active {
+        transform: scale(0.97); /* Slightly shrink on press */
+    }
+
+    /* Secondary button style (for Clear Dates) */
+    .button-container .btn-secondary {
+        background-color: #6c757d; /* Gray background */
+    }
+
+        .button-container .btn-secondary:hover {
+            background-color: #5a6268; /* Darker gray on hover */
+        }
+/* Style for date input */
+input[type="date"] {
+    padding: 10px;
+    border-radius: 5px; /* Rounded corners */
+    border: 1px solid #ccc; /* Light gray border */
+    font-size: 14px;
+    width: 200px; /* Set a width for consistency */
+    transition: border 0.3s ease, background-color 0.3s ease;
+}
+
+    /* Focus effect: border and background color changes on focus */
+    input[type="date"]:focus {
+        border-color: #007bff; /* Blue border on focus */
+        background-color: #eaf4ff; /* Light blue background on focus */
+        outline: none; /* Remove default outline */
+    }
+
+    /* Add a shadow for extra styling when input is focused */
+    input[type="date"]:focus {
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Light blue shadow */
+    }
