@@ -99,7 +99,7 @@
 }
 
 @Html.PagedListPager(
-                Model.ShowTimes,
-                p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
-                PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
-            )
+        Model.ShowTimes,
+        p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
+        PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+    )

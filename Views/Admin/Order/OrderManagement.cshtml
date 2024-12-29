@@ -23,6 +23,7 @@
 <div id="target" class="stat-card">
     <partial name="Order/_OrderTablePartial" />
 </div>
+
 @section foot {
     <script>
         let timer = null;
@@ -31,14 +32,6 @@
             clearTimeout(timer);
             timer = setTimeout(() => $(e.target.form).submit(), 500);
         });
-        function clearDateFields() {
-            // Reset the values of the date input fields
-            document.getElementById('startDate').value = '';
-            document.getElementById('endDate').value = '';
-
-            // Submit the form programmatically
-            document.getElementById('f').submit();
-        }
     </script>
 
 }
