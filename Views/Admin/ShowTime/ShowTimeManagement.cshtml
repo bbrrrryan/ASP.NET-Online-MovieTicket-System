@@ -43,7 +43,7 @@
         <!-- Search and Clear Buttons -->
         <div class="button-container">
             <button type="submit" class="btn btn-primary">Search</button>
-            <button type="button" class="btn btn-secondary" onclick="clearDateFields()">Clear Dates</button>
+            <button type="button" class="btn btn-secondary" onclick="clearAllFields()">Clear</button>
         </div>
     </form>
     <!-- ShowTimes Table -->
@@ -52,7 +52,7 @@
     </div>
 </div>
 
-@section foot{
+@section foot {
     <script>
         let timer = null;
 
@@ -60,15 +60,15 @@
             clearTimeout(timer);
             timer = setTimeout(() => $(e.target.form).submit(), 500);
         });
-        function clearDateFields() {
-            // Reset the values of the date input fields
-            document.getElementById('startDate').value = '';
-            document.getElementById('endDate').value = '';
 
-            // Submit the form programmatically
-            document.getElementById('f').submit();
-        }
+        function clearAllFields() {
+            // Reset the values of the form fields
+            document.getElementById('name').value = ''; // Clear the search field
+            document.getElementById('startDate').value = ''; // Clear the start date field
+            document.getElementById('endDate').value = ''; // Clear the end date field
+
+            // Submit the form programmatically to trigger the AJAX request
+           $('#f').submit();
+            }
     </script>
-
-
 }
