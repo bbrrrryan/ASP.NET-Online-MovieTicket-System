@@ -565,13 +565,21 @@ public class CheckOutController : Controller
 
         // Find related SeatReservations with IsReservation == false
         var seatReservationsToDelete = db.SeatReservations
-                                  .Where(sr => !sr.IsReservation)
-                                  .ToList();
+                                         .Where(sr => sr.TicketId == snackOrder.TicketId && !sr.IsReservation)
+                                         .ToList();
 
         if (seatReservationsToDelete.Any())
         {
             // Use a batch delete to remove all matching SeatReservations
             db.SeatReservations.RemoveRange(seatReservationsToDelete);
+        }
+
+        // Check if the ticket exists and IsPayment is false
+        var ticketToDelete = snackOrder.Ticket;
+        if (ticketToDelete != null && !ticketToDelete.IsPayment)
+        {
+            // Remove the ticket
+            db.Tickets.Remove(ticketToDelete);
         }
 
         // Remove related SnackItems
@@ -583,7 +591,7 @@ public class CheckOutController : Controller
         // Save changes
         db.SaveChanges();
 
-        TempData["Info"] = "Order and associated seat reservations deleted successfully.";
+        TempData["Info"] = "Order, associated seat reservations, and ticket deleted successfully.";
         return RedirectToAction("Order"); // Redirect to a list of orders
     }
 
