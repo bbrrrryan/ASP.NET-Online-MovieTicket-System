@@ -356,9 +356,4 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-/DB.mdf
-/DB_log.ldf
-/DB.mdf
-/DB_log.ldf
-/DB.mdf
-/DB_log.ldf
+
