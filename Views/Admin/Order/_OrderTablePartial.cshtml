@@ -58,7 +58,14 @@
                 <td>@ticket.TotalPrice</td>
                 <td>@(ticket.IsPayment ? "Paid" : "Unpaid")</td>
                 <td>
-                    <a href="@Url.Action("GetOrderDetails", new { ticketId = ticket.TicketId })" class="btn btn-info">View Details</a>
+                    <div class="button-container">
+                        <form method="get" action="@Url.Action("GetOrderDetails", "Admin")" style="margin: 0;">
+                            <input type="hidden" name="ticketId" value="@ticket.TicketId" />
+                            <button type="submit" class="btn btn-primary">
+                                View Details
+                            </button>
+                        </form>
+                    </div>
                 </td>
             </tr>
         }

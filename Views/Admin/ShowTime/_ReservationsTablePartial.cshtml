@@ -15,7 +15,18 @@
 </style>
 
 @{
-    string[] fields = ["Seat Row", "Seat Column", "Reserved By", "Reservation Date", "Availability"];
+    // Define the field names as before
+    string[] fields = ["SeatRow", "SeatColumn", "ReservedBy", "ReservationDate", "Availability"];
+
+    // Define a dictionary to map the field names to readable labels
+    var fieldLabels = new Dictionary<string, string>
+    {
+        { "SeatRow", "Seat Row" },
+        { "SeatColumn", "Seat Column" },
+        { "ReservedBy", "Reserved By" },
+        { "ReservationDate", "Reservation Date" },
+        { "Availability", "Availability" }
+    };
 }
 
 @Html.Hidden("sort", "", new { form = "f" })
@@ -43,8 +54,9 @@
                         <a data-ajax="true"
                            data-ajax-update="#target"
                            data-ajax-loading="#loader"
-                           href="?showTimeId=@ViewBag.ShowTimeId&sort=@f&dir=@d&page=@ViewBag.PageNumber" class="@c">
-                            @f @arrow
+                           href="?showTimeId=@ViewBag.ShowTimeId&sort=@f&dir=@d&page=@ViewBag.PageNumber"
+                           class="@c">
+                            @fieldLabels[f] @arrow  <!-- Display the human-readable label -->
                         </a>
                     </th>
                 }
@@ -64,6 +76,7 @@
         </tbody>
     </table>
 </div>
+
 @{
     var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
     options.LinkToFirstPageFormat = "First";

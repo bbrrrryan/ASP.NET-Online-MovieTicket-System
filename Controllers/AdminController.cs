@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Linq.Expressions;
+using System.Text.RegularExpressions;
 using Demo.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -952,7 +953,7 @@ public class AdminController : Controller
     public IActionResult ViewReservations(int hallId, int showTimeId, string? reservedBy, string? sort, string? dir, int page = 1)
     {
         TempData["Info"] = "View reservations for your showtimes here.";
-
+        Console.WriteLine($"hallId: {hallId}, showTimeId: {showTimeId}, reservedBy: {reservedBy}, sort: {sort}, dir: {dir}, page: {page}");
         // Fetch the ShowTime along with the related Hall using showTimeId
         var showTime = db.ShowTimes.Include(st => st.Hall)
                                    .FirstOrDefault(st => st.ShowTimeId == showTimeId);
@@ -977,35 +978,27 @@ public class AdminController : Controller
             reservationsQuery = reservationsQuery.Where(r => r.Person.Name.Contains(reservedBy));
         }
 
-        // Set default sort and direction if not provided
-        if (string.IsNullOrEmpty(sort))
-        {
-            sort = "SeatRow"; // Default sorting by SeatRow
-        }
-        if (string.IsNullOrEmpty(dir))
-        {
-            dir = "asc"; // Default direction
-        }
+        // (1) Set default sort and direction
+        sort ??= "SeatRow"; // Default sorting by SeatRow
+        dir ??= "asc";      // Default direction
 
-        // Sorting
-        Func<IQueryable<SeatReservation>, IOrderedQueryable<SeatReservation>> fn = sort switch
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
+
+        // (2) Define the sort expression
+        Expression<Func<SeatReservation, object>> sortExpression = sort switch
         {
-            "SeatRow" => r => r.OrderBy(x => x.Seat.SeatRow),
-            "SeatColumn" => r => r.OrderBy(x => x.Seat.SeatColumn),
-            "ReservedBy" => r => r.OrderBy(x => x.Person.Name),
-            "ReservationDate" => r => r.OrderBy(x => x.ReservationDate),
-            _ => r => r.OrderBy(x => x.Seat.SeatRow), // Default sorting by SeatRow
+            "SeatRow" => r => r.Seat.SeatRow,
+            "SeatColumn" => r => r.Seat.SeatColumn,
+            "ReservedBy" => r => r.Person.Name,
+            "ReservationDate" => r => r.ReservationDate,
+            _ => r => r.Seat.SeatRow // Default sorting by SeatRow
         };
 
-        // Apply sorting direction
-        if (dir == "des")
-        {
-            reservationsQuery = fn(reservationsQuery).OrderByDescending(r => r.Seat.SeatRow);
-        }
-        else
-        {
-            reservationsQuery = fn(reservationsQuery);
-        }
+        // (3) Apply sorting
+        reservationsQuery = dir == "des"
+            ? reservationsQuery.OrderByDescending(sortExpression)
+            : reservationsQuery.OrderBy(sortExpression);
 
         // Pagination
         var reservations = reservationsQuery.ToPagedList(page, 10);

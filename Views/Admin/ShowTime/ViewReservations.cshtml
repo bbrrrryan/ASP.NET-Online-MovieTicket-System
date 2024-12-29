@@ -73,7 +73,7 @@
         </button>
     </div>
 </form>
-<div id="snackTableBody">
+<div id="target">
     <partial name="Showtime/_ReservationsTablePartial">
 </div>
 <a href="@Url.Action("ShowTimeManagement", "Admin")" class="btn btn-secondary mt-3">Back to Showtime Management</a>
@@ -84,14 +84,6 @@
         $('#reservedBy').on('input', e => {
             clearTimeout(timer);
             timer = setTimeout(() => $(e.target.form).submit(), 500);
-        });
-
-        document.getElementById('addHallButton').addEventListener('click', function () {
-            document.getElementById('addHallForm').style.display = 'block';
-        });
-
-        document.getElementById('cancelHallFormButton').addEventListener('click', function () {
-            document.getElementById('addHallForm').style.display = 'none';
         });
     </script>
 }
