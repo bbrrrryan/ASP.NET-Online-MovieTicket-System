@@ -1,0 +1,163 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model MemberInsertVM
+
+@{
+    string[] fields = ["Name", "Email", "Phone"];
+}
+
+@Html.Hidden("sort", "", new { form = "f" })
+@Html.Hidden("dir", "", new { form = "f" })
+
+<style>
+    /* General styles for the button and form */
+    #ActionButton {
+        margin: 20px 0;
+        border-radius: 5px;
+        padding: 10px 20px;
+        color: white;
+        width: 130px;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s; /* Smooth transitions */
+        text-decoration: none;
+    }
+
+    /* Style for Activate button (Blue) */
+    .activate-btn {
+        background: #0056b3; /* Blue */
+    }
+
+        /* Hover effect for Activate button */
+        .activate-btn:hover {
+            background: #1e40af; /* Darker blue on hover */
+            transform: scale(1.05); /* Slight zoom effect */
+        }
+
+    /* Style for Deactivate button (Red or Gray) */
+    .deactivate-btn {
+        background: #dc3545; /* Red */
+    }
+
+        /* Hover effect for Deactivate button */
+        .deactivate-btn:hover {
+            background: #c82333; /* Darker red on hover */
+            transform: scale(1.05); /* Slight zoom effect */
+        }
+
+    /* Remove underline for all links in the table */
+    table a {
+        text-decoration: none; /* Removes underline */
+        color: inherit; /* Keeps default color or inherit parent color */
+        transition: color 0.3s; /* Smooth transition for hover effect */
+    }
+
+        /* Optional: Add hover effect for links */
+        table a:hover {
+            color: #007bff; /* Change to blue or any desired hover color */
+        }
+
+    /* Remove underline for table data (if applicable) */
+    td {
+        text-decoration: none;
+    }
+</style>
+
+<table>
+    <thead>
+        <tr>
+            <th><input type="checkbox" id="selectAll" /></th>
+            <th>Id</th>
+            @foreach (var f in fields)
+            {
+                string d = "asc";
+                string c = "";
+
+                if (f == ViewBag.Sort)
+                {
+                    d = ViewBag.Dir == "des" ? "asc" : "des";
+                    c = ViewBag.Dir; // 'asc' or 'des'
+                }
+
+                <th>
+                    <a data-ajax="true"
+                       data-ajax-update="#memberTableBody"
+                       data-ajax-loading="#loader"
+                       href="?name=@ViewBag.Name&sort=@f&dir=@d" class="sort-link @c" data-field="@f">@f</a>
+                </th>
+            }
+            <th>IsActive</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody style="text-decoration:none;">
+        @if (Model.Members != null && Model.Members.Any())
+        {
+            @foreach (var member in Model.Members)
+            {
+                <tr>
+                    <td><input type="checkbox" name="selectedIds" value="@member.MemberId" class="select-item" /></td>
+                    <td>@member.MemberId</td>
+                    <td>@member.Name</td>
+                    <td>@member.Email</td>
+                    <td>@member.Phone</td>
+                    <td>@member.IsActive</td>
+                    <td>
+                        <!-- Dynamic Action Button based on IsActive status -->
+                        @if (member.IsActive)
+                        {
+                            <!-- Deactivate Button -->
+                            <form asp-action="MemberDeactivate" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@member.MemberId" />
+                                <button type="submit" id="ActionButton" class="btn btn-primary deactivate-btn">Deactivate</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <!-- Activate Button -->
+                            <form asp-action="MemberActivate" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@member.MemberId" />
+                                <button type="submit" id="ActionButton" class="btn btn-primary activate-btn">Activate</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="10">No members available.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    document.getElementById("selectAll").addEventListener("change", function () {
+        const checkboxes = document.querySelectorAll(".select-item");
+        checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+    });
+</script>
+
+@{
+    var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+    options.LinkToFirstPageFormat = "First";
+    options.LinkToLastPageFormat = "Last";
+    options.LinkToPreviousPageFormat = "Previous";
+    options.LinkToNextPageFormat = "Next";
+
+    var ajaxOptions = new AjaxOptions
+            {
+                HttpMethod = "get",
+                UpdateTargetId = "memberTableBody",
+                LoadingElementId = "#loader",
+            };
+}
+
+@Html.PagedListPager(
+                                                Model.Members,
+                                                p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
+                                                PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+                                                )

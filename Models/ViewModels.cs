@@ -483,6 +483,85 @@ public class TicketDetailViewModel
 
 }
 
+
+
+public class MemberInsertVM
+{
+    // 会员基本信息字段
+    [Required(ErrorMessage = "The Member Name field is required.")]
+    [MaxLength(100)]
+    public string? MemberName { get; set; }
+
+    [Required(ErrorMessage = "The Email field is required.")]
+    [MaxLength(100)]
+    [EmailAddress(ErrorMessage = "The Email field must be a valid email address.")]
+    public string? MemberEmail { get; set; }
+
+    [Required(ErrorMessage = "The Phone field is required.")]
+    [Phone(ErrorMessage = "The Phone field must be a valid phone number.")]
+    public string? MemberPhone { get; set; }
+
+    public DateTime? DateOfBirth { get; set; }
+
+    [Required(ErrorMessage = "The Membership Type field is required.")]
+    [MaxLength(50)]
+    public string? MembershipType { get; set; }
+
+    public string? MemberPhotoURL { get; set; }
+
+    // 分页显示会员数据
+    public IPagedList<Member>? Members { get; set; }
+
+    public int? Page { get; set; } // 当前页数
+    public int? TotalRegistrations { get; set; } // 总注册会员数
+    public string? LatestMemberName { get; set; } // 最新注册会员的名字
+
+    // 会员类型图表数据
+    public List<string>? MembershipTypes { get; set; } // 用于图表显示的会员类型
+    public List<int>? MembershipCounts { get; set; } // 对应会员类型的统计数量
+
+    // 新增字段
+    public int TotalRegistrationsThisWeek { get; set; }
+    public int TotalRegistrationsThisMonth { get; set; }
+
+    public Dictionary<int, decimal> TotalSpendPerMember { get; set; } // 保存每个会员的消费总额
+
+    // 将饼图数据拆分成单独的字段
+    public int TotalMale { get; set; } // 男性总数
+    public int TotalFemale { get; set; } // 女性总数
+}
+
+
+
+public class MemberUpdateVM
+{
+    public int MemberId { get; set; }
+
+    [Required(ErrorMessage = "The Member Name field is required.")]
+    [MaxLength(100)]
+    public string? MemberName { get; set; }
+
+    [Required(ErrorMessage = "The Email field is required.")]
+    [MaxLength(100)]
+    [EmailAddress(ErrorMessage = "The Email field must be a valid email address.")]
+    public string? MemberEmail { get; set; }
+
+    [Required(ErrorMessage = "The Phone field is required.")]
+    [Phone(ErrorMessage = "The Phone field must be a valid phone number.")]
+    public string? MemberPhone { get; set; }
+
+    public DateTime? DateOfBirth { get; set; }
+
+    [Required(ErrorMessage = "The Membership Type field is required.")]
+    [MaxLength(50)]
+    public string? MembershipType { get; set; }
+
+    public string? ExistingMemberPhotoPath { get; set; }
+
+    public IFormFile? NewMemberPhoto { get; set; }
+}
+
+
 public class OrderManagementViewModel
 {
     public IPagedList<Ticket> Tickets { get; set; }

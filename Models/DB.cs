@@ -140,6 +140,12 @@ public class Movie
 
     public int NumOfPurchase { get; set; }
 
+    [Range(1, 5)]
+    [Precision(5, 4)]
+    public decimal AverageRating { get; set; }
+
+    public int RatingCount { get; set; }
+
     [ForeignKey("MovieCategory")]
     public int MovieCategoryId { get; set; }
 
@@ -304,8 +310,9 @@ public class SeatReservation
     public Person Person { get; set; }
 
     [ForeignKey("Ticket")]
-    public string TicketId { get; set; } 
+    public string TicketId { get; set; }
 
+    [DeleteBehavior(DeleteBehavior.Cascade)]
     public Ticket Ticket { get; set; }
 }
 
