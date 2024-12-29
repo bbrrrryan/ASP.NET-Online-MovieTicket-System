@@ -181,9 +181,8 @@ public class MovieController : Controller
                             .Select(r => r.SeatId)
                             .ToListAsync();
 
-        int personId = GetCurrentPersonId();
         var pendingPaymentSeats = await db.SnackOrders
-                                   .Where(so => so.PersonId == personId && !so.Paid)
+                                   .Where(so => !so.Paid)
                                    .Join(db.Tickets,
                                          so => so.TicketId,
                                          t => t.TicketId,
