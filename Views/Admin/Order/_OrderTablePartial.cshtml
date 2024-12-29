@@ -26,27 +26,21 @@
         <tr>
             @foreach (var f in fields)
             {
-                string d = "asc";
-                string c = "";
-                string arrow = "";
-
-                // Check the current sorting direction for the column
-                if (f == ViewBag.Sort)
-                {
-                    d = ViewBag.Dir == "des" ? "asc" : "des";
-                    c = ViewBag.Dir;
-                    arrow = ViewBag.Dir == "des" ? "▼" : "▲"; // Set the arrow
-                }
+                string fieldSort = f.Replace(" ", ""); // Remove spaces for column names
+                string direction = (ViewBag.Sort == fieldSort && ViewBag.Dir == "asc") ? "desc" : "asc"; // Toggle direction
+                string arrow = (ViewBag.Sort == fieldSort) ? (ViewBag.Dir == "asc" ? "▲" : "▼") : ""; // Add arrows only for the active column
 
                 <th>
                     <a data-ajax="true"
+                       data-ajax-method="get"
                        data-ajax-update="#target"
                        data-ajax-loading="#loader"
-                       href="?searchTerm=@ViewBag.SearchTerm&sort=@f&dir=@d&page=@Model.CurrentPage" class="@c">
+                       href="?searchTerm=@ViewBag.SearchTerm&sort=@fieldSort&dir=@direction&page=@Model.Tickets.PageNumber">
                         @f @arrow
                     </a>
                 </th>
             }
+
         </tr>
     </thead>
     <tbody>
@@ -54,8 +48,8 @@
         {
             <tr>
                 <td>@ticket.TicketId</td>
-                <td>@ticket.Person.Name</td>
-                <td>@ticket.TotalPrice</td>
+                <td>@ticket.PersonName</td>
+                <td>@ticket.TotalPrice</td> <!-- Combined price -->
                 <td>@(ticket.IsPayment ? "Paid" : "Unpaid")</td>
                 <td>
                     <div class="button-container">

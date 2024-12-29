@@ -1052,73 +1052,70 @@ public class AdminController : Controller
     }
 
 
-    public async Task<IActionResult> OrderManagement(string? searchTerm, string? sort, string? dir, int page = 1)
+    public async Task<IActionResult> OrderManagement(string searchTerm, string sort, string dir, int? page)
     {
-        TempData["Info"] = "Welcome to Order Management. Manage your orders here.";
+        // Set default sort direction if none provided
+        dir ??= "asc"; // Defaults to "asc" if dir is null
+        sort ??= "TicketId"; // Default sorting field
 
-        // Searching
-        ViewBag.SearchTerm = searchTerm = searchTerm?.Trim() ?? "";
+        // Base query for tickets
+        var query = db.Tickets
+            .Include(t => t.Person)
+            .Select(t => new TicketDetailViewModel
+            {
+                TicketId = t.TicketId,
+                PersonName = t.Person.Name,
+                TicketPrice = t.TicketPrice,
+                TotalPrice = t.TotalPrice + db.SnackItems
+                    .Where(si => si.SnackOrder.TicketId == t.TicketId)
+                    .Sum(si => si.totalprice), // Add total price of snacks
+                IsPayment = t.IsPayment
+            });
 
-        // Start with the query including necessary data
-        IQueryable<Ticket> ticketsQuery = db.Tickets
-            .Include(t => t.Person)  // Include the person who purchased the ticket
-            .Include(t => t.SeatReservations);  // Include the seat reservations for each ticket
-
-        // If there is a search term, filter the tickets based on TicketId or PersonName
+        // Apply search
         if (!string.IsNullOrEmpty(searchTerm))
         {
-            ticketsQuery = ticketsQuery.Where(t => t.TicketId.ToString().Contains(searchTerm) || t.Person.Name.Contains(searchTerm));
+            query = query.Where(t => t.TicketId.Contains(searchTerm) || t.PersonName.Contains(searchTerm));
         }
 
-        // Sorting
+        // Apply sorting
+        switch (sort)
+        {
+            case "Name":
+                query = dir == "asc" ? query.OrderBy(t => t.PersonName) : query.OrderByDescending(t => t.PersonName);
+                break;
+            case "Price":
+                query = dir == "asc" ? query.OrderBy(t => t.TotalPrice) : query.OrderByDescending(t => t.TotalPrice);
+                break;
+            default:
+                query = dir == "asc" ? query.OrderBy(t => t.TicketId) : query.OrderByDescending(t => t.TicketId);
+                break;
+        }
+
+        // Paginate results
+        var pageSize = 10;
+        var pageNumber = page ?? 1;
+        var pagedTickets = query.ToPagedList(pageNumber, pageSize);
+
+        // Pass sort and direction values to the view
         ViewBag.Sort = sort;
         ViewBag.Dir = dir;
 
-        Func<Ticket, object> sortFunction = sort switch
+        var viewModel = new OrderManagementViewModel
         {
-            "TicketId" => t => t.TicketId,
-            "PersonName" => t => t.Person.Name,
-            "Price" => t => t.TotalPrice,
-            "Status" => t => t.IsPayment,
-            _ => t => t.TicketId // Default sorting by TicketId
-        };
-
-        var sortedTickets = dir == "des"
-            ? ticketsQuery.OrderByDescending(sortFunction)
-            : ticketsQuery.OrderBy(sortFunction);
-
-        // Pagination
-        if (page < 1)
-        {
-            return RedirectToAction(nameof(OrderManagement), new { searchTerm, sort, dir, page = 1 });
-        }
-
-        var paginatedTickets = sortedTickets.ToPagedList(page, 10);
-
-        // If the page number exceeds the page count, redirect to the last page
-        if (page > paginatedTickets.PageCount && paginatedTickets.PageCount > 0)
-        {
-            return RedirectToAction(nameof(OrderManagement), new { searchTerm, sort, dir, page = paginatedTickets.PageCount });
-        }
-
-        // Prepare the ViewModel with paginated tickets and other parameters
-        var model = new OrderManagementViewModel
-        {
-            Tickets = paginatedTickets,
-            SearchTerm = searchTerm,
-            Sort = sort,
-            Dir = dir,
-            CurrentPage = page
+            Tickets = pagedTickets
         };
 
         // Return the full page or partial for AJAX
         if (Request.IsAjax())
         {
-            return PartialView("Order/_OrderTablePartial", model);
+            return PartialView("Order/_OrderTablePartial", viewModel);
         }
 
-        return View("Order/OrderManagement", model);
+        return View("Order/OrderManagement", viewModel);
     }
+
+
 
 
     public async Task<IActionResult> getOrderDetails(string ticketId)

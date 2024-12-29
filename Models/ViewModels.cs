@@ -480,7 +480,8 @@ public class TicketDetailViewModel
     public List<int> SeatColumn { get; set; } // Comma-separated list of seat numbers
     public decimal TicketPrice { get; set; } // Price per ticket
     public decimal TotalPrice { get; set; } // Total price for this ticket
-
+    public string PersonName { get; set; }
+    public bool IsPayment { get; set; }
 }
 
 
@@ -564,7 +565,7 @@ public class MemberUpdateVM
 
 public class OrderManagementViewModel
 {
-    public IPagedList<Ticket> Tickets { get; set; }
+    public IPagedList<TicketDetailViewModel> Tickets { get; set; }
     public string SearchTerm { get; set; }
     public string Sort { get; set; }
     public string Dir { get; set; }
