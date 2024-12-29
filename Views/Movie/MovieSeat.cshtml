@@ -85,6 +85,14 @@
             background-color: #ff5800;
             cursor: not-allowed;
         }
+        .seat.selection {
+            background-color: #ff9800;
+        }
+
+        .seat.pending-payment {
+            background-color: #9340db;
+            cursor: not-allowed;
+        }
 
     .legend {
         display: flex;
@@ -205,7 +213,9 @@
                     {
                         var seatClass = seat.IsUnderMaintenance
                         ? "maintenance"
-                        : seat.IsAvailable ? "available" : "reserved";
+                        : !seat.IsAvailable ? "reserved"
+                        : !seat.IsPendingPayment ? "pending-payment" : "available";
+
 
                         <div class="seat @(seatClass) text-center" data-seat-id="@seat.SeatId">
                             C-@seat.SeatColumn
@@ -219,7 +229,9 @@
         <div class="legend mt-4">
             <div><span class="seat available"></span> Available</div>
             <div><span class="seat reserved"></span> Occupied</div>
+            <div><span class="seat pending-payment"></span> Pending Payment</div>
             <div><span class="seat maintenance"></span> Under Maintenance</div>
+            <div><span class="seat selection"></span> Selected Seat</div>
         </div>
 
         <div class="bottom-bar mt-4">

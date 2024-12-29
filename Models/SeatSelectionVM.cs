@@ -14,6 +14,7 @@ public class SeatViewModel
     public int SeatRow { get; set; }
     public int SeatColumn { get; set; }
     public bool IsAvailable { get; set; }
+    public bool IsPendingPayment { get; set; }
     public bool IsUnderMaintenance { get; set; }
 }
 
