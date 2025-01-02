@@ -112,7 +112,7 @@ public class MoviesManagementController : Controller
         if (vm.Banner != null)
         {
             var errorMessage = hp.ValidatePhoto(vm.Banner);
-            if (!string.IsNullOrEmpty(errorMessage))
+            if (string.IsNullOrEmpty(errorMessage))
             {
                 ModelState.AddModelError("banner", errorMessage);
             }
@@ -121,7 +121,7 @@ public class MoviesManagementController : Controller
         if (vm.Poster != null)
         {
             var errorMessage = hp.ValidatePhoto(vm.Poster);
-            if (!string.IsNullOrEmpty(errorMessage))
+            if (string.IsNullOrEmpty(errorMessage))
             {
                 ModelState.AddModelError("poster", errorMessage);
             }

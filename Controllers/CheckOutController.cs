@@ -804,7 +804,7 @@ public class CheckOutController : Controller
     <p>A QR code for your order has been attached to this email. Please present it when needed.</p>
     <p>We hope to see you again soon!</p>
     <div class='footer'>
-        <p>&copy; 2024 Your Company. All rights reserved.</p>
+        <p>&copy; 2024 GSB. All rights reserved.</p>
     </div>
 </body>
 </html>

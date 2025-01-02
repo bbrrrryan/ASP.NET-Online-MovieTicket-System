@@ -101,13 +101,11 @@ public class Helper
         }
         catch (ArgumentNullException ex)
         {
-            // Log the exception and rethrow or return a meaningful error message
             Console.WriteLine($"Error: {ex.Message}");
             return "Error: File upload failed because the file is null.";
         }
         catch (ArgumentException ex)
         {
-            // Log the exception and rethrow or return a meaningful error message
             Console.WriteLine($"Error: {ex.Message}");
             return "Error: File upload failed because the file is empty.";
         }
