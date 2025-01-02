@@ -123,7 +123,7 @@ public class CheckOutController : Controller
         if(snackOrder != null)
         {
             TempData["Info"] = "You have order pending to payment pls do payment first";
-            return RedirectToAction("Movies","Movie");
+            return RedirectToAction("Order","CheckOut");
         }
         // Retrieve the cart (only snacks for this user)
         var cart = hp.GetCart();

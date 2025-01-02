@@ -177,9 +177,22 @@ public class MovieController : Controller
 
         // Get reserved seats for the selected showtime
         var reservedSeats = await db.SeatReservations
-            .Where(r => r.ShowTimeId == id && r.IsReservation)
-            .Select(r => r.SeatId)
-            .ToListAsync();
+                            .Where(r => r.ShowTimeId == id && r.IsReservation)
+                            .Select(r => r.SeatId)
+                            .ToListAsync();
+
+        var pendingPaymentSeats = await db.SnackOrders
+                                   .Where(so => !so.Paid)
+                                   .Join(db.Tickets,
+                                         so => so.TicketId,
+                                         t => t.TicketId,
+                                         (so, t) => new { so, t })
+                                   .Join(db.SeatReservations,
+                                         combined => combined.t.TicketId,
+                                         sr => sr.TicketId,
+                                         (combined, sr) => new { combined.so, combined.t, sr })
+                                   .Select(result => result.sr.SeatId)
+                                   .ToListAsync();
 
         // Prepare the seat layout
         var seatLayout = showTime.Hall.Seats
@@ -189,6 +202,7 @@ public class MovieController : Controller
                 SeatRow = seat.SeatRow,
                 SeatColumn = seat.SeatColumn,
                 IsAvailable = !reservedSeats.Contains(seat.SeatId),
+                IsPendingPayment = !pendingPaymentSeats.Contains(seat.SeatId),
                 IsUnderMaintenance = !seat.IsAvailable
             })
             .OrderBy(s => s.SeatRow)
@@ -235,7 +249,7 @@ public class MovieController : Controller
             if (snackOrder != null)
             {
                 TempData["Info"] = "You have order pending to payment pls do payment first";
-                return RedirectToAction("Movies", "Movie");
+                return RedirectToAction("Order", "CheckOut");
             }
 
             var showTime = db.ShowTimes.Include(s => s.Movie).FirstOrDefault(s => s.ShowTimeId == showTimeId);  
