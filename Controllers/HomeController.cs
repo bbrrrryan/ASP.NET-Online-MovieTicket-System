@@ -20,7 +20,7 @@ public class HomeController : Controller
         var currentDateOnly = DateOnly.FromDateTime(currentDate);
         //Recent movie
         var rMovies = db.Movies
-                     .Where(m => m.ReleaseDate >= currentDateOnly.AddDays(-10) && m.ReleaseDate <= currentDateOnly.AddDays(30))
+                     //.Where(m => m.ReleaseDate >= currentDateOnly.AddDays(-10) && m.ReleaseDate <= currentDateOnly.AddDays(30))
                      .Include(m => m.MovieCategory)
                      .OrderByDescending(m => m.ReleaseDate)
                      .Take(10)
